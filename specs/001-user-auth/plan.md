@@ -12,7 +12,7 @@ Approach: Supabase Auth (free tier) with `@supabase/ssr` cookie sessions in a Ne
 
 **Test-first**: for each user story, the Vitest and Playwright tests for its acceptance scenarios are written and seen failing before the implementation (Constitution IX). A GitHub Actions workflow runs type check, lint, Vitest and Playwright on every pull request into `dev`.
 
-UI: the design system in `design/system/` is extracted into Tailwind v4 `@theme` tokens and shared components before any screen is built ([contracts/design-tokens.md](./contracts/design-tokens.md)). The landing page reproduces `LoginEdge`, and the signed-in shell reproduces `TopNav`, with the constitution-driven deviations in [research.md §R2](./research.md).
+UI: the design system in `design/` is extracted into Tailwind v4 `@theme` tokens and shared components before any screen is built ([contracts/design-tokens.md](./contracts/design-tokens.md)). The landing page reproduces `LoginEdge`, and the signed-in shell reproduces `TopNav`, with the constitution-driven deviations in [research.md §R2](./research.md).
 
 ## Technical Context
 
@@ -39,7 +39,7 @@ UI: the design system in `design/system/` is extracted into Tailwind v4 `@theme`
 | `NEXT_PUBLIC_SUPABASE_URL` | public | Supabase clients (as requested) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | public | Supabase clients (as requested). Safe in the browser because RLS protects the data |
 | `DATABASE_URL` | **server only** | Required by Drizzle at runtime (migrations are applied by the Supabase CLI, not Drizzle). Not in the requested list, but Drizzle can't connect without it |
-| `SUPABASE_SERVICE_ROLE_KEY` | **server only** | Admin API for the Google takeover (replace the password) and the CI and e2e setup that creates the test account. Not in the requested list (see Complexity Tracking) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **tests only** | Lets the test suites and e2e setup create fake accounts. *Updated during implementation:* the app itself no longer uses it, because the takeover changes the password through the user's own session (research.md §R1) |
 | `E2E_TEST_EMAIL`, `E2E_TEST_PASSWORD` | test only | Dedicated fake test account (`e2e@example.test`) |
 
 **Scale/Scope**: College project, under 1,000 users; 5 screens plus 1 signed-in shell
@@ -140,7 +140,7 @@ playwright.config.ts  vitest.config.ts
 |-----------|------------|-------------------------------------|
 | Two data-access paths (supabase-js for auth, Drizzle for app tables) | Drizzle was requested for typed schema and migrations. Supabase Auth must still go through supabase-js and `@supabase/ssr` | Drizzle only: can't do OAuth, sessions or password reset. supabase-js only: rejected by the planning input |
 | `withRls()` wrapper around Drizzle | Drizzle connects with the privileged `postgres` role, which bypasses RLS, so Principle V would be enforced only by app code | Plain Drizzle queries: RLS silently not applied to user-scoped reads |
-| Server-only env vars beyond the two requested (`DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) | Drizzle needs a connection string. The takeover (FR-011) needs the admin API to replace a password, and the e2e setup needs it to create the test account | Writing `auth.users` directly with SQL: depends on Supabase's internal schema, which can change without notice |
+| Server-only env var beyond the two requested (`DATABASE_URL`) | Drizzle needs a connection string. (`SUPABASE_SERVICE_ROLE_KEY` turned out to be needed by the tests only, not the app) | Writing `auth.users` directly with SQL: depends on Supabase's internal schema, which can change without notice |
 | `users.password_set` / `email_verified` flags | With confirmation disabled, Supabase marks every sign-up confirmed, so it can't signal "inbox not proven" (FR-011) | `auth.users.email_confirmed_at`: always set, so a takeover would never trigger |
 
 ## Post-Design Constitution Re-check

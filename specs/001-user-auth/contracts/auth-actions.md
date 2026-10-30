@@ -32,7 +32,7 @@ type ErrorCode =
 1. Parse `{ code } | { error, error_description }`. If there's an error (user cancelled or denied) → `/?notice=google_cancelled` (FR-007).
 2. `exchangeCodeForSession(code)`. On failure → `/?notice=google_unavailable`.
 3. Read the user's flags with `getAuthFlags` (`withRls`). `decideGoogleCallback({ passwordSet, emailVerified })` returns `'takeover' | 'link' | 'none'`:
-   - `takeover` (password set, not verified): admin `updateUserById(id, { password: randomSecret() })`, `signOut({ scope: 'others' })`, `completeTakeover(id)` (FR-011, SC-007).
+   - `takeover` (password set, not verified): `updateUser({ password: randomSecret() })` **on the new Google session**, then `signOut({ scope: 'others' })`, then `completeTakeover(id)` (FR-011, SC-007). Not the admin API: an admin password change ends every session, including the new Google one.
    - `link` (password set, verified): nothing to do; Supabase already linked the identity.
    - `none` (Google only): nothing to do.
 4. `claimFirstSignIn(userId)` → redirect to `/setup` (true) or `/dashboard` (false).

@@ -10,7 +10,7 @@
   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
   DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
-  SUPABASE_SERVICE_ROLE_KEY=...
+  SUPABASE_SERVICE_ROLE_KEY=...   # tests only; the app doesn't use it
   E2E_TEST_EMAIL=e2e@example.test
   E2E_TEST_PASSWORD=<any fake 8–72 char password>
   SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=...   # read by supabase/config.toml via env()
@@ -67,4 +67,4 @@ Expected: all green. On a pull request into `dev`, `.github/workflows/test.yml` 
 
 ## 6. Visual check against the design
 
-Serve `design/system/` (`npx serve design/system`) and open `ui_kits/web-app/login.html` next to `http://localhost:3000` at 1280×800. The only intended differences are listed in [research.md §R2](./research.md) and [contracts/design-tokens.md §4](./contracts/design-tokens.md).
+Serve `design/` (`npx serve design`) and open `index.html` (it shows the login while signed out) next to `http://localhost:3000` at 1280×800. The only intended differences are listed in [research.md §R2](./research.md) and [contracts/design-tokens.md §4](./contracts/design-tokens.md).

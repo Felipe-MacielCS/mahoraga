@@ -1,7 +1,7 @@
 # Contract: Design Tokens and Shared Components
 
 **Build this first.** No screen may be built until `app/globals.css` contains these tokens and `components/ui/*` exists.
-Source: `design/system/tokens/*.css`, `design/system/components/components.css`, `design/system/readme.md`.
+Source: `design/styles.css`, `design/README.md`.
 Deviations (white page, AA contrast) are from [research.md §R2](../research.md).
 
 ## 1. Tailwind v4 theme (`app/globals.css`)
@@ -20,7 +20,7 @@ Default namespaces are reset, so only these tokens produce utilities.
   --font-*: initial;
   --ease-*: initial;
 
-  /* Color — base (tokens/colors.css) */
+  /* Color — base (design/styles.css) */
   --color-gold-100: #FCF3D9;  --color-gold-200: #F7DE95;  --color-gold-500: #EBC05A;
   --color-gold-600: #DDAE45;  --color-gold-700: #8C6A1C;
   --color-brown-100: #F1EBDF; --color-brown-200: #E4DCCB; --color-brown-300: #CFC3AD;
@@ -40,7 +40,7 @@ Default namespaces are reset, so only these tokens produce utilities.
   --color-fg-on-gold: var(--color-ink);
   --color-fg-inverse: var(--color-white);
   --color-brand: var(--color-gold-500);
-  --color-brand-hover: #F0CA6C;              /* components.css .mh-btn--primary:hover */
+  --color-brand-hover: #F0CA6C;              /* design/styles.css .mh-btn--primary:hover */
   --color-brand-pressed: var(--color-gold-600);
   --color-brand-light: var(--color-gold-200);
   --color-brand-tint: var(--color-gold-100);
@@ -51,13 +51,13 @@ Default namespaces are reset, so only these tokens produce utilities.
   --color-danger-fg: var(--color-red-600);    --color-danger-bg: var(--color-red-100);
   --color-scrim: rgb(31 26 20 / 0.42);
 
-  /* Spacing (tokens/spacing.css) — p-5 = 24px, as in the design */
+  /* Spacing (design/styles.css) — p-5 = 24px, as in the design */
   --spacing-0: 0px;
   --spacing-1: 4px;  --spacing-2: 8px;  --spacing-3: 12px; --spacing-4: 16px;
   --spacing-5: 24px; --spacing-6: 32px; --spacing-7: 48px; --spacing-8: 64px; --spacing-9: 96px;
   --spacing-sidebar: 248px; --container-content: 1120px; --container-reading: 680px;
   --container-form: 360px;   /* LoginForm maxWidth */
-  /* Component sizes from components.css / ui kit (named, so the 1–9 scale keeps the design's meaning) */
+  /* Component sizes from design/styles.css / ui kit (named, so the 1–9 scale keeps the design's meaning) */
   --spacing-control-sm: 32px;  /* .mh-btn--sm, icon button sm */
   --spacing-control: 40px;     /* .mh-btn */
   --spacing-field: 44px;       /* .mh-input */
@@ -67,13 +67,14 @@ Default namespaces are reset, so only these tokens produce utilities.
   --spacing-field-x: 14px;     /* .mh-input horizontal padding */
   --spacing-watermark: 760px;  /* LoginEdge cropped wheel */
   --spacing-press: 2px;        /* button press offset (translate-y) */
+  --spacing-icon: 18px;        /* icons inside buttons (.mh-btn svg) */
 
   /* Radii */
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px; --radius-pill: 999px;
   --radius-btn-sm: 8px;  /* .mh-btn--sm */
   --radius-toast: 12px;  /* .mh-toast */
 
-  /* Typography (tokens/typography.css); families come from next/font variables */
+  /* Typography (design/styles.css); families come from next/font variables */
   --font-sans: var(--font-instrument-sans), 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
   --text-display: 56px; --text-display--line-height: 60px; --text-display--font-weight: 600; --text-display--letter-spacing: -0.02em;
@@ -90,7 +91,7 @@ Default namespaces are reset, so only these tokens produce utilities.
   --text-wordmark: 17px; --text-wordmark--line-height: 1; --text-wordmark--font-weight: 700; --text-wordmark--letter-spacing: -0.02em;
   --text-fine: 12px; --text-fine--line-height: 18px;  /* LoginEdge footer note */
 
-  /* Effects (tokens/effects.css) */
+  /* Effects (design/styles.css) */
   --shadow-ledge-sm: 0 2px 0 var(--color-brown-800);
   --shadow-ledge-md: 0 3px 0 var(--color-brown-800);
   --shadow-ledge-lg: 0 4px 0 var(--color-brown-800);
@@ -115,7 +116,7 @@ The `@keyframes wheel-step` (eight 45° steps), the `--border-w: 1.5px` and `--b
 
 ## 3. Shared components (`components/ui`)
 
-Each one mirrors the `design/system/components/**/*.jsx` and `.d.ts` of the same name and its `.mh-*` rules.
+Each one mirrors the `design/screens.jsx (primitives)` of the same name and its `.mh-*` rules.
 
 | Component | Props | Design reference |
 |-----------|-------|------------------|

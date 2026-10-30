@@ -7,11 +7,12 @@ Phase 0 output for [plan.md](./plan.md). Items marked **Verify** are assumptions
 - **Decision**: Supabase Auth with "Confirm email" **off** (FR-002), Google OAuth provider, PKCE flow via `@supabase/ssr`. FR-011 is implemented in the app: after the Google callback, if `accounts.password_set = true` and `accounts.email_verified = false`, the app takes over. It replaces the password with a random 64-byte secret through the admin API, ends every other session (`signOut({ scope: 'others' })`), and sets `password_set = false`.
 - **Rationale**: Supabase keeps one user per email and automatically links a Google identity to an existing user with that email ([Identity Linking docs](https://supabase.com/docs/guides/auth/auth-identity-linking)). Linking can't be switched off, so "separate accounts" is impossible. The user chose **Google takes over**. With confirmation off, Supabase considers the email confirmed and keeps the password identity, so the app must disable it itself.
 - **Alternatives considered**: Separate accounts (impossible: unique email). Turning on email confirmation (breaks FR-002). Blocking Google on a collision (user chose takeover).
-- **Verify**: (a) With confirmation off, `signUp` sets `email_confirmed_at` and a later Google sign-in links to the same `auth.users.id`. (b) After takeover, `signInWithPassword` with the old password fails. Both are covered by an integration test against the local stack. If (a) is false (Supabase removes the email identity itself), the takeover step still runs and is harmless.
+- **Verified 2026-10-27** (tests/integration/takeover.int.test.ts): with confirmation off, `signUp` does set `email_confirmed_at`, so the app's own `users.email_verified` flag is required. An admin-API password change (`updateUserById`) ends **every** session of the user, including the new Google one, so the takeover changes the password with `updateUser` on the Google session and then calls `signOut({ scope: 'others' })`. The old password then fails, other sessions are rejected, and the Google session stays signed in. The app therefore no longer needs `SUPABASE_SERVICE_ROLE_KEY`. The random secret is 48 bytes (64 base64url characters), because Supabase rejects passwords over 72 characters.
+- **Original verify note**: (a) With confirmation off, `signUp` sets `email_confirmed_at` and a later Google sign-in links to the same `auth.users.id`. (b) After takeover, `signInWithPassword` with the old password fails. Both are covered by an integration test against the local stack. If (a) is false (Supabase removes the email identity itself), the takeover step still runs and is harmless.
 
 ## R2. Design system → Tailwind tokens, and required deviations
 
-- **Decision**: Source of truth is `design/system/tokens/*.css` and `components/components.css`. The tokens are mapped one-to-one into Tailwind v4 `@theme` in `app/globals.css` (full table in [contracts/design-tokens.md](./contracts/design-tokens.md)). Default namespaces are reset (`--color-*: initial`, `--spacing-*`, etc.) so off-system utilities produce no CSS. Spacing utilities keep the design's names: `p-5` = `--space-5` = 24px.
+- **Decision**: Source of truth is `design/styles.css`. The tokens are mapped one-to-one into Tailwind v4 `@theme` in `app/globals.css` (full table in [contracts/design-tokens.md](./contracts/design-tokens.md)). Default namespaces are reset (`--color-*: initial`, `--spacing-*`, etc.) so off-system utilities produce no CSS. Spacing utilities keep the design's names: `p-5` = `--space-5` = 24px.
 - **Deviations from the design** (constitution wins over "follow exactly"):
 
   | Design | Problem | Plan |
@@ -26,7 +27,7 @@ Phase 0 output for [plan.md](./plan.md). Items marked **Verify** are assumptions
 ## R3. Fonts
 
 - **Decision**: `next/font/google` for Instrument Sans (400/500/600/700) and IBM Plex Mono (400/500), exposed as CSS variables and wired into `--font-sans` and `--font-mono`.
-- **Rationale**: Self-hosted at build time (no runtime Google Fonts request, no layout shift). It matches the families in `tokens/fonts.css`, which itself suggests replacing the CSS `@import` with self-hosted files.
+- **Rationale**: Self-hosted at build time (no runtime Google Fonts request, no layout shift). It matches the families in `design/styles.css`, which itself suggests replacing the CSS `@import` with self-hosted files.
 - **Alternatives**: The CSS `@import` from fonts.googleapis.com (render-blocking, third-party request at runtime).
 
 ## R4. Session checks with Next.js 16 (`proxy.ts`, Cache Components)
@@ -34,7 +35,8 @@ Phase 0 output for [plan.md](./plan.md). Items marked **Verify** are assumptions
 - **Naming**: the planning input asks for "Next.js middleware". In Next.js 16 `middleware.ts` is deprecated and renamed `proxy.ts`, with the same behavior (`node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/middleware.md`). The plan uses `proxy.ts`.
 - **Decision**: `proxy.ts` refreshes Supabase cookies on every request and does optimistic redirects (signed out → `/`, signed in on `/` → `/dashboard`) from the JWT claims. The `(app)` layout calls `supabase.auth.getUser()` (a server round trip) inside `<Suspense>`, as `node_modules/next/dist/docs/01-app/02-guides/authentication-with-cache-components.md` requires for cookie reads. On error it redirects to `/`.
 - **Rationale**: The Next docs say proxy is for optimistic checks, not full authorization. `getUser()` rejects sessions that a password reset or a takeover ended (FR-025) on the next page load.
-- **Verify**: `getUser()` returns an error for an access token whose session was revoked by `signOut({scope:'others'})` before the JWT expires. If it does not, lower the JWT expiry to 5 minutes in project settings (still free) and note it in the plan.
+- **Verified 2026-10-27** (tests/integration/revoked-session.int.test.ts): `getUser()` rejects an unexpired access token as soon as its session is revoked, so no JWT-expiry change was needed. Also found: the Supabase client starts a background session load that calls `Date.now()`, which Cache Components forbids during prerender, so `lib/supabase/server.ts` calls `connection()` first.
+- **Original verify note**: `getUser()` returns an error for an access token whose session was revoked by `signOut({scope:'others'})` before the JWT expires. If it does not, lower the JWT expiry to 5 minutes in project settings (still free) and note it in the plan.
 
 ## R5. Rate limiting (FR-008, FR-015)
 
