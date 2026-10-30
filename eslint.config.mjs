@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated or third-party output:
+    "test-results/**",
+    "playwright-report/**",
+    "blob-report/**",
+    "supabase/.temp/**",
+    "design/**",
   ]),
 ]);
 
