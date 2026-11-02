@@ -268,6 +268,6 @@ A student records the courses they took at a school in their education section, 
 - Entry location (city of a job or school) is not collected, matching the contact details; it can be added later without changing the flows.
 - Resume generation, job matching, account deletion and exporting the profile are out of scope; they belong to later features.
 - This feature changes feature 001's routing (001 FR-020 and its edge case "First sign-in abandoned"): a returning user goes to the dashboard only once profile setup is complete; until then they go back to profile setup. The 001 spec and its routing tests are updated to match before the routing code changes (Constitution Principle VII).
-- Transcript uploads are PDF only, up to 5 MB, and one transcript is read per upload. Scanned image-only PDFs may not be readable; the user can then enter courses by hand.
+- Transcript uploads are PDF only, up to 4 MB (the hosting free tier refuses larger requests; see plan research §R4), and one transcript is read per upload. Scanned image-only PDFs may not be readable; the user can then enter courses by hand.
 - Reading a transcript automatically runs within free-tier limits (Principle II); when a limit is reached, manual entry stays available.
 - All test data is fake (Constitution Principle V), and the profile uses only free-tier services (Principle II).
