@@ -1,8 +1,13 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Set up your profile · Mahoraga" };
+// Profile setup starts at the contact step (feature 002, contracts/routes.md).
+// User Story 2 makes this resume the step the user reached.
+//
+// This page only redirects and never renders, so it is opted out of instant
+// navigation validation (node_modules/next/dist/docs/01-app/03-api-reference/
+// 03-file-conventions/02-route-segment-config/instant.md, "Disabling instant").
+export const instant = false;
 
-// Placeholder: profile setup content belongs to a later feature.
 export default function SetupPage() {
-  return <h1 className="m-0 text-h1">Set up your profile</h1>;
+  redirect("/setup/contact");
 }

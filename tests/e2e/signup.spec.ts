@@ -32,7 +32,7 @@ test.describe("US1 sign up", () => {
     const started = Date.now();
     await openSignUp(page);
     await submitSignUp(page, uniqueEmail("signup"), password);
-    await expect(page).toHaveURL("/setup");
+    await expect(page).toHaveURL("/setup/contact"); // feature 002: setup starts at the contact step
     await expect(page.getByRole("heading", { name: "Set up your profile" })).toBeVisible();
     expect(Date.now() - started).toBeLessThan(60_000); // SC-001
   });
@@ -41,7 +41,7 @@ test.describe("US1 sign up", () => {
     const email = uniqueEmail("dup");
     await openSignUp(page);
     await submitSignUp(page, email, password);
-    await expect(page).toHaveURL("/setup");
+    await expect(page).toHaveURL("/setup/contact"); // feature 002: setup starts at the contact step
 
     await page.context().clearCookies();
     await openSignUp(page);

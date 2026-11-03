@@ -128,7 +128,7 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Tests for User Story 1 (write first, see them fail)
 
-- [ ] T028 [P] [US1] Write tests/unit/profile-contact.test.ts for `contactSchema`:
+- [X] T028 [P] [US1] Write tests/unit/profile-contact.test.ts for `contactSchema`:
   - `fullName` required 1–200; `preferredName` optional ≤ 200.
   - `contactEmail` required, trimmed and lowercased, `INVALID_EMAIL` when malformed.
   - `phone` (`(555) 123-4567` → `+15551234567`; `1-555-123-4567` → `+15551234567`; `+44 20 7946 0958` → `+442079460958`; `12345` and `+0123456789` → `INVALID_PHONE`).
@@ -137,7 +137,7 @@ description: "Task list for User Profile (002-user-profile)"
   - `websiteUrl` (`example.dev` → `https://example.dev`; `ftp://x` and `not a url` → `INVALID_URL`).
   - Optional fields left empty become `null`.
   - `resumeName({ fullName, preferredName })` (FR-007).
-- [ ] T029 [P] [US1] Write tests/e2e/profile-contact.spec.ts with fresh fake accounts (`uniqueEmail` and sign-up through the UI):
+- [X] T029 [P] [US1] Write tests/e2e/profile-contact.spec.ts with fresh fake accounts (`uniqueEmail` and sign-up through the UI): — *Done with changes: adds a 7th test, "typing survives a save that never completes", which blocks the save request and checks the form says so and keeps the typing. Shared sign-up and sign-in helpers are in tests/e2e/profile-fixtures.ts (Felipe's fixtures.ts is unchanged). Buttons are matched with `exact: true`, because the dev server's Next.js tools button also contains "Next".*
   - US1-1: after sign-up the URL is `/setup/contact`, Contact email holds the sign-up address, and every other field is empty.
   - US1-2: full name only, then Next, lands on `/setup/experience`; going back to `/setup/contact` shows the name.
   - US1-3: empty name and a bad email each show their field error, and nothing is saved.
@@ -147,23 +147,23 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Implementation for User Story 1
 
-- [ ] T030 [P] [US1] Create lib/profile/phone.ts (`normalizePhone(raw): string | null` per research.md §R7: strip spaces, `-`, `.`, `(`, `)`; 10 digits → `+1` + digits; 11 digits starting with 1 → `+` + digits; leading `+` with 8–15 digits and a first digit 1–9 → kept; anything else → null) and `formatPhone(e164)` for display
-- [ ] T031 [P] [US1] Create lib/profile/urls.ts (`normalizeUrl(raw)`: add `https://` when there's no scheme, allow only `http`/`https`, `≤ 2048`; `isLinkedInHost(host)` is `linkedin.com` or ends with `.linkedin.com`; `isGitHubHost(host)` is `github.com` or `www.github.com`)
-- [ ] T032 [US1] Add `contactSchema` and `resumeName` to lib/profile/schemas.ts, using T017, T030 and T031 and reusing `normalizeEmail` from lib/auth/schemas.ts (T028 passes)
-- [ ] T033 [US1] Create db/queries/profile.ts: `getProfile(tx)` (row or null) and `saveContact(tx, values, { inSetup })` (upsert on `user_id`, set `updated_at`, delete the `contact` draft; when `inSetup` and `setup_step = 'contact'`, set `setup_step = 'experience'`)
-- [ ] T034 [US1] Add the `saveContact` action to app/actions/profile.ts: parse with `contactSchema` (return `fromZodError` on failure), call `withRls` → `saveContact`, then `refresh()`; when `inSetup`, `redirect('/setup/experience')` outside try/catch
-- [ ] T035 [US1] Create components/profile/ContactForm.tsx (client):
+- [X] T030 [P] [US1] Create lib/profile/phone.ts (`normalizePhone(raw): string | null` per research.md §R7: strip spaces, `-`, `.`, `(`, `)`; 10 digits → `+1` + digits; 11 digits starting with 1 → `+` + digits; leading `+` with 8–15 digits and a first digit 1–9 → kept; anything else → null) and `formatPhone(e164)` for display
+- [X] T031 [P] [US1] Create lib/profile/urls.ts (`normalizeUrl(raw)`: add `https://` when there's no scheme, allow only `http`/`https`, `≤ 2048`; `isLinkedInHost(host)` is `linkedin.com` or ends with `.linkedin.com`; `isGitHubHost(host)` is `github.com` or `www.github.com`)
+- [X] T032 [US1] Add `contactSchema` and `resumeName` to lib/profile/schemas.ts, using T017, T030 and T031 and reusing `normalizeEmail` from lib/auth/schemas.ts (T028 passes)
+- [X] T033 [US1] Create db/queries/profile.ts: `getProfile(tx)` (row or null) and `saveContact(tx, values, { inSetup })` (upsert on `user_id`, set `updated_at`, delete the `contact` draft; when `inSetup` and `setup_step = 'contact'`, set `setup_step = 'experience'`)
+- [X] T034 [US1] Add the `saveContact` action to app/actions/profile.ts: parse with `contactSchema` (return `fromZodError` on failure), call `withRls` → `saveContact`, then `refresh()`; when `inSetup`, `redirect('/setup/experience')` outside try/catch — *Done with changes: the action reads the session before parsing the form, so a signed-out request learns nothing.*
+- [X] T035 [US1] Create components/profile/ContactForm.tsx (client): — *Done with changes: on submit, `useDraft.settle()` saves any pending typing as a draft *first*, so it survives a save that never completes; a network failure shows the UNKNOWN message instead of breaking the form. Adds `resume()` to keep auto-saving after a refused save.*
   - Fields in this order: Full name, Preferred name (hint "Shown on resumes instead of your full name"), Contact email (hint "Shown on resumes. Your sign-in email doesn't change"), Phone, LinkedIn, GitHub, Portfolio or website. Use `TextField` with `type="email"`/`tel"`/`url"`, `autoComplete` and `noValidate`.
   - `useActionState(saveContact)`, with field errors from `messages.ts`.
   - `useDraft('contact', initial)` and `DraftStatus`.
   - Submit label "Next" in setup, "Save" on the profile page.
   - When a preferred name is set, show "Shown on resumes as <name>".
-- [ ] T036 [US1] Replace the placeholder in app/(app)/setup/page.tsx with a redirect to `/setup/contact` (US2 later makes it the step reached). Create app/(app)/setup/[step]/page.tsx:
+- [X] T036 [US1] Replace the placeholder in app/(app)/setup/page.tsx with a redirect to `/setup/contact` (US2 later makes it the step reached). Create app/(app)/setup/[step]/page.tsx: — *Done with changes: the step page reads the session inside its own `<Suspense>` (Next 16 instant-navigation validation), and app/(app)/setup/page.tsx sets `export const instant = false` because it only redirects. The page keeps the h1 "Set up your profile", with the step name as h2.*
   - Validate `step` against the six names, otherwise `notFound()`.
   - Render `Stepper` and, for `contact`, `ContactForm`, with initial values from the draft, else the profile row, else `{ contactEmail: user.email }` (FR-003).
   - Other steps show their heading with a Next link for now.
   - Read data inside the `(app)` layout's Suspense, using `getUserSession`.
-- [ ] T037 [US1] Update feature 001 e2e tests whose new-user expectations were `toHaveURL("/setup")` (tests/e2e/signup.spec.ts, and any in reset.spec.ts or google.spec.ts) to expect `/setup/contact`. Run `npm run test:e2e` and confirm that T029 and every 001 suite pass
+- [X] T037 [US1] Update feature 001 e2e tests whose new-user expectations were `toHaveURL("/setup")` (tests/e2e/signup.spec.ts, and any in reset.spec.ts or google.spec.ts) to expect `/setup/contact`. Run `npm run test:e2e` and confirm that T029 and every 001 suite pass — *Done with changes: only tests/e2e/signup.spec.ts needed the new URL (2 lines). The other 001 suites that visit `/setup` follow the redirect and still pass. 36/36 e2e tests pass.*
 
 **Checkpoint**: The contact step works end to end. This is the MVP slice.
 

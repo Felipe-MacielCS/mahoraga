@@ -102,15 +102,28 @@ export function useDraft<V extends DraftValues>(formKey: string, initialValues: 
   );
 
   /**
-   * Call before submitting the real entry: stops pending auto-saves and waits
-   * for one in flight, so a late draft can't reappear after the save deletes it.
+   * Call before submitting the real entry. Saves any pending change as a draft
+   * right away (so the typing survives if the submit never completes, e.g. the
+   * user navigates away), waits for it, then pauses auto-save so a late draft
+   * can't reappear after the real save deletes it.
    */
   const settle = useCallback(async () => {
+    clearTimer();
+    if (unsent.current) {
+      failures.current = 0;
+      await flush();
+    } else if (inFlight.current) {
+      await inFlight.current;
+    }
     stopped.current = true;
     unsent.current = false;
     clearTimer();
-    if (inFlight.current) await inFlight.current;
-  }, []);
+  }, [flush]);
+
+  /** After a save is refused (field errors), keep auto-saving what's in the form. */
+  const resume = useCallback(() => {
+    schedule();
+  }, [schedule]);
 
   /** "Discard changes": delete the draft and show the saved values again. */
   const discard = useCallback(async () => {
@@ -146,5 +159,5 @@ export function useDraft<V extends DraftValues>(formKey: string, initialValues: 
 
   const differsFromSaved = JSON.stringify(values) !== JSON.stringify(savedValues);
 
-  return { values, setField, setValues, status, settle, discard, differsFromSaved };
+  return { values, setField, setValues, status, settle, resume, discard, differsFromSaved };
 }
