@@ -53,11 +53,11 @@ After contact details, the setup page walks the user through the other sections 
 2. **Given** a user part way through setup, **When** they close the browser and come back, **Then** everything they had already saved is still there.
 3. **Given** a user who left setup before finishing it, **When** they sign in again, **Then** they land on the profile setup page at the step they had reached, with every answer they saved already filled in, instead of on the dashboard.
 4. **Given** a user who has finished setup, **When** they sign in again, **Then** they land on their dashboard.
-3. **Given** a signed-in user on any page, **When** they choose the profile link in the navigation, **Then** they see every section of their profile with what they have saved so far.
-4. **Given** a user viewing their profile, **When** they edit any section and save, **Then** the change is shown immediately and is still there after reloading.
-5. **Given** a user typing in a form, **When** they stop typing for a few seconds, **Then** what they typed is saved as a draft and they see that it was saved.
-6. **Given** a user who closed the tab in the middle of a form, **When** they come back to that form, **Then** what they had typed is filled back in, including fields that did not pass the field checks yet.
-7. **Given** a user whose latest typing has not been saved as a draft yet (for example the connection is down), **When** they try to leave the page, **Then** they are warned that their latest changes will be lost.
+5. **Given** a signed-in user on any page, **When** they choose the profile link in the navigation, **Then** they see every section of their profile with what they have saved so far.
+6. **Given** a user viewing their profile, **When** they edit any section and save, **Then** the change is shown immediately and is still there after reloading.
+7. **Given** a user typing in a form, **When** they stop typing for a few seconds, **Then** what they typed is saved as a draft and they see that it was saved.
+8. **Given** a user who closed the tab in the middle of a form, **When** they come back to that form, **Then** what they had typed is filled back in, including fields that did not pass the field checks yet.
+9. **Given** a user whose latest typing has not been saved as a draft yet (for example the connection is down), **When** they try to leave the page, **Then** they are warned that their latest changes will be lost.
 
 ---
 
@@ -167,7 +167,7 @@ A student records the courses they took at a school in their education section, 
 - **Setup abandoned part way**: On every sign-in until setup is finished, the user is sent back to the profile setup page at the step they had reached, with their saved answers filled in. Steps they had skipped stay skipped. This replaces feature 001's rule that every later sign-in goes to the dashboard (see Assumptions).
 - **Signed-in user opens the dashboard before finishing setup**: The dashboard is shown with a reminder that setup is not finished and a link back to the step they reached.
 - **Transcript upload contains personal details** (name, student ID, address, date of birth): These are never added to the profile and never sent to any AI service; only course information is kept.
-- **Transcript reading unavailable** (for example a free-tier limit is reached): The user is told that reading uploads is unavailable right now and can enter courses by hand.
+- **Transcript reading fails or takes too long** (for example a damaged file, or a very large one that takes too long to read): The user is told the file could not be read and can enter courses by hand.
 - **Upload shows a grade outside the accepted list** (for example a number or another country's scale): The row is pre-filled with no grade and highlighted, so the user picks one of the accepted grades or leaves it empty.
 - **Uploading the same transcript twice**: Courses that exactly match ones already on that school's transcript are marked as duplicates in the review list and are not added unless the user keeps them.
 - **Save fails** (for example the connection drops): The user sees that the save did not go through, and what they typed stays in the form so they can try again. Draft auto-saving retries once the connection is back.
@@ -214,7 +214,7 @@ A student records the courses they took at a school in their education section, 
 - **FR-019c**: The system MUST let the user add transcript courses by hand, or by uploading a transcript PDF for one education entry.
 - **FR-019d**: Courses read from an upload MUST be shown to the user as an editable list and MUST be added to the profile only after the user confirms them.
 - **FR-019e**: The system MUST NOT keep the uploaded file after the courses have been read, and MUST NOT keep or send to any AI service personal identifiers that appear on the transcript (name, student ID, address, date of birth).
-- **FR-019f**: When an upload is not a PDF, is over the size limit, cannot be read, or reading is unavailable, the system MUST tell the user why, add nothing, and leave manual entry available.
+- **FR-019f**: When an upload is not a PDF, is over the size limit, cannot be read, or takes too long to read, the system MUST tell the user why, add nothing, and leave manual entry available.
 
 **Order of entries**
 
@@ -269,5 +269,5 @@ A student records the courses they took at a school in their education section, 
 - Resume generation, job matching, account deletion and exporting the profile are out of scope; they belong to later features.
 - This feature changes feature 001's routing (001 FR-020 and its edge case "First sign-in abandoned"): a returning user goes to the dashboard only once profile setup is complete; until then they go back to profile setup. The 001 spec and its routing tests are updated to match before the routing code changes (Constitution Principle VII).
 - Transcript uploads are PDF only, up to 4 MB (the hosting free tier refuses larger requests; see plan research §R4), and one transcript is read per upload. Scanned image-only PDFs may not be readable; the user can then enter courses by hand.
-- Reading a transcript automatically runs within free-tier limits (Principle II); when a limit is reached, manual entry stays available.
+- Reading a transcript happens on Mahoraga's own server, with no paid or outside service (Principle II), so there is no usage limit to run out of; manual entry is always available.
 - All test data is fake (Constitution Principle V), and the profile uses only free-tier services (Principle II).

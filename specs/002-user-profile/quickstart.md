@@ -20,7 +20,7 @@ Browse the new tables in Supabase Studio at http://127.0.0.1:54323. Each one sho
 ## 3. Manual walkthrough
 
 1. Create an account with a fake address (for example `you+1@example.test`). You land on `/setup/contact` with the email pre-filled.
-2. Type a full name and wait two seconds: "Saved" appears. Close the tab, sign in again: you're back on `/setup/contact` with the name filled in (US2-3, US2-6).
+2. Type a full name and wait two seconds: "Saved" appears. Close the tab, sign in again: you're back on `/setup/contact` with the name filled in (US2-3, US2-7, US2-8).
 3. Enter `linkedin.com/in/example`, press **Next**: you're on Experience, and the link is saved as `https://linkedin.com/in/example`.
 4. Skip Experience, add one school with an expected graduation date in the future, skip Projects and Skills.
 5. On Transcript, upload `tests/fixtures/transcripts/columns.pdf`: the review table appears, nothing is saved yet. Fix one row, untick one, press **Add courses**.
@@ -43,8 +43,8 @@ Expected: all green, including every feature 001 suite after the routing change.
 | Scenario | Test |
 |----------|------|
 | US1-1…6 contact details | unit `profile-schemas.test.ts` (email, phone, links); e2e `profile-contact.spec.ts` |
-| US2-1…4 skip, resume, routing | unit `routing.test.ts` (updated), `setup-steps.test.ts`; integration `setup-progress.int.test.ts`; e2e `profile-setup.spec.ts` |
-| US2-5…7 drafts and leave warning | integration `drafts.int.test.ts`; e2e `profile-drafts.spec.ts` |
+| US2-1…6 skip, resume, routing, profile page | unit `routing.test.ts` (updated), `setup-steps.test.ts`; integration `setup-progress.int.test.ts`; e2e `profile-setup.spec.ts` |
+| US2-7…9 drafts and leave warning | integration `drafts.int.test.ts`; e2e `profile-drafts.spec.ts` |
 | US3-1…6 experience | unit `profile-schemas.test.ts` (dates); integration `entries.int.test.ts` (IDs stable, ordering); e2e `profile-experience.spec.ts` |
 | US4-1…5 education | unit (GPA); integration `entries.int.test.ts` (ordering); e2e `profile-education.spec.ts` |
 | US5-1…6 projects and linked skills | integration `skills.int.test.ts` (resolve, de-duplicate); e2e `profile-projects.spec.ts` (reorder by keyboard) |

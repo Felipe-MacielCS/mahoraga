@@ -11,7 +11,7 @@ All actions live in `app/actions/profile.ts` (`'use server'`). Each one:
 ```ts
 type ProfileResult<T = undefined> =
   | { ok: true; data?: T }
-  | { ok: false; code: ProfileErrorCode; field?: string };   // field = form field name
+  | { ok: false; code: ProfileErrorCode; field?: string; max?: number };   // field = form field name; max = length limit, set with TOO_LONG
 
 type ProfileErrorCode =
   | "REQUIRED"            // empty or spaces only
@@ -29,7 +29,7 @@ type ProfileErrorCode =
   | "UNKNOWN";
 ```
 
-`lib/profile/messages.ts` maps each code to one fixed message that names the field, for example `INVALID_PHONE` → "Enter a phone number, like (555) 123-4567 or +44 20 7946 0958." (SC-007).
+`lib/profile/messages.ts` maps each code to one fixed message that names the field, for example `INVALID_PHONE` → "Enter a phone number, like (555) 123-4567 or +44 20 7946 0958." (SC-007). `TOO_LONG` is the one message with a number in it: it uses `max`, for example "Title can be at most 200 characters." (spec edge case "Very long text").
 
 ## Contact and setup
 

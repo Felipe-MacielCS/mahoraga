@@ -13,7 +13,7 @@ Every page here lives under `app/(app)/`, so `proxy.ts` blocks signed-out visito
 | `/setup/projects` | Stepper, projects list with reorder, form (US5) | |
 | `/setup/skills` | Stepper, skills list with reorder, add field (US6) | |
 | `/setup/transcript` | Stepper, per-school course list, manual form, upload (US7) | Shows "Add a school first" when there's no education entry (US7-2). The last button is "Finish" |
-| `/profile` | All six sections with their saved content and edit, delete and reorder controls (US2-3) | Reachable from the TopNav "Profile" link on every signed-in page (FR-013) |
+| `/profile` | All six sections with their saved content and edit, delete and reorder controls (US2-5) | Reachable from the TopNav "Profile" link on every signed-in page (FR-013) |
 | `/profile/<kind>/new`, `/profile/<kind>/<id>` | One entry form (`kind` = `experience`, `education`, `project`, `course`) | Unknown or foreign `id` → `notFound()` (FR-025) |
 | `/dashboard` | Placeholder plus a "Finish setting up your profile" reminder linking to `/setup` while incomplete (spec edge case) | |
 
