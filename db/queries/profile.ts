@@ -1,6 +1,8 @@
 import "server-only";
 import { sql } from "drizzle-orm";
+import { fail, ok, type ProfileResult } from "@/lib/profile/result";
 import type { ContactInput } from "@/lib/profile/schemas";
+import { advance, canVisit, isStep, nextStep, type SetupProgress, type StepName } from "@/lib/profile/setup-steps";
 import type { Tx } from "../client";
 import { profiles } from "../schema";
 import { discardDraft } from "./drafts";
@@ -36,4 +38,27 @@ export async function saveContact(tx: Tx, contact: ContactInput, { inSetup }: { 
       },
     });
   await discardDraft(tx, "contact");
+}
+
+/** Stores setup progress as given (the caller applies the rules in setup-steps.ts). */
+export async function setSetupProgress(tx: Tx, { setupStep, skippedSteps }: SetupProgress): Promise<void> {
+  await tx.update(profiles).set({ setupStep, skippedSteps, updatedAt: new Date() });
+}
+
+/**
+ * Leaves setup step `from` with Next or Skip (contracts/profile-actions.md
+ * "advanceSetup") and returns the step to go to, or null after the last one.
+ * NOT_FOUND when contact details aren't saved yet, `from` isn't a step that can
+ * be left this way (contact, unknown), or it hasn't been reached.
+ */
+export async function advanceSetupProgress(
+  tx: Tx,
+  from: string,
+  skipped: boolean,
+): Promise<ProfileResult<{ next: StepName | null }>> {
+  if (!isStep(from) || from === "contact") return fail("NOT_FOUND");
+  const current = await getProfile(tx);
+  if (!current || !canVisit(from, current.setupStep)) return fail("NOT_FOUND");
+  await setSetupProgress(tx, advance(current, from, skipped));
+  return ok({ next: nextStep(from) });
 }

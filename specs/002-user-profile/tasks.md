@@ -177,24 +177,24 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Tests for User Story 2 (write first, see them fail)
 
-- [ ] T038 [P] [US2] Write tests/unit/setup-steps.test.ts for lib/profile/setup-steps.ts:
+- [X] T038 [P] [US2] Write tests/unit/setup-steps.test.ts for lib/profile/setup-steps.ts:
   - `STEPS` order.
   - `nextStep(step)` (transcript → null).
   - `advance({ setupStep, skippedSteps }, from, skipped)`: moves forward only, never back; Skip adds `from` to `skippedSteps`; Next removes it; `contact` can't be skipped.
   - `canVisit(step, setupStep)`: earlier or current steps are allowed, later ones are not.
-- [ ] T039 [P] [US2] Write tests/integration/setup-progress.int.test.ts:
+- [X] T039 [P] [US2] Write tests/integration/setup-progress.int.test.ts: — *Done with changes: the tests call `advanceSetupProgress(tx, from, skipped)` in db/queries/profile.ts (the action is a thin wrapper over it plus `markProfileSetupComplete`), since a Server Action can't run outside a request.*
   - `advanceSetup` through all steps sets `profiles.setup_step` and `skipped_steps` as expected.
   - Finishing sets `users.profile_setup_complete = true` through `markProfileSetupComplete`, and `getAuthFlags` then returns `profileSetupComplete: true`.
   - A user can't set `profile_setup_complete` through the `users` table with their own client (no update policy).
   - `advanceSetup` without a profile row returns `NOT_FOUND`.
-- [ ] T040 [P] [US2] Write tests/e2e/profile-setup.spec.ts:
+- [X] T040 [P] [US2] Write tests/e2e/profile-setup.spec.ts: — *Done with changes: adds tests for Back/Next clearing "Skipped", and for a field error on /profile. Locators on /profile are scoped to the Contact section, because Next 16 keeps the earlier /setup/contact page (hidden) in the DOM after a client-side link.*
   - US2-1: contact, then Skip ×5, lands on `/dashboard`.
   - US2-3: contact, Next, Skip Experience, sign out, sign in → `/setup/education`, with the contact step showing the saved name and the Stepper showing Experience as "Skipped".
   - US2-4: after finishing, sign out and in → `/dashboard`.
   - Visiting `/setup/skills` while on `education` redirects to `/setup/education`.
   - The dashboard shows "Finish setting up your profile" with a link while setup is incomplete, and not after.
   - The TopNav "Profile" link opens `/profile` with the saved contact details (US2-5/FR-013), and editing a field and saving shows it after reload (US2-6).
-- [ ] T041 [P] [US2] Write tests/e2e/profile-drafts.spec.ts:
+- [X] T041 [P] [US2] Write tests/e2e/profile-drafts.spec.ts: — *Done with changes: the beforeunload check reloads the page (a client-side link never fires beforeunload), dismisses the dialog and confirms the typing is still there.*
   - US2-7: type in Full name and wait for "Saved".
   - US2-8: close the page and open a new page in the same context: `/setup/contact` shows the typed text, including an invalid phone value.
   - US2-9: with the network offline (`context.setOffline(true)`), type, then navigate away: a `beforeunload` dialog appears; going back online, the status ends as "Saved".
@@ -202,17 +202,17 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Implementation for User Story 2
 
-- [ ] T042 [P] [US2] Create lib/profile/setup-steps.ts (`STEPS`, `StepName`, `nextStep`, `advance`, `canVisit`, `stepLabel`) (T038 passes)
-- [ ] T043 [US2] Add `setSetupProgress(tx, { setupStep, skippedSteps })` to db/queries/profile.ts
-- [ ] T044 [US2] Add `markProfileSetupComplete(userId)` to db/queries/users.ts (`adminDb.update(users).set({ profileSetupComplete: true }).where(eq(users.id, userId))`), with a comment that `userId` must come from `getUserSession()` (data-model.md, Server operations)
-- [ ] T045 [US2] Add the `advanceSetup(from, skipped)` action to app/actions/profile.ts per contracts/profile-actions.md:
+- [X] T042 [P] [US2] Create lib/profile/setup-steps.ts (`STEPS`, `StepName`, `nextStep`, `advance`, `canVisit`, `stepLabel`) (T038 passes) — *Done with changes: also `previousStep` and `isStep`. `STEPS` is `SETUP_STEPS` from db/schema.ts, so there is one list. `advance` throws for Skip on contact and for a step not reached; callers return NOT_FOUND first.*
+- [X] T043 [US2] Add `setSetupProgress(tx, { setupStep, skippedSteps })` to db/queries/profile.ts — *Done with changes: plus `advanceSetupProgress(tx, from, skipped)`, which reads the profile, checks the step and applies `advance` in one transaction.*
+- [X] T044 [US2] Add `markProfileSetupComplete(userId)` to db/queries/users.ts (`adminDb.update(users).set({ profileSetupComplete: true }).where(eq(users.id, userId))`), with a comment that `userId` must come from `getUserSession()` (data-model.md, Server operations)
+- [X] T045 [US2] Add the `advanceSetup(from, skipped)` action to app/actions/profile.ts per contracts/profile-actions.md: — *Done with changes: the action is bound as `advanceSetup.bind(null, step, skipped)` and used with `useActionState`, so a failure (NOT_FOUND, UNKNOWN) shows under the footer.*
   - Read the profile (`NOT_FOUND` if missing), apply `advance`, and save.
   - From `transcript`: `markProfileSetupComplete(user.id)` then `redirect('/dashboard')`; otherwise `redirect('/setup/<next>')` (T039 passes).
-- [ ] T046 [US2] Make app/(app)/setup/page.tsx redirect to `/dashboard` if `profileSetupComplete`, otherwise to `/setup/<profiles.setup_step ?? 'contact'>`. In app/(app)/setup/[step]/page.tsx, redirect to the reached step when `!canVisit`, pass `skippedSteps` to `Stepper`, and render a step footer (`components/profile/StepFooter.tsx`) with Back (link), Skip (`advanceSetup(step, true)`, hidden on contact) and Next/Finish (`advanceSetup(step, false)`), each in its own `<form>` (001 lesson: one submit per form)
-- [ ] T047 [US2] Create app/(app)/profile/page.tsx: one section per area, in setup order. Each section has a heading, an empty state ("Nothing added yet") and an "Add" link. The Contact section shows the saved values with an Edit control that opens ContactForm in place (`inSetup: false`). Later stories fill in the other sections
-- [ ] T048 [US2] Add the setup reminder to app/(app)/dashboard/page.tsx: when `profileSetupComplete` is false, show a `FormMessage tone="info"` style card "Finish setting up your profile" linking to `/setup` (spec edge case)
-- [ ] T049 [US2] Add "Discard changes" to useDraft-backed forms: a ghost Button that calls `discard()` (the `discardDraft` action) and resets the values to the saved entry. Show it only when the draft differs from the saved values (spec edge case "Draft and saved entry differ")
-- [ ] T050 [US2] Run T040 and T041, plus all 001 e2e suites, and confirm they pass
+- [X] T046 [US2] Make app/(app)/setup/page.tsx redirect to `/dashboard` if `profileSetupComplete`, otherwise to `/setup/<profiles.setup_step ?? 'contact'>`. In app/(app)/setup/[step]/page.tsx, redirect to the reached step when `!canVisit`, pass `skippedSteps` to `Stepper`, and render a step footer (`components/profile/StepFooter.tsx`) with Back (link), Skip (`advanceSetup(step, true)`, hidden on contact) and Next/Finish (`advanceSetup(step, false)`), each in its own `<form>` (001 lesson: one submit per form) — *Done with changes: StepFooter is a client component. Steps not built yet show "Nothing added yet." above the footer. The contact helpers moved to components/profile/contact-values.ts for reuse on /profile.*
+- [X] T047 [US2] Create app/(app)/profile/page.tsx: one section per area, in setup order. Each section has a heading, an empty state ("Nothing added yet") and an "Add" link. The Contact section shows the saved values with an Edit control that opens ContactForm in place (`inSetup: false`). Later stories fill in the other sections — *Done with changes: the Contact section is components/profile/ContactSection.tsx; it opens in edit mode when a contact draft exists. Cancel closes the form and keeps the draft. Skills has no Add link yet (US6 adds a field in the section). Add links for the other kinds point at `/profile/<kind>/new`, built in US3 to US7.*
+- [X] T048 [US2] Add the setup reminder to app/(app)/dashboard/page.tsx: when `profileSetupComplete` is false, show a `FormMessage tone="info"` style card "Finish setting up your profile" linking to `/setup` (spec edge case) — *Done with changes: a `surface-1` panel with a "Continue setup" link to `/setup` (no border: screens may only use design tokens).*
+- [X] T049 [US2] Add "Discard changes" to useDraft-backed forms: a ghost Button that calls `discard()` (the `discardDraft` action) and resets the values to the saved entry. Show it only when the draft differs from the saved values (spec edge case "Draft and saved entry differ") — *Done with changes: only ContactForm uses useDraft so far; "Discard changes" now shows whenever the draft differs, in setup too.*
+- [X] T050 [US2] Run T040 and T041, plus all 001 e2e suites, and confirm they pass — *Done with changes: tests/e2e/redirects.spec.ts (001) US3-2 now visits `/setup/contact`, because its test account has finished setup and `/setup` goes to the dashboard. 47/47 e2e pass.*
 
 **Checkpoint**: US1 + US2 make a complete, resumable setup flow with an editable profile.
 

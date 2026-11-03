@@ -18,6 +18,13 @@ export async function signUpNewUser(page: Page, tag: string): Promise<string> {
   return email;
 }
 
+/** Saves a full name on the contact step and waits for the experience step. */
+export async function saveContactStep(page: Page, fullName = "Avery Example") {
+  await page.getByLabel("Full name", { exact: true }).fill(fullName);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page).toHaveURL("/setup/experience");
+}
+
 export async function signOut(page: Page) {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");

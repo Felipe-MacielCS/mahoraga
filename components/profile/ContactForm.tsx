@@ -23,7 +23,7 @@ export type ContactValues = {
   websiteUrl: string;
 };
 
-const labels: Record<keyof ContactValues, string> = {
+export const contactLabels: Record<keyof ContactValues, string> = {
   fullName: "Full name",
   preferredName: "Preferred name",
   contactEmail: "Contact email",
@@ -39,9 +39,15 @@ type ContactFormProps = {
   /** The saved values, restored by "Discard changes". */
   saved: ContactValues;
   inSetup: boolean;
+  /** Profile page: called after a successful save (the page then shows the saved values). */
+  onSaved?: () => void;
+  /** Profile page: closes the form. Any draft is kept and restored next time. */
+  onCancel?: () => void;
 };
 
-export function ContactForm({ initial, saved, inSetup }: ContactFormProps) {
+const labels = contactLabels;
+
+export function ContactForm({ initial, saved, inSetup, onSaved, onCancel }: ContactFormProps) {
   const draft = useDraft<ContactValues>("contact", initial, saved);
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, formData) => {
     await draft.settle();
@@ -54,6 +60,7 @@ export function ContactForm({ initial, saved, inSetup }: ContactFormProps) {
       result = { ok: false, code: "UNKNOWN" };
     }
     if (result && !result.ok) draft.resume();
+    if (result?.ok) onSaved?.();
     return result;
   }, null);
 
@@ -98,7 +105,13 @@ export function ContactForm({ initial, saved, inSetup }: ContactFormProps) {
         <Button type="submit" loading={pending}>
           {inSetup ? "Next" : "Save"}
         </Button>
-        {draft.differsFromSaved && !inSetup ? (
+        {onCancel ? (
+          <Button variant="ghost" onClick={onCancel} disabled={pending}>
+            Cancel
+          </Button>
+        ) : null}
+        {/* Spec edge case "Draft and saved entry differ". */}
+        {draft.differsFromSaved ? (
           <Button variant="ghost" onClick={() => void draft.discard()}>
             Discard changes
           </Button>

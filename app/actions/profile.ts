@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { withRls } from "@/db/client";
 import * as drafts from "@/db/queries/drafts";
 import * as profile from "@/db/queries/profile";
+import { markProfileSetupComplete } from "@/db/queries/users";
 import { getUserSession } from "@/lib/auth/session";
 import { fail, fromZodError, type ProfileResult } from "@/lib/profile/result";
 import { contactSchema } from "@/lib/profile/schemas";
@@ -82,4 +83,29 @@ export async function saveContact(_prev: FormState, formData: FormData): Promise
   if (inSetup) redirect("/setup/experience");
   refresh();
   return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Setup progress (User Story 2)
+// ---------------------------------------------------------------------------
+
+/**
+ * Leaves a setup step with Next (`skipped` false) or Skip (true). Bound to
+ * the step and choice by the step footer. From transcript it marks setup
+ * complete and goes to the dashboard; otherwise it goes to the next step.
+ */
+// The form state and data that useActionState passes are not used: the step
+// and the choice come from bind(), and the user from the session.
+export async function advanceSetup(from: string, skipped: boolean): Promise<FormState> {
+  const { user, accessToken } = await getUserSession();
+  let next: string | null;
+  try {
+    const result = await withRls(accessToken, (tx) => profile.advanceSetupProgress(tx, from, skipped === true));
+    if (!result.ok) return result;
+    next = result.data?.next ?? null;
+    if (next === null) await markProfileSetupComplete(user.id);
+  } catch (cause) {
+    return unexpected("advanceSetup", cause);
+  }
+  redirect(next === null ? "/dashboard" : `/setup/${next}`);
 }

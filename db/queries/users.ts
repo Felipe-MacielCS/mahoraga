@@ -24,6 +24,16 @@ export async function markPasswordSet(userId: string): Promise<void> {
   await adminDb.update(users).set({ passwordSet: true }).where(eq(users.id, userId));
 }
 
+/**
+ * Marks profile setup as finished (feature 002, FR-011), so sign-ins go to the
+ * dashboard. The only privileged write in feature 002: users has no update
+ * policy, so this uses adminDb. `userId` must come from getUserSession(), never
+ * from the browser (002 data-model.md, Server operations).
+ */
+export async function markProfileSetupComplete(userId: string): Promise<void> {
+  await adminDb.update(users).set({ profileSetupComplete: true }).where(eq(users.id, userId));
+}
+
 export type AuthFlags = {
   passwordSet: boolean;
   emailVerified: boolean;
