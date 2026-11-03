@@ -42,14 +42,14 @@ Expected: all green, including every feature 001 suite after the routing change.
 
 | Scenario | Test |
 |----------|------|
-| US1-1…6 contact details | unit `profile-schemas.test.ts` (email, phone, links); e2e `profile-contact.spec.ts` |
+| US1-1…6 contact details | unit `profile-contact.test.ts` (email, phone, links); e2e `profile-contact.spec.ts` |
 | US2-1…6 skip, resume, routing, profile page | unit `routing.test.ts` (updated), `setup-steps.test.ts`; integration `setup-progress.int.test.ts`; e2e `profile-setup.spec.ts` |
 | US2-7…9 drafts and leave warning | integration `drafts.int.test.ts`; e2e `profile-drafts.spec.ts` |
-| US3-1…6 experience | unit `profile-schemas.test.ts` (dates); integration `entries.int.test.ts` (IDs stable, ordering); e2e `profile-experience.spec.ts` |
-| US4-1…5 education | unit (GPA); integration `entries.int.test.ts` (ordering); e2e `profile-education.spec.ts` |
-| US5-1…6 projects and linked skills | integration `skills.int.test.ts` (resolve, de-duplicate); e2e `profile-projects.spec.ts` (reorder by keyboard) |
-| US6-1…4 skills | unit (name key); integration `skills.int.test.ts`; e2e `profile-skills.spec.ts` |
-| US7-1…7 transcript | unit `transcript-parse.test.ts` (fixtures, SC-009); integration `transcript-import.int.test.ts` (route handler errors, nothing stored); e2e `profile-transcript.spec.ts` |
+| US3-1…6 experience | unit `profile-experience.test.ts` (dates, accomplishments); integration `entries.int.test.ts` (IDs stable, ordering); e2e `profile-experience.spec.ts` |
+| US4-1…5 education | unit `profile-education.test.ts` (GPA); integration `entries.int.test.ts` (ordering, course cascade); e2e `profile-education.spec.ts` |
+| US5-1…6 projects and linked skills | unit `profile-project.test.ts`, `skill-key.test.ts`; integration `skills.int.test.ts` (resolve, de-duplicate, reorder); e2e `profile-projects.spec.ts` (reorder by keyboard) |
+| US6-1…4 skills | unit `skill-key.test.ts`; integration `skills.int.test.ts`; e2e `profile-skills.spec.ts` |
+| US7-1…7 transcript | unit `transcript-parse.test.ts` (fixtures, SC-009), `profile-course.test.ts`; integration `transcript-import.int.test.ts` (import errors, nothing stored); e2e `profile-transcript.spec.ts` |
 | FR-020…022 permanent IDs (SC-003) | integration `entries.int.test.ts` |
 | FR-024, FR-025 own data only (SC-004) | integration `profile-rls.int.test.ts`: every table, cross-user select, insert, update, delete, and composite-key refusal |
 | FR-026 no contact details to AI | not applicable yet: this feature makes no AI calls ([research.md §R5](./research.md)) |

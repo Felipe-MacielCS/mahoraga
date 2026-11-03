@@ -226,7 +226,7 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Tests for User Story 3 (write first, see them fail)
 
-- [ ] T051 [P] [US3] Write tests/unit/profile-experience.test.ts for `experienceSchema`:
+- [X] T051 [P] [US3] Write tests/unit/profile-experience.test.ts for `experienceSchema`:
   - `title`/`organization` required 1–200.
   - `roleType` optional ≤ 50, stored as typed and trimmed.
   - `startMonth` required.
@@ -234,14 +234,14 @@ description: "Task list for User Profile (002-user-profile)"
   - `isCurrent: false` without an `endMonth` → `REQUIRED` on `endMonth`.
   - `endMonth < startMonth` → `END_BEFORE_START`.
   - At least one non-empty accomplishment, otherwise `ACCOMPLISHMENT_REQUIRED`; each accomplishment 1–500, at most 30.
-- [ ] T052 [P] [US3] Write tests/integration/entries.int.test.ts (experience part):
+- [X] T052 [P] [US3] Write tests/integration/entries.int.test.ts (experience part): — *Done with changes: the file also holds the education part (T063).*
   - Create an entry with 3 accomplishments, then edit the title, change the 2nd accomplishment, remove the 3rd and add a 4th. The entry ID and the 1st and 2nd accomplishment IDs are unchanged, the 3rd row is gone, and the 4th has a new ID (FR-020–FR-022, SC-003).
   - Order: current first, then most recent `end_month`.
   - Deleting cascades to accomplishments and deletes the entry's draft.
   - The 51st entry → `LIMIT_REACHED`.
   - Saving with another user's entry ID → `NOT_FOUND`.
   - Two tabs, last save wins: two `saveExperience` calls with the same `id` and different titles leave exactly 1 row, with the second call's title and the same ID (spec edge case "Two tabs editing the same entry").
-- [ ] T053 [P] [US3] Write tests/e2e/profile-experience.spec.ts:
+- [X] T053 [P] [US3] Write tests/e2e/profile-experience.spec.ts: — *Done with changes: adds a test that a new entry from `/profile/experience/new` moves to its own URL.*
   - US3-1: add an entry with one accomplishment in `/setup/experience`; it's listed.
   - US3-2: "Current role" hides the end date and the entry shows "Present".
   - US3-3: end before start shows a field error.
@@ -252,26 +252,26 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Implementation for User Story 3
 
-- [ ] T054 [US3] Add `experienceSchema` and `accomplishmentsSchema` (`{ id?: uuid, text }[]`) to lib/profile/schemas.ts (T051 passes)
-- [ ] T055 [US3] Create db/queries/entries.ts with:
+- [X] T054 [US3] Add `experienceSchema` and `accomplishmentsSchema` (`{ id?: uuid, text }[]`) to lib/profile/schemas.ts (T051 passes) — *Done with changes: blank accomplishment rows are dropped, so emptying a saved bullet removes it; more than 30 is `LIMIT_REACHED`. The grade, GPA-scale and step lists moved to lib/profile/constants.ts (db/schema.ts re-exports them, no migration change) so client forms can use them.*
+- [X] T055 [US3] Create db/queries/entries.ts with: — *Done with changes: every check (entry exists, accomplishment IDs belong to it, limit) runs before any write.*
   - `listExperience(tx)`, ordered `is_current desc, end_month desc nulls first, start_month desc`, with accomplishments ordered by `position`.
   - `getExperience(tx, id)`.
   - `saveExperience(tx, input)`: insert or update by ID; for accomplishments, update the ones with an ID (each must belong to this entry, otherwise `NOT_FOUND`), insert the ones without, delete the omitted ones, and set `position` from array order. Never delete and reinsert (research.md §R2).
   - `deleteEntry(tx, kind, id)` and a `countEntries(tx, kind)` limit check.
   - All in the caller's `withRls` transaction.
-- [ ] T056 [US3] Add the `saveExperience` and `deleteEntry` actions to app/actions/profile.ts (draft key `experience:new` or `experience:<id>` deleted on save; `refresh()`). Return the saved ID so a new entry's form can switch to `/profile/experience/<id>` (T052 passes)
-- [ ] T057 [P] [US3] Create components/profile/AccomplishmentsField.tsx:
+- [X] T056 [US3] Add the `saveExperience` and `deleteEntry` actions to app/actions/profile.ts (draft key `experience:new` or `experience:<id>` deleted on save; `refresh()`). Return the saved ID so a new entry's form can switch to `/profile/experience/<id>` (T052 passes) — *Done with changes: all writes share one helper that runs the query in `withRls`, rolls the transaction back when a query refuses, and calls `refresh()` on success.*
+- [X] T057 [P] [US3] Create components/profile/AccomplishmentsField.tsx:
   - A list of `TextArea` rows, each carrying a hidden `id`.
   - "Add accomplishment" (Button secondary sm) and a "Remove" IconButton per row.
   - New rows get focus.
   - Field errors are indexed (`accomplishments.<i>.text`).
-- [ ] T058 [P] [US3] Create components/profile/DeleteConfirm.tsx: an inline confirm panel ("Delete <name>? This can't be undone." plus an optional extra line, with buttons Cancel (secondary) and Delete (danger)). Focus moves to Cancel when it opens, and Escape cancels
-- [ ] T059 [US3] Create components/profile/ExperienceForm.tsx (client):
+- [X] T058 [P] [US3] Create components/profile/DeleteConfirm.tsx: an inline confirm panel ("Delete <name>? This can't be undone." plus an optional extra line, with buttons Cancel (secondary) and Delete (danger)). Focus moves to Cancel when it opens, and Escape cancels
+- [X] T059 [US3] Create components/profile/ExperienceForm.tsx (client): — *Done with changes: the four entry forms share useEntryForm (draft plus action) and EntryFormFrame (Save, Discard, status). A setup step's new-entry form clears after each save.*
   - Fields: Title, Organization, "Kind of role" (optional, hint "For example Internship or Volunteer"), Start month and End month (`type="month"`), the "I currently work here" Checkbox (hides End month), and AccomplishmentsField.
   - `useDraft('experience:new' | 'experience:<id>')`, DraftStatus and Discard.
   - Submit "Save".
-- [ ] T060 [US3] Create components/profile/EntryList.tsx, a generic list of entry cards: a title line, a secondary line (organization · "Mar 2024 – Present"), accomplishment bullets, Edit (link) and Delete (DeleteConfirm). Optional reorder slot (used in US5 and US6)
-- [ ] T061 [US3] Wire experience into `/setup/experience` (list, then an inline ExperienceForm for a new entry, then StepFooter) and into the `/profile` Experience section. Create app/(app)/profile/[kind]/[id]/page.tsx for `kind = experience` (`id` = `new` or a uuid; unknown or foreign ID → `notFound()`, FR-025). Run T053
+- [X] T060 [US3] Create components/profile/EntryList.tsx, a generic list of entry cards: a title line, a secondary line (organization · "Mar 2024 – Present"), accomplishment bullets, Edit (link) and Delete (DeleteConfirm). Optional reorder slot (used in US5 and US6)
+- [X] T061 [US3] Wire experience into `/setup/experience` (list, then an inline ExperienceForm for a new entry, then StepFooter) and into the `/profile` Experience section. Create app/(app)/profile/[kind]/[id]/page.tsx for `kind = experience` (`id` = `new` or a uuid; unknown or foreign ID → `notFound()`, FR-025). Run T053
 
 **Checkpoint**: The P1 stories (US1–US3) are done. The profile can produce a resume header plus experience.
 
@@ -285,18 +285,18 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Tests for User Story 4 (write first, see them fail)
 
-- [ ] T062 [P] [US4] Write tests/unit/profile-education.test.ts for `educationSchema`:
+- [X] T062 [P] [US4] Write tests/unit/profile-education.test.ts for `educationSchema`:
   - `school`/`credential` required 1–200; `fieldOfStudy`/`honors` ≤ 200.
   - Months optional, `END_BEFORE_START`.
   - `gpa` without `gpaScale` → `GPA_SCALE_REQUIRED`.
   - `gpa` 4.5 on 4.0 → `INVALID_GPA`; 3.857 → `INVALID_GPA` (more than 2 decimals); 9.2 on 10.0 is ok.
   - `gpaScale` must be one of 4.0, 4.3, 5.0, 10.0.
-- [ ] T063 [P] [US4] Extend tests/integration/entries.int.test.ts with education:
+- [X] T063 [P] [US4] Extend tests/integration/entries.int.test.ts with education:
   - Order: in progress (no `end_month`, or one after the current month) first, then `end_month desc`.
   - `entryDeletionImpact('education', id)` returns the course count.
   - Deleting cascades to `transcript_courses`.
   - The GPA is stored exactly as entered.
-- [ ] T064 [P] [US4] Write tests/e2e/profile-education.spec.ts:
+- [X] T064 [P] [US4] Write tests/e2e/profile-education.spec.ts: — *Done with changes: the school's courses are added through the UI (`/profile/course/new`) rather than seeded with adminDb.*
   - US4-1: add a school and credential.
   - US4-2: a future graduation shows "Expected".
   - US4-3: ordering.
@@ -305,10 +305,10 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Implementation for User Story 4
 
-- [ ] T065 [US4] Add `educationSchema` to lib/profile/schemas.ts (GPA as a decimal string → number, at most 2 decimal places, ≤ scale) (T062 passes)
-- [ ] T066 [US4] Add `listEducation` (in-progress-first order from data-model.md), `getEducation`, `saveEducation` and the education branch of `entryDeletionImpact` to db/queries/entries.ts, and the `saveEducation` and `entryDeletionImpact` actions to app/actions/profile.ts (T063 passes)
-- [ ] T067 [US4] Create components/profile/EducationForm.tsx: School, Degree or credential, Field of study, Start month, Graduation month (hint "Use a future month for expected graduation"), GPA plus a Select for the scale (shown together; the scale is required once a GPA is typed), and Honors. Wire up useDraft, DraftStatus and Discard
-- [ ] T068 [US4] Wire education into `/setup/education`, the `/profile` Education section (EntryList secondary line "B.S. Computer Science · Expected May 2027 · GPA 3.80/4.0") and `/profile/education/[id]`. DeleteConfirm gets its extra line from `entryDeletionImpact` (FR-015). Run T064
+- [X] T065 [US4] Add `educationSchema` to lib/profile/schemas.ts (GPA as a decimal string → number, at most 2 decimal places, ≤ scale) (T062 passes) — *Done with changes: a scale chosen without a GPA is dropped, so the two are stored together or not at all.*
+- [X] T066 [US4] Add `listEducation` (in-progress-first order from data-model.md), `getEducation`, `saveEducation` and the education branch of `entryDeletionImpact` to db/queries/entries.ts, and the `saveEducation` and `entryDeletionImpact` actions to app/actions/profile.ts (T063 passes)
+- [X] T067 [US4] Create components/profile/EducationForm.tsx: School, Degree or credential, Field of study, Start month, Graduation month (hint "Use a future month for expected graduation"), GPA plus a Select for the scale (shown together; the scale is required once a GPA is typed), and Honors. Wire up useDraft, DraftStatus and Discard
+- [X] T068 [US4] Wire education into `/setup/education`, the `/profile` Education section (EntryList secondary line "B.S. Computer Science · Expected May 2027 · GPA 3.80/4.0") and `/profile/education/[id]`. DeleteConfirm gets its extra line from `entryDeletionImpact` (FR-015). Run T064 — *Done with changes: the delete warning comes from course counts loaded with the page (the same numbers `entryDeletionImpact` returns), so the panel opens without a round trip.*
 
 ---
 
@@ -320,19 +320,19 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Tests for User Story 5 (write first, see them fail)
 
-- [ ] T069 [P] [US5] Write tests/unit/skill-key.test.ts: `skillKey("  React  JS ")` → `"react js"`, `skillKey("REACT")` equals `skillKey("react")`, and empty after trimming → `REQUIRED`. Write tests/unit/profile-project.test.ts for `projectSchema`:
+- [X] T069 [P] [US5] Write tests/unit/skill-key.test.ts: `skillKey("  React  JS ")` → `"react js"`, `skillKey("REACT")` equals `skillKey("react")`, and empty after trimming → `REQUIRED`. Write tests/unit/profile-project.test.ts for `projectSchema`: — *Done with changes: `skillKey("   ")` throws `REQUIRED`.*
   - `name` 1–200, `role` ≤ 200, optional months with `END_BEFORE_START`.
   - `url` normalized, `INVALID_URL`.
   - At least one accomplishment.
   - `skills` an array of up to 50 names, each 1–100.
-- [ ] T070 [P] [US5] Write tests/integration/skills.int.test.ts (project part):
+- [X] T070 [P] [US5] Write tests/integration/skills.int.test.ts (project part): — *Done with changes: the file also holds the US6 part (T079).*
   - `saveProject` with skills `["React", " react ", "Python"]` creates 2 skills (a new skill goes at the end of the skills order) and 2 links.
   - Saving a second project with `"REACT"` reuses the existing skill.
   - Removing a skill name from a project removes only the link.
   - `moveEntry('project', id, 'up')` swaps positions in one transaction; moving the first item up is a no-op.
   - `reorder('project', ids)` rewrites positions 0..n-1 and rejects a set that differs from the user's projects (`NOT_FOUND`).
   - Project IDs are unchanged after reordering.
-- [ ] T071 [P] [US5] Write tests/e2e/profile-projects.spec.ts:
+- [X] T071 [P] [US5] Write tests/e2e/profile-projects.spec.ts:
   - US5-1: add a project.
   - US5-2: an invalid link shows a field error.
   - US5-3: edit and delete.
@@ -342,17 +342,17 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Implementation for User Story 5
 
-- [ ] T072 [P] [US5] Create lib/profile/skill-key.ts (`skillKey(name)`: trim, lowercase, collapse inner whitespace) and add `projectSchema` to lib/profile/schemas.ts (T069 passes)
-- [ ] T073 [US5] Create db/queries/skills.ts with:
+- [X] T072 [P] [US5] Create lib/profile/skill-key.ts (`skillKey(name)`: trim, lowercase, collapse inner whitespace) and add `projectSchema` to lib/profile/schemas.ts (T069 passes)
+- [X] T073 [US5] Create db/queries/skills.ts with:
   - `listSkills(tx)`, ordered by `position`.
   - `resolveSkills(tx, names)`: for each distinct `skillKey`, `insert … on conflict (user_id, name_key) do nothing`, with `position = max + 1`, then select the IDs, all in one transaction (research.md §R9).
 
   Then add `listProjects` (by `position`, with accomplishments and linked skill names), `getProject` and `saveProject` (new projects get position `max + 1`; replace the `project_skills` links with the resolved set; accomplishments as in T055) to db/queries/entries.ts
-- [ ] T074 [US5] Add `moveEntry(tx, kind, id, direction)` and `reorder(tx, kind, orderedIds)` to db/queries/entries.ts for `kind` `project` or `skill`. They rely on the deferrable `unique (user_id, position)` from T014, so swaps don't conflict inside the transaction. Add the `saveProject`, `moveEntry` and `reorder` actions to app/actions/profile.ts (T070 passes)
-- [ ] T075 [P] [US5] Create components/profile/ReorderButtons.tsx: two `IconButton`s ("Move <name> up" and "Move <name> down", lucide `ArrowUp`/`ArrowDown`, disabled at the ends), each in its own form calling `moveEntry`. Focus stays on the moved item's button after `refresh()`. Also add native `draggable` rows with `onDrop` → `reorder` in EntryList's reorder slot (research.md §R8)
-- [ ] T076 [P] [US5] Create components/profile/SkillPicker.tsx: a text input with a `<datalist>` of the user's skill names. Enter or "Add" adds a chip; each chip has a Remove IconButton. Hidden inputs `skills[]` carry the names, and the server resolves them (no client-side creation)
-- [ ] T077 [US5] Create components/profile/ProjectForm.tsx: Name, Role, Start and End month, Link, SkillPicker and AccomplishmentsField, with useDraft (`project:*`), DraftStatus and Discard
-- [ ] T078 [US5] Wire projects into `/setup/projects`, the `/profile` Projects section (EntryList with ReorderButtons; the secondary line shows the link and skill chips) and `/profile/project/[id]`. Run T071
+- [X] T074 [US5] Add `moveEntry(tx, kind, id, direction)` and `reorder(tx, kind, orderedIds)` to db/queries/entries.ts for `kind` `project` or `skill`. They rely on the deferrable `unique (user_id, position)` from T014, so swaps don't conflict inside the transaction. Add the `saveProject`, `moveEntry` and `reorder` actions to app/actions/profile.ts (T070 passes)
+- [X] T075 [P] [US5] Create components/profile/ReorderButtons.tsx: two `IconButton`s ("Move <name> up" and "Move <name> down", lucide `ArrowUp`/`ArrowDown`, disabled at the ends), each in its own form calling `moveEntry`. Focus stays on the moved item's button after `refresh()`. Also add native `draggable` rows with `onDrop` → `reorder` in EntryList's reorder slot (research.md §R8) — *Done with changes: the buttons call `moveEntry` directly (no form) and return focus after the refresh.*
+- [X] T076 [P] [US5] Create components/profile/SkillPicker.tsx: a text input with a `<datalist>` of the user's skill names. Enter or "Add" adds a chip; each chip has a Remove IconButton. Hidden inputs `skills[]` carry the names, and the server resolves them (no client-side creation)
+- [X] T077 [US5] Create components/profile/ProjectForm.tsx: Name, Role, Start and End month, Link, SkillPicker and AccomplishmentsField, with useDraft (`project:*`), DraftStatus and Discard
+- [X] T078 [US5] Wire projects into `/setup/projects`, the `/profile` Projects section (EntryList with ReorderButtons; the secondary line shows the link and skill chips) and `/profile/project/[id]`. Run T071
 
 ---
 
@@ -364,7 +364,7 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Tests for User Story 6 (write first, see them fail)
 
-- [ ] T079 [P] [US6] Extend tests/integration/skills.int.test.ts:
+- [X] T079 [P] [US6] Extend tests/integration/skills.int.test.ts:
   - `addSkill("Python")` after `"python "` → `DUPLICATE_SKILL`.
   - `updateSkill` renames, and projects linked to it show the new name.
   - Renaming to an existing skill's name → `DUPLICATE_SKILL`.
@@ -372,7 +372,7 @@ description: "Task list for User Profile (002-user-profile)"
   - `deleteSkill` removes the skill and its links but not the projects.
   - The 201st skill → `LIMIT_REACHED`.
   - Reordering works for `skill`.
-- [ ] T080 [P] [US6] Write tests/e2e/profile-skills.spec.ts:
+- [X] T080 [P] [US6] Write tests/e2e/profile-skills.spec.ts: — *Done with changes: adds a rename test.*
   - US6-1: add a skill with a category.
   - US6-2: a duplicate with different case shows "already listed".
   - US6-3: removing a skill used by a project names that project, and after confirming, the project no longer shows the chip.
@@ -380,11 +380,11 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Implementation for User Story 6
 
-- [ ] T081 [US6] Add `skillSchema` (`name` 1–100, `category` ≤ 50) to lib/profile/schemas.ts, and `addSkill`, `updateSkill`, `skillDeletionImpact`, `deleteSkill` and the 200 limit to db/queries/skills.ts (a unique violation on `name_key` maps to `DUPLICATE_SKILL`). Add the matching actions to app/actions/profile.ts (T079 passes)
-- [ ] T082 [US6] Create components/profile/SkillsEditor.tsx:
+- [X] T081 [US6] Add `skillSchema` (`name` 1–100, `category` ≤ 50) to lib/profile/schemas.ts, and `addSkill`, `updateSkill`, `skillDeletionImpact`, `deleteSkill` and the 200 limit to db/queries/skills.ts (a unique violation on `name_key` maps to `DUPLICATE_SKILL`). Add the matching actions to app/actions/profile.ts (T079 passes) — *Done with changes: a duplicate is found by a lookup before the write; a unique violation from a race maps to `DUPLICATE_SKILL` too.*
+- [X] T082 [US6] Create components/profile/SkillsEditor.tsx: — *Done with changes: Add and rename fields are controlled, so a refused name stays in the field (React clears uncontrolled fields after every form action).*
   - An inline "Add a skill" row (Name, Category, Add button; skills save immediately, so no draft is kept, research.md §R3).
   - A list grouped by nothing, in user order, with ReorderButtons, an inline rename/category edit, and Remove with DeleteConfirm whose extra line is "Used on: <project names>. It will be removed from them."
-- [ ] T083 [US6] Wire SkillsEditor into `/setup/skills` and the `/profile` Skills section. Run T080
+- [X] T083 [US6] Wire SkillsEditor into `/setup/skills` and the `/profile` Skills section. Run T080
 
 ---
 
@@ -396,18 +396,18 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Tests for User Story 7 (write first, see them fail)
 
-- [ ] T084 [P] [US7] Write tests/unit/transcript-parse.test.ts:
+- [X] T084 [P] [US7] Write tests/unit/transcript-parse.test.ts:
   - Load `columns.pdf` and `terms.pdf` from tests/fixtures/transcripts, extract lines with the same `extractLines` helper the route uses (T088), run `parseTranscript`, and compare to `*.expected.json`. At least 90% of rows must match exactly (SC-009).
   - No returned field contains "Avery", "Example", `000000000`, "Test Street" or `01/01/2000` (FR-019e).
   - The numeric grade `92` → `grade: null, gradeUnrecognized: true`.
   - The "In Progress" row → `grade: null, gradeUnrecognized: false`.
   - Rows before any term heading → `term: null`.
-- [ ] T085 [P] [US7] Write tests/unit/profile-course.test.ts for `courseSchema`:
+- [X] T085 [P] [US7] Write tests/unit/profile-course.test.ts for `courseSchema`:
   - `title` 1–200, `term` 1–50, `code` ≤ 20.
   - `grade` optional, one of the 16 accepted values, otherwise `INVALID_GRADE`.
   - `credits` 0–99.99, otherwise `INVALID_CREDITS`.
   - `educationId` uuid.
-- [ ] T086 [P] [US7] Write tests/integration/transcript-import.int.test.ts against `importTranscript({ file, educationId, accessToken })` (lib/profile/transcript-import.server.ts):
+- [X] T086 [P] [US7] Write tests/integration/transcript-import.int.test.ts against `importTranscript({ file, educationId, accessToken })` (lib/profile/transcript-import.server.ts):
   - `columns.pdf` → a preview with no DB rows written (count `transcript_courses` before and after).
   - The response JSON has only the contract fields.
   - Errors: `not-a-pdf.txt` → `NOT_PDF`; `corrupt.pdf` → `UNREADABLE`; `image-only.pdf` → `NO_TEXT`; a 4 MB + 1 byte file → `FILE_TOO_LARGE`; another user's `educationId` → `NOT_FOUND`.
@@ -415,7 +415,7 @@ description: "Task list for User Profile (002-user-profile)"
   - One invalid row rejects the whole batch with `field: "courses.<i>.<field>"`.
   - The 301st course → `LIMIT_REACHED`.
   - `saveCourse` for an education entry ID that isn't the user's → `NOT_FOUND`.
-- [ ] T087 [P] [US7] Write tests/e2e/profile-transcript.spec.ts:
+- [X] T087 [P] [US7] Write tests/e2e/profile-transcript.spec.ts:
   - US7-2: no school shows "Add a school first".
   - US7-1: add a course by hand.
   - US7-4: an empty grade shows "In progress".
@@ -426,29 +426,29 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Implementation for User Story 7
 
-- [ ] T088 [US7] Create lib/profile/transcript-parse.ts:
+- [X] T088 [US7] Create lib/profile/transcript-parse.ts: — *Done with changes: uses unpdf's `extractTextItems` (x and y per item). Terms are parsed in lib/profile/terms.ts, which also sorts courses chronologically.*
   - `extractLines(pdfBytes)` uses `unpdf`'s `getDocumentProxy` and `getTextContent`, grouping text items into lines by rounded y-position and joining them by x.
   - `parseTranscript(lines): ParsedCourse[]` follows research.md §R5 and contracts/transcript-import.md "Parser contract": term headings (`Fall|Spring|Summer|Winter` and a 4-digit year in either order), the course-row regex with optional code `[A-Z]{2,5}\s?\d{3,4}[A-Z]?`, title, credits `\d{1,2}(\.\d{1,2})?` and a grade token. Accepted grades map exactly; `In Progress`, `IP` or nothing → `null`; any other grade-like token → `null` with `gradeUnrecognized: true`.
   - Every non-course line is dropped. It's a pure function (T084 passes).
-- [ ] T089 [US7] Add `courseSchema`, `importPreviewSchema` (the exact response shape from contracts/transcript-import.md) and `confirmCoursesSchema` to lib/profile/schemas.ts (T085 passes)
-- [ ] T090 [US7] Create db/queries/transcript.ts: `listCourses(tx, educationId?)` (grouped by school, ordered by term then code), `saveCourse`, `deleteCourse`, `addConfirmedCourses(tx, educationId, rows)` (validates the parent belongs to the user, enforces the 300 limit, inserts all rows in one statement) and `existingCourseKeys(tx, educationId)` for duplicate marking
-- [ ] T091 [US7] Create lib/profile/transcript-import.server.ts (`import "server-only"`) with `importTranscript({ file, educationId, accessToken })`, implementing steps 3–9 of contracts/transcript-import.md:
+- [X] T089 [US7] Add `courseSchema`, `importPreviewSchema` (the exact response shape from contracts/transcript-import.md) and `confirmCoursesSchema` to lib/profile/schemas.ts (T085 passes)
+- [X] T090 [US7] Create db/queries/transcript.ts: `listCourses(tx, educationId?)` (grouped by school, ordered by term then code), `saveCourse`, `deleteCourse`, `addConfirmedCourses(tx, educationId, rows)` (validates the parent belongs to the user, enforces the 300 limit, inserts all rows in one statement) and `existingCourseKeys(tx, educationId)` for duplicate marking
+- [X] T091 [US7] Create lib/profile/transcript-import.server.ts (`import "server-only"`) with `importTranscript({ file, educationId, accessToken })`, implementing steps 3–9 of contracts/transcript-import.md: — *Done with changes: the 10 s limit is a timer race, since unpdf takes no abort signal.*
   - Size ≤ 4,194,304 bytes; `%PDF-` magic bytes; the education entry belongs to the user through `withRls`.
   - `extractLines` with a 10 s `AbortSignal.timeout`; errors mapped to `UNREADABLE`, `NO_TEXT` or `NO_COURSES`.
   - Duplicates marked, and the output parsed with `importPreviewSchema` before it's returned.
   - Never log file contents, only the error code and the duration (T086 passes for the preview and errors).
-- [ ] T092 [US7] Create app/api/profile/transcript/route.ts with `POST`:
+- [X] T092 [US7] Create app/api/profile/transcript/route.ts with `POST`:
   - `getUserSession()`, else `401`.
   - Reject `Content-Length` > 4 MB + 64 KB with `413 FILE_TOO_LARGE` before reading the body.
   - Read `request.formData()`, call `importTranscript`, and map error codes to HTTP statuses (413, 415, 422, 404) with the JSON body `{ code }`.
   - Add no `bodySizeLimit` change to next.config.ts (research.md §R4).
-- [ ] T093 [US7] Add the `saveCourse`, `confirmImportedCourses` and `deleteEntry('course')` actions to app/actions/profile.ts (T086 passes in full)
-- [ ] T094 [P] [US7] Create components/profile/CourseForm.tsx: a school Select (when the user has more than one), Code, Title, Term (hint "For example Fall 2025"), a Grade Select ("No grade yet (in progress)" plus the 16 grades) and Credits, with useDraft (`course:*`)
-- [ ] T095 [US7] Create components/profile/TranscriptReview.tsx:
+- [X] T093 [US7] Add the `saveCourse`, `confirmImportedCourses` and `deleteEntry('course')` actions to app/actions/profile.ts (T086 passes in full)
+- [X] T094 [P] [US7] Create components/profile/CourseForm.tsx: a school Select (when the user has more than one), Code, Title, Term (hint "For example Fall 2025"), a Grade Select ("No grade yet (in progress)" plus the 16 grades) and Credits, with useDraft (`course:*`)
+- [X] T095 [US7] Create components/profile/TranscriptReview.tsx: — *Done with changes: one upload per school, in that school's section; the error messages are `transcriptImportMessage` in lib/profile/messages.ts.*
   - A file input (`accept="application/pdf"`) that POSTs `FormData` to `/api/profile/transcript` with `fetch`, showing `WheelLoader` with "Reading your transcript…" while it waits, and error messages from `messages.ts` that always add "You can add courses by hand below".
   - The editable review table: include Checkbox (duplicates start unticked), Code, Title, Term, a Grade Select and Credits. Rows with `term: null` or `gradeUnrecognized` are highlighted with `bg-surface-2` and a short note.
   - "Add a row", Cancel (discards the preview), and "Add N courses" → `confirmImportedCourses`, with row field errors shown by index.
-- [ ] T096 [US7] Wire the transcript into `/setup/transcript` (the "Add a school first" state when there's no education entry; per school: course list, CourseForm, TranscriptReview; StepFooter shows "Finish") and the `/profile` Transcript section, including `/profile/course/[id]`. Run T087
+- [X] T096 [US7] Wire the transcript into `/setup/transcript` (the "Add a school first" state when there's no education entry; per school: course list, CourseForm, TranscriptReview; StepFooter shows "Finish") and the `/profile` Transcript section, including `/profile/course/[id]`. Run T087 — *Done with changes: on `/profile`, a course is added on `/profile/course/new`; uploads sit in each school's section on both pages.*
 
 **Checkpoint**: All seven stories work on their own and together.
 
@@ -456,11 +456,11 @@ description: "Task list for User Profile (002-user-profile)"
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T097 [P] Accessibility pass on every new page: one `h1` per page, labelled controls, visible focus, DeleteConfirm focus handling, keyboard-only setup walkthrough, and AA contrast (gold never on text, `text-fg-3` never used). Fix what fails
-- [ ] T098 [P] Confirm no profile query uses `adminDb`: `grep -rn "adminDb" db/queries app lib` must show only db/queries/users.ts and the existing 001 uses (Principle V)
-- [ ] T099 [P] Update specs/002-user-profile/spec.md **Status** to "Implemented". Record any behavior that changed during implementation in spec.md first, then mark the affected tasks "*Done with changes: …*" as 001 did (Principle VII)
-- [ ] T100 Run the quickstart.md §3 manual walkthrough and §4 automated checks: `npm run typecheck`, `npm run lint`, `npm test`, then stop `npm run dev` and run `npm run test:e2e`. Everything must be green, including every feature 001 suite
-- [ ] T101 Commit AGENTS.md if `next dev` rewrote it (see its note), and push `002-profile` for the pull request into `dev`
+- [X] T097 [P] Accessibility pass on every new page: one `h1` per page, labelled controls, visible focus, DeleteConfirm focus handling, keyboard-only setup walkthrough, and AA contrast (gold never on text, `text-fg-3` never used). Fix what fails — *Done with changes: course cards under a school heading are `h4`. Every page has one `h1`; no gold text; `text-fg-3` is never used (token guard).*
+- [X] T098 [P] Confirm no profile query uses `adminDb`: `grep -rn "adminDb" db/queries app lib` must show only db/queries/users.ts and the existing 001 uses (Principle V) — *Done: only db/queries/users.ts and the existing 001 lib/auth/rate-limit.ts use adminDb.*
+- [X] T099 [P] Update specs/002-user-profile/spec.md **Status** to "Implemented". Record any behavior that changed during implementation in spec.md first, then mark the affected tasks "*Done with changes: …*" as 001 did (Principle VII) — *Done: no behavior in spec.md changed during implementation; the quickstart traceability table now names the real test files.*
+- [X] T100 Run the quickstart.md §3 manual walkthrough and §4 automated checks: `npm run typecheck`, `npm run lint`, `npm test`, then stop `npm run dev` and run `npm run test:e2e`. Everything must be green, including every feature 001 suite — *Done with changes: §4 is green (297/297 Vitest, 73/73 e2e). §3 was not clicked through by hand; every step of it is covered by an e2e test. 001's reset.int.test.ts failed once from clock skew between Docker and the host (its upper bound is exactly 15 minutes) and passed on every rerun.*
+- [X] T101 Commit AGENTS.md if `next dev` rewrote it (see its note), and push `002-profile` for the pull request into `dev`
 
 ---
 

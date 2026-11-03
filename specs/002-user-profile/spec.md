@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-02
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "User profile: a signed-in user builds and edits the profile their resumes will be generated from: contact details, experience, projects, education, skills and transcript. Contact details come first: full name (required), preferred name to show on the resume (optional), contact email (required, starts as the sign-in email, can be changed), phone (optional), and optional links for LinkedIn, GitHub and a portfolio or personal website. No location. Every profile entry has a permanent ID so a generated resume bullet can be traced back to the exact entries it came from; IDs are never reused or renumbered when entries are edited. Users can only see and change their own profile. The profile flow starts on the profile setup page that new users land on after their first sign-in, and returning users can edit their profile later."
 
