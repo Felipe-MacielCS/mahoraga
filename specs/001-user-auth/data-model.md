@@ -7,8 +7,8 @@ Supabase manages `auth.users` (User Account core), `auth.identities` (Sign-in Me
 | Column | Drizzle type | Rules |
 |--------|--------------|-------|
 | `id` | `uuid().primaryKey()` | `.references(() => authUsers.id, { onDelete: 'cascade' })` (`authUsers` from `drizzle-orm/supabase`) |
-| `profile_setup_complete` | `boolean().notNull().default(false)` | Requested flag. **This feature never sets it to true and does not route on it.** The later profile feature sets it (see note) |
-| `first_signed_in_at` | `timestamp({ withTimezone: true })` nullable | Set once, on the first completed sign-in. Null means the next sign-in is the first. Drives FR-019/FR-020 |
+| `profile_setup_complete` | `boolean().notNull().default(false)` | Requested flag. **Drives FR-019/FR-020** (changed by feature 002). This feature never sets it to true; feature 002 sets it with `markProfileSetupComplete` (see note) |
+| `first_signed_in_at` | `timestamp({ withTimezone: true })` nullable | Set once, on the first completed sign-in. Null means the next sign-in is the first. Still recorded, but no longer used for routing (changed by feature 002) |
 | `password_set` | `boolean().notNull().default(false)` | True after an email/password sign-up. False after a Google takeover |
 | `email_verified` | `boolean().notNull().default(false)` | True after a successful password-reset link |
 | `password_reset_until` | `timestamp({ withTimezone: true })` nullable | Open reset window. Set to now + 15 minutes by `/auth/confirm`; cleared when the new password is saved. `setNewPassword` refuses unless it is in the future, so a normal session can never set a password (FR-017) |
@@ -16,7 +16,7 @@ Supabase manages `auth.users` (User Account core), `auth.identities` (Sign-in Me
 
 No email column: the email lives in `auth.users` only. This avoids keeping two copies in sync and spreading personal identifiers around (Principle V).
 
-**Note on `profile_setup_complete` vs. the spec**: the spec routes on "first sign-in ever", not on "setup finished". Its edge case says a user who abandons setup lands on the dashboard next time. Routing on this flag would send that user back to setup on every sign-in, so this feature routes on `first_signed_in_at`. If you'd rather route on the flag, the spec's FR-019, FR-020 and its "first sign-in abandoned" edge case must change first.
+**Note on `profile_setup_complete`** *(updated by feature 002)*: post-sign-in routing now uses this flag. Until it is true, every sign-in goes to `/setup`, which resumes the step the user reached; after that, sign-ins go to `/dashboard`. The spec's FR-019, FR-020, SC-004 and the "first sign-in abandoned" edge case were changed first, as this note required. The flag is set only by feature 002's `markProfileSetupComplete(userId)` in `db/queries/users.ts`, a named `adminDb` operation scoped to the session's user ID, because `users` has no update policy (specs/002-user-profile/research.md §R6). `first_signed_in_at` is still recorded by `claimFirstSignIn`. *Before feature 002, routing used `first_signed_in_at`, and a user who abandoned setup landed on the dashboard next time.*
 
 **RLS** (declared with `pgPolicy` in the schema, `.enableRLS()`):
 - `users_select_own`: `for select to authenticatedRole using (id = (select auth.uid()))`.

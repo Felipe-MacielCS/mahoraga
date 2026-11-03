@@ -35,7 +35,7 @@ type ErrorCode =
    - `takeover` (password set, not verified): `updateUser({ password: randomSecret() })` **on the new Google session**, then `signOut({ scope: 'others' })`, then `completeTakeover(id)` (FR-011, SC-007). Not the admin API: an admin password change ends every session, including the new Google one.
    - `link` (password set, verified): nothing to do; Supabase already linked the identity.
    - `none` (Google only): nothing to do.
-4. `claimFirstSignIn(userId)` → redirect to `/setup` (true) or `/dashboard` (false).
+4. `claimFirstSignIn(userId)` (records the timestamp), then read `profileSetupComplete` with `getAuthFlags` → redirect to `/dashboard` (true) or `/setup` (false). *(Changed by feature 002: was `/setup` only on the first sign-in.)*
 
 ### `GET /auth/confirm` (reset link)
 
@@ -46,6 +46,6 @@ type ErrorCode =
 ## Pure functions (unit-tested)
 
 - `normalizeEmail(raw): string` (trim, lowercase).
-- `postSignInDestination(firstSignIn: boolean): '/setup' | '/dashboard'`.
+- `postSignInDestination(setupComplete: boolean): '/setup' | '/dashboard'`. *(Changed by feature 002: was `firstSignIn`.)*
 - `decideGoogleCallback(a: { passwordSet: boolean; emailVerified: boolean }): 'takeover' | 'link' | 'none'`.
 - `isPublicPath(pathname: string): boolean`.

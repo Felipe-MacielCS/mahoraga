@@ -18,6 +18,19 @@ export async function getCurrentUser(): Promise<CurrentUser> {
 }
 
 /**
+ * The verified user plus the session's access token, for queries that must
+ * run under RLS (withRls). Used by every profile read and write (feature 002);
+ * the user id always comes from here, never from the browser.
+ */
+export async function getUserSession(): Promise<{ user: CurrentUser; accessToken: string }> {
+  const user = await getCurrentUser();
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) redirect("/");
+  return { user, accessToken: data.session.access_token };
+}
+
+/**
  * True when the signed-in user arrived through a reset link in the last 15
  * minutes (users.password_reset_until). Being signed in alone is not enough to
  * set a password (FR-017).

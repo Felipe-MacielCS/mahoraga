@@ -3,7 +3,8 @@ import { config } from "dotenv";
 import postgres from "postgres";
 
 // Ensures the dedicated e2e account exists as a returning email/password user,
-// with the password from E2E_TEST_PASSWORD. Safe to run repeatedly.
+// with the password from E2E_TEST_PASSWORD and profile setup complete (so it
+// signs in to the dashboard; feature 002 FR-012b). Safe to run repeatedly.
 export default async function globalSetup() {
   config({ path: ".env.local", quiet: true });
   const env = (name: string) => {
@@ -32,7 +33,8 @@ export default async function globalSetup() {
     }
     await sql`
       update public.users
-      set password_set = true, first_signed_in_at = coalesce(first_signed_in_at, now()), password_reset_until = null
+      set password_set = true, first_signed_in_at = coalesce(first_signed_in_at, now()), password_reset_until = null,
+          profile_setup_complete = true
       where id = ${id}`;
     await sql`delete from public.auth_rate_limits where key = ${`signin:${email}`} or key = ${`reset:${email}`}`;
   } finally {

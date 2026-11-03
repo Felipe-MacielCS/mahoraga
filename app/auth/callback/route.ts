@@ -27,8 +27,8 @@ export async function GET(request: NextRequest) {
     });
     if (action === "takeover") await performTakeover(data.user.id, supabase);
 
-    const firstSignIn = await claimFirstSignIn(data.user.id);
-    return goTo(postSignInDestination(firstSignIn));
+    await claimFirstSignIn(data.user.id);
+    return goTo(postSignInDestination(flags?.profileSetupComplete ?? false));
   } catch (cause) {
     // Never leave someone signed in after a half-finished takeover.
     console.error("auth/callback failed", cause instanceof Error ? cause.message : cause);

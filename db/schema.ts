@@ -1,5 +1,21 @@
-import { sql } from "drizzle-orm";
-import { boolean, integer, pgPolicy, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { type SQL, sql } from "drizzle-orm";
+import {
+  type AnyPgColumn,
+  boolean,
+  check,
+  date,
+  foreignKey,
+  integer,
+  jsonb,
+  numeric,
+  pgPolicy,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { authenticatedRole, authUsers } from "drizzle-orm/supabase";
 
 // See specs/001-user-auth/data-model.md. RLS is on for every table (Constitution V).
@@ -10,7 +26,7 @@ export const users = pgTable(
     id: uuid()
       .primaryKey()
       .references(() => authUsers.id, { onDelete: "cascade" }),
-    // Set by the later profile feature; this feature routes on firstSignedInAt.
+    // Drives post-sign-in routing; set by feature 002's markProfileSetupComplete.
     profileSetupComplete: boolean("profile_setup_complete").notNull().default(false),
     firstSignedInAt: timestamp("first_signed_in_at", { withTimezone: true }),
     passwordSet: boolean("password_set").notNull().default(false),
@@ -34,3 +50,296 @@ export const authRateLimits = pgTable("auth_rate_limits", {
   windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
   count: integer().notNull(),
 }).enableRLS();
+
+// ---------------------------------------------------------------------------
+// Feature 002: user profile (specs/002-user-profile/data-model.md).
+//
+// Every table: owner column `user_id` defaulting to auth.uid(), RLS on, and
+// one policy per operation scoped to the owner (research.md §R1). Child rows
+// reference their parent by (parent_id, user_id), so a child can never point
+// at another user's parent. Entry ids are random UUIDs that are never updated
+// or reused (research.md §R2). Month columns hold the first day of a month.
+// The deferrable unique (user_id, position) on project_entries and skills is
+// in a custom migration, because Drizzle can't declare deferrable constraints.
+// ---------------------------------------------------------------------------
+
+const ownerId = () =>
+  uuid("user_id")
+    .notNull()
+    .default(sql`auth.uid()`)
+    .references(() => users.id, { onDelete: "cascade" });
+
+const timestamps = {
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+};
+
+/** Select, insert, update and delete, each for the row's owner only. */
+function ownerPolicies(name: string, userId: AnyPgColumn) {
+  const own = sql`${userId} = (select auth.uid())`;
+  return [
+    pgPolicy(`${name}_select_own`, { for: "select", to: authenticatedRole, using: own }),
+    pgPolicy(`${name}_insert_own`, { for: "insert", to: authenticatedRole, withCheck: own }),
+    pgPolicy(`${name}_update_own`, { for: "update", to: authenticatedRole, using: own, withCheck: own }),
+    pgPolicy(`${name}_delete_own`, { for: "delete", to: authenticatedRole, using: own }),
+  ];
+}
+
+/** Required text: not blank after trimming, at most `max` characters. */
+const requiredLength = (column: AnyPgColumn, max: number): SQL =>
+  sql`length(trim(${column})) > 0 and length(${column}) <= ${sql.raw(String(max))}`;
+const maxLength = (column: AnyPgColumn, max: number): SQL => sql`length(${column}) <= ${sql.raw(String(max))}`;
+const firstOfMonth = (column: AnyPgColumn): SQL => sql`extract(day from ${column}) = 1`;
+
+export const SETUP_STEPS = ["contact", "experience", "education", "projects", "skills", "transcript"] as const;
+export const GPA_SCALES = [4.0, 4.3, 5.0, 10.0] as const;
+export const GRADES = [
+  "A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F", "Pass", "Fail", "Withdrawn",
+] as const;
+
+const quotedList = (values: readonly (string | number)[]) =>
+  sql.raw(values.map((v) => (typeof v === "number" ? v.toFixed(1) : `'${v}'`)).join(", "));
+
+// One per user: contact details and setup progress. No location (FR-008).
+export const profiles = pgTable(
+  "profiles",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .default(sql`auth.uid()`)
+      .references(() => users.id, { onDelete: "cascade" }),
+    fullName: text("full_name").notNull(),
+    preferredName: text("preferred_name"),
+    contactEmail: text("contact_email").notNull(),
+    phone: text("phone"),
+    linkedinUrl: text("linkedin_url"),
+    githubUrl: text("github_url"),
+    websiteUrl: text("website_url"),
+    setupStep: text("setup_step").notNull().default("contact"),
+    skippedSteps: text("skipped_steps").array().notNull().default(sql`'{}'::text[]`),
+    ...timestamps,
+  },
+  (t) => [
+    check("profiles_full_name_length", requiredLength(t.fullName, 200)),
+    check("profiles_preferred_name_length", maxLength(t.preferredName, 200)),
+    check("profiles_contact_email_length", requiredLength(t.contactEmail, 254)),
+    check("profiles_phone_e164", sql`${t.phone} ~ '^\\+[1-9][0-9]{7,14}$'`),
+    check("profiles_linkedin_url_length", maxLength(t.linkedinUrl, 2048)),
+    check("profiles_github_url_length", maxLength(t.githubUrl, 2048)),
+    check("profiles_website_url_length", maxLength(t.websiteUrl, 2048)),
+    check("profiles_setup_step_valid", sql`${t.setupStep} in (${quotedList(SETUP_STEPS)})`),
+    check(
+      "profiles_skipped_steps_valid",
+      sql`${t.skippedSteps} <@ array[${quotedList(SETUP_STEPS.filter((s) => s !== "contact"))}]::text[]`,
+    ),
+    ...ownerPolicies("profiles", t.userId),
+  ],
+).enableRLS();
+
+export const experienceEntries = pgTable(
+  "experience_entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: ownerId(),
+    title: text("title").notNull(),
+    organization: text("organization").notNull(),
+    roleType: text("role_type"),
+    startMonth: date("start_month", { mode: "string" }).notNull(),
+    endMonth: date("end_month", { mode: "string" }),
+    isCurrent: boolean("is_current").notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [
+    unique("experience_entries_id_user_id_key").on(t.id, t.userId),
+    check("experience_entries_title_length", requiredLength(t.title, 200)),
+    check("experience_entries_organization_length", requiredLength(t.organization, 200)),
+    check("experience_entries_role_type_length", maxLength(t.roleType, 50)),
+    check("experience_entries_start_month_first", firstOfMonth(t.startMonth)),
+    check("experience_entries_end_month_first", firstOfMonth(t.endMonth)),
+    check("experience_entries_end_after_start", sql`${t.endMonth} >= ${t.startMonth}`),
+    check("experience_entries_current_xor_end", sql`${t.isCurrent} = (${t.endMonth} is null)`),
+    ...ownerPolicies("experience_entries", t.userId),
+  ],
+).enableRLS();
+
+export const educationEntries = pgTable(
+  "education_entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: ownerId(),
+    school: text("school").notNull(),
+    credential: text("credential").notNull(),
+    fieldOfStudy: text("field_of_study"),
+    startMonth: date("start_month", { mode: "string" }),
+    endMonth: date("end_month", { mode: "string" }),
+    gpa: numeric("gpa", { precision: 4, scale: 2, mode: "number" }),
+    gpaScale: numeric("gpa_scale", { precision: 3, scale: 1, mode: "number" }),
+    honors: text("honors"),
+    ...timestamps,
+  },
+  (t) => [
+    unique("education_entries_id_user_id_key").on(t.id, t.userId),
+    check("education_entries_school_length", requiredLength(t.school, 200)),
+    check("education_entries_credential_length", requiredLength(t.credential, 200)),
+    check("education_entries_field_of_study_length", maxLength(t.fieldOfStudy, 200)),
+    check("education_entries_honors_length", maxLength(t.honors, 200)),
+    check("education_entries_start_month_first", firstOfMonth(t.startMonth)),
+    check("education_entries_end_month_first", firstOfMonth(t.endMonth)),
+    check("education_entries_end_after_start", sql`${t.endMonth} >= ${t.startMonth}`),
+    check("education_entries_gpa_scale_valid", sql`${t.gpaScale} in (${quotedList(GPA_SCALES)})`),
+    check("education_entries_gpa_range", sql`${t.gpa} >= 0 and ${t.gpa} <= ${t.gpaScale}`),
+    check("education_entries_gpa_with_scale", sql`(${t.gpa} is null) = (${t.gpaScale} is null)`),
+    ...ownerPolicies("education_entries", t.userId),
+  ],
+).enableRLS();
+
+export const projectEntries = pgTable(
+  "project_entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: ownerId(),
+    name: text("name").notNull(),
+    role: text("role"),
+    startMonth: date("start_month", { mode: "string" }),
+    endMonth: date("end_month", { mode: "string" }),
+    url: text("url"),
+    position: integer("position").notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    unique("project_entries_id_user_id_key").on(t.id, t.userId),
+    check("project_entries_name_length", requiredLength(t.name, 200)),
+    check("project_entries_role_length", maxLength(t.role, 200)),
+    check("project_entries_url_length", maxLength(t.url, 2048)),
+    check("project_entries_start_month_first", firstOfMonth(t.startMonth)),
+    check("project_entries_end_month_first", firstOfMonth(t.endMonth)),
+    check("project_entries_end_after_start", sql`${t.endMonth} >= ${t.startMonth}`),
+    ...ownerPolicies("project_entries", t.userId),
+  ],
+).enableRLS();
+
+// Bullets of an experience or project entry, each with its own permanent id
+// so a resume bullet can cite it (spec Key Entities).
+export const accomplishments = pgTable(
+  "accomplishments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: ownerId(),
+    experienceId: uuid("experience_id"),
+    projectId: uuid("project_id"),
+    text: text("text").notNull(),
+    position: integer("position").notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    foreignKey({
+      name: "accomplishments_experience_fk",
+      columns: [t.experienceId, t.userId],
+      foreignColumns: [experienceEntries.id, experienceEntries.userId],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "accomplishments_project_fk",
+      columns: [t.projectId, t.userId],
+      foreignColumns: [projectEntries.id, projectEntries.userId],
+    }).onDelete("cascade"),
+    check("accomplishments_one_parent", sql`num_nonnulls(${t.experienceId}, ${t.projectId}) = 1`),
+    check("accomplishments_text_length", requiredLength(t.text, 500)),
+    ...ownerPolicies("accomplishments", t.userId),
+  ],
+).enableRLS();
+
+export const skills = pgTable(
+  "skills",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: ownerId(),
+    name: text("name").notNull(),
+    // lower(trim(name)) with inner spaces collapsed (lib/profile/skill-key.ts).
+    nameKey: text("name_key").notNull(),
+    category: text("category"),
+    position: integer("position").notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    unique("skills_id_user_id_key").on(t.id, t.userId),
+    unique("skills_user_id_name_key_key").on(t.userId, t.nameKey),
+    check("skills_name_length", requiredLength(t.name, 100)),
+    check("skills_name_key_length", requiredLength(t.nameKey, 100)),
+    check("skills_category_length", maxLength(t.category, 50)),
+    ...ownerPolicies("skills", t.userId),
+  ],
+).enableRLS();
+
+// Skills used on a project (FR-019i). A relationship, not an entry: no id.
+export const projectSkills = pgTable(
+  "project_skills",
+  {
+    projectId: uuid("project_id").notNull(),
+    skillId: uuid("skill_id").notNull(),
+    userId: ownerId(),
+  },
+  (t) => [
+    primaryKey({ name: "project_skills_pkey", columns: [t.projectId, t.skillId] }),
+    foreignKey({
+      name: "project_skills_project_fk",
+      columns: [t.projectId, t.userId],
+      foreignColumns: [projectEntries.id, projectEntries.userId],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "project_skills_skill_fk",
+      columns: [t.skillId, t.userId],
+      foreignColumns: [skills.id, skills.userId],
+    }).onDelete("cascade"),
+    ...ownerPolicies("project_skills", t.userId),
+  ],
+).enableRLS();
+
+export const transcriptCourses = pgTable(
+  "transcript_courses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: ownerId(),
+    educationId: uuid("education_id").notNull(),
+    code: text("code"),
+    title: text("title").notNull(),
+    term: text("term").notNull(),
+    // Null means in progress (FR-019b).
+    grade: text("grade"),
+    credits: numeric("credits", { precision: 4, scale: 2, mode: "number" }),
+    ...timestamps,
+  },
+  (t) => [
+    foreignKey({
+      name: "transcript_courses_education_fk",
+      columns: [t.educationId, t.userId],
+      foreignColumns: [educationEntries.id, educationEntries.userId],
+    }).onDelete("cascade"),
+    check("transcript_courses_code_length", maxLength(t.code, 20)),
+    check("transcript_courses_title_length", requiredLength(t.title, 200)),
+    check("transcript_courses_term_length", requiredLength(t.term, 50)),
+    check("transcript_courses_grade_valid", sql`${t.grade} in (${quotedList(GRADES)})`),
+    check("transcript_courses_credits_range", sql`${t.credits} >= 0 and ${t.credits} <= 99.99`),
+    ...ownerPolicies("transcript_courses", t.userId),
+  ],
+).enableRLS();
+
+// Auto-saved form input (research.md §R3). Never an entry: no permanent id,
+// and nothing outside its own form reads it (FR-012c).
+export const profileDrafts = pgTable(
+  "profile_drafts",
+  {
+    userId: ownerId(),
+    formKey: text("form_key").notNull(),
+    data: jsonb("data").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: "profile_drafts_pkey", columns: [t.userId, t.formKey] }),
+    check(
+      "profile_drafts_form_key_valid",
+      sql`${t.formKey} ~ '^(contact|(experience|education|project|course):(new|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))$'`,
+    ),
+    check("profile_drafts_data_size", sql`pg_column_size(${t.data}) <= 32768`),
+    ...ownerPolicies("profile_drafts", t.userId),
+  ],
+).enableRLS();

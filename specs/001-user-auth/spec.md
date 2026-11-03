@@ -108,8 +108,8 @@ An email/password user who forgot their password asks for a reset from the sign-
 - **Email sending unavailable or over quota**: The user sees the same confirmation as any other reset request ("If an account uses this email, a reset link is on its way."), so a send failure never reveals that an account exists (FR-014). The confirmation also says that the email can take a few minutes and that they can request it again. The failure is recorded on the server so the team can see it.
 - **Google service unavailable**: The user returns to the landing page with a message that Google sign-in is unavailable and that email sign-in still works.
 - **Session ended elsewhere** (for example after a password reset): A user whose session is no longer valid is treated as signed out on their next page load or action and sent to the landing page.
-- **Deep link while signed out**: After signing in, the user lands on profile setup or dashboard per the first-time/returning rule, not on the originally requested page.
-- **First sign-in abandoned**: A user who closes the profile setup page without finishing is treated as a returning user on their next sign-in and lands on the dashboard (profile setup completion is out of scope for this feature).
+- **Deep link while signed out**: After signing in, the user lands on profile setup or dashboard per the setup-completion rule (FR-019, FR-020), not on the originally requested page.
+- **First sign-in abandoned**: A user who closes the profile setup page without finishing returns to profile setup, at the step they reached, on their next sign-in. *(Changed by feature 002, see specs/002-user-profile FR-012b: previously they landed on the dashboard.)*
 
 ## Requirements *(mandatory)*
 
@@ -145,8 +145,8 @@ An email/password user who forgot their password asks for a reset from the sign-
 **Access control and routing**
 
 - **FR-018**: The system MUST send a signed-out person who opens any page other than the landing page or the password reset pages to the landing page, without showing any content of the requested page.
-- **FR-019**: The system MUST send a user to the profile setup page after the first time that account ever signs in, including right after sign-up.
-- **FR-020**: The system MUST send a user to their dashboard after every later sign-in.
+- **FR-019**: The system MUST send a user to the profile setup page after every sign-in until their profile setup is complete, including right after sign-up. *(Changed by feature 002, FR-012b: was "after the first time that account ever signs in".)*
+- **FR-020**: The system MUST send a user to their dashboard after every sign-in once their profile setup is complete. *(Changed by feature 002: was "after every later sign-in".)*
 - **FR-021**: The system MUST send a signed-in user who opens the landing page to their dashboard.
 
 **Sessions and sign-out**
@@ -158,7 +158,7 @@ An email/password user who forgot their password asks for a reset from the sign-
 
 ### Key Entities
 
-- **User Account**: One person's identity in Mahoraga. Holds a unique account identifier, the email address, whether that email is verified, whether the account has ever signed in before (used for first-time routing), and creation time.
+- **User Account**: One person's identity in Mahoraga. Holds a unique account identifier, the email address, whether that email is verified, whether the account has ever signed in before, whether profile setup is complete (used for post-sign-in routing; set by feature 002), and creation time.
 - **Sign-in Method**: A way to sign in to a User Account: either an email/password credential or a Google identity. Each Google identity belongs to at most one account; each email/password credential belongs to exactly one account.
 - **Session**: Proof that a browser is signed in to a User Account. It lasts until sign-out or until it is ended by a password reset.
 - **Password Reset Request**: A single-use, time-limited link sent to an email address, tied to one User Account, recording when it was issued and whether it was used.
@@ -170,7 +170,7 @@ An email/password user who forgot their password asks for a reset from the sign-
 - **SC-001**: A new user can create an email/password account and reach the profile setup page in under 1 minute.
 - **SC-002**: A returning user can sign in by either method and reach their dashboard in under 15 seconds.
 - **SC-003**: In testing, 100% of direct visits by signed-out people to non-landing pages end on the landing page with no protected content shown.
-- **SC-004**: In testing, 100% of first-ever sign-ins land on profile setup and 100% of later sign-ins land on the dashboard.
+- **SC-004**: In testing, 100% of sign-ins before profile setup is complete land on profile setup and 100% of sign-ins after it is complete land on the dashboard. *(Changed by feature 002: was first-ever vs later sign-ins.)*
 - **SC-005**: A user who signed in remains signed in after closing and reopening the browser at least 7 days later, unless they signed out.
 - **SC-006**: 95% of password reset emails arrive within 2 minutes of the request, and a user can finish a reset in under 3 minutes after the email arrives.
 - **SC-007**: In testing, after a Google sign-in takes over an address, 100% of attempts to sign in with the old unverified password fail and 100% of that password's existing sessions are treated as signed out on their next page load.
@@ -179,7 +179,7 @@ An email/password user who forgot their password asks for a reset from the sign-
 ## Assumptions
 
 - The landing page hosts the sign-in and sign-up entry points; the pages reached from a password reset email are also available to signed-out people, since they must work without a session.
-- "First time" means the first sign-in ever for that account, not "until profile setup is finished"; what profile setup contains and when it counts as complete belong to a later profile feature.
+- Post-sign-in routing follows profile setup completion: profile setup until it is complete, the dashboard after. What profile setup contains and when it counts as complete are defined by feature 002 (specs/002-user-profile). *(Changed by feature 002: "first time" used to mean the first sign-in ever.)*
 - The dashboard and profile setup pages exist as destinations; their content is out of scope here.
 - Password rules (8–72 characters, no further composition rules) follow common current guidance; they can be tightened later without changing the flows.
 - Sign-out ends the session only in the current browser; "sign out everywhere" is not included.

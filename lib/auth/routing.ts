@@ -1,9 +1,10 @@
 export type PostSignInPath = "/setup" | "/dashboard";
 
-// First-ever sign-in goes to profile setup, every later one to the dashboard
-// (FR-019, FR-020). Deep links are deliberately not remembered.
-export function postSignInDestination(firstSignIn: boolean): PostSignInPath {
-  return firstSignIn ? "/setup" : "/dashboard";
+// Every sign-in goes to profile setup until setup is complete, then to the
+// dashboard (FR-019, FR-020 as changed by feature 002, FR-012b). /setup
+// resumes the step the user reached. Deep links are deliberately not remembered.
+export function postSignInDestination(setupComplete: boolean): PostSignInPath {
+  return setupComplete ? "/dashboard" : "/setup";
 }
 
 const PUBLIC_PAGES = new Set(["/", "/reset-password", "/reset-password/new"]);

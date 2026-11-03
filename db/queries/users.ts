@@ -29,6 +29,8 @@ export type AuthFlags = {
   emailVerified: boolean;
   firstSignedInAt: Date | null;
   passwordResetUntil: Date | null;
+  /** Drives post-sign-in routing (feature 002, FR-012b). */
+  profileSetupComplete: boolean;
 };
 
 /** The signed-in user's own flags, read under RLS. Null if the row is missing. */
@@ -40,6 +42,7 @@ export async function getAuthFlags(accessToken: string): Promise<AuthFlags | nul
         emailVerified: users.emailVerified,
         firstSignedInAt: users.firstSignedInAt,
         passwordResetUntil: users.passwordResetUntil,
+        profileSetupComplete: users.profileSetupComplete,
       })
       .from(users),
   );

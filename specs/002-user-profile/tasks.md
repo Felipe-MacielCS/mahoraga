@@ -41,24 +41,24 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Feature 001 routing change: spec first (Principle VII, research.md §R6)
 
-- [ ] T005 Update specs/001-user-auth/spec.md:
+- [X] T005 Update specs/001-user-auth/spec.md: — *Done with changes: also updated the User Account entity, SC-004 and the Deep-link edge case, which described the old rule, and the two routing lines in specs/001-user-auth/contracts/auth-actions.md.*
   - FR-019: "send a user to the profile setup page after every sign-in until their profile setup is complete, including right after sign-up".
   - FR-020: "send a user to their dashboard after every sign-in once their profile setup is complete".
   - Edge case "First sign-in abandoned": a user who leaves setup unfinished returns to profile setup on their next sign-in (see specs/002-user-profile FR-012b).
   - The Assumption "First time means…": routing now follows setup completion, owned by feature 002.
-- [ ] T006 Update the "Note on `profile_setup_complete` vs. the spec" in specs/001-user-auth/data-model.md: routing now uses `profile_setup_complete`, which feature 002 sets through `markProfileSetupComplete`. `first_signed_in_at` is still recorded, but routing no longer depends on it
-- [ ] T007 Rewrite tests/unit/routing.test.ts **first** for `postSignInDestination(setupComplete: boolean)`: `false → "/setup"` (002 FR-012b, 001 FR-019), `true → "/dashboard"` (001 FR-020). Run it and see it fail
-- [ ] T008 Change `postSignInDestination` in lib/auth/routing.ts to take `setupComplete` and update its comment (T007 passes)
-- [ ] T009 Add `profileSetupComplete: users.profileSetupComplete` to `AuthFlags` and the `getAuthFlags` select in db/queries/users.ts
-- [ ] T010 Update every caller to route on setup completion:
+- [X] T006 Update the "Note on `profile_setup_complete` vs. the spec" in specs/001-user-auth/data-model.md: routing now uses `profile_setup_complete`, which feature 002 sets through `markProfileSetupComplete`. `first_signed_in_at` is still recorded, but routing no longer depends on it
+- [X] T007 Rewrite tests/unit/routing.test.ts **first** for `postSignInDestination(setupComplete: boolean)`: `false → "/setup"` (002 FR-012b, 001 FR-019), `true → "/dashboard"` (001 FR-020). Run it and see it fail
+- [X] T008 Change `postSignInDestination` in lib/auth/routing.ts to take `setupComplete` and update its comment (T007 passes)
+- [X] T009 Add `profileSetupComplete: users.profileSetupComplete` to `AuthFlags` and the `getAuthFlags` select in db/queries/users.ts
+- [X] T010 Update every caller to route on setup completion: — *Done with changes: the three actions share one helper, `destinationAfterSignIn(userId, accessToken)` in app/actions/auth.ts. `setNewPassword` reads the token with `getSession()`.*
   - In app/actions/auth.ts (`signUp`, `signIn`, `setNewPassword`): after the session exists, keep `await claimFirstSignIn(id)`, then read `getAuthFlags(session.access_token)` and `redirect(postSignInDestination(flags?.profileSetupComplete ?? false))`.
   - Do the same in app/auth/callback/route.ts, using the flags already read for the takeover decision.
   - `signIn` gets the session from `signInWithPassword`'s `data.session`, and `signUp` from `data.session`.
-- [ ] T011 Update tests/e2e/global-setup.ts so the dedicated returning account also gets `profile_setup_complete = true` in the same `update public.users` statement (otherwise `signInAsTestUser` would land on `/setup`)
+- [X] T011 Update tests/e2e/global-setup.ts so the dedicated returning account also gets `profile_setup_complete = true` in the same `update public.users` statement (otherwise `signInAsTestUser` would land on `/setup`)
 
 ### Data layer (tests first)
 
-- [ ] T012 Write tests/integration/profile-rls.int.test.ts **first** (pattern: tests/integration/rls.int.test.ts). Set up two fake users A and B via `createPasswordUser`. For **each** of `profiles`, `experience_entries`, `education_entries`, `project_entries`, `accomplishments`, `skills`, `project_skills`, `transcript_courses` and `profile_drafts`, check that:
+- [X] T012 Write tests/integration/profile-rls.int.test.ts **first** (pattern: tests/integration/rls.int.test.ts). Set up two fake users A and B via `createPasswordUser`. For **each** of `profiles`, `experience_entries`, `education_entries`, `project_entries`, `accomplishments`, `skills`, `project_skills`, `transcript_courses` and `profile_drafts`, check that:
   - (a) `withRls(A)` select returns only A's rows;
   - (b) A can't update or delete B's rows (0 rows affected, B's row unchanged via `adminDb`);
   - (c) A can't insert a row with `user_id = B`;
@@ -66,7 +66,7 @@ description: "Task list for User Profile (002-user-profile)"
   - (e) the `anon` client sees no rows.
 
   Also check that `pg_tables.rowsecurity` is true for all nine tables. Run it and see it fail (no tables yet)
-- [ ] T013 Add the nine tables to db/schema.ts exactly as in data-model.md, using `pgPolicy` for `select`, `insert`, `update` and `delete`, each `to: authenticatedRole` with `using`/`withCheck` `sql\`${t.userId} = (select auth.uid())\`` and `.enableRLS()`. Owner column: `user_id uuid not null default auth.uid()` referencing `users.id` on delete cascade. Entry IDs: `uuid().primaryKey().defaultRandom()`. Quote every constraint from data-model.md as a `check()`:
+- [X] T013 Add the nine tables to db/schema.ts exactly as in data-model.md, using `pgPolicy` for `select`, `insert`, `update` and `delete`, each `to: authenticatedRole` with `using`/`withCheck` `sql\`${t.userId} = (select auth.uid())\`` and `.enableRLS()`. Owner column: `user_id uuid not null default auth.uid()` referencing `users.id` on delete cascade. Entry IDs: `uuid().primaryKey().defaultRandom()`. Quote every constraint from data-model.md as a `check()`:
   - `profiles`: `full_name` 1–200, `preferred_name` ≤ 200, `contact_email` ≤ 254, `phone ~ '^\+[1-9]\d{7,14}$'`, URLs ≤ 2048, `setup_step in ('contact','experience','education','projects','skills','transcript')`.
   - `experience_entries`: `end_month >= start_month`, `is_current = (end_month is null)`, `role_type` ≤ 50.
   - `education_entries`: `gpa >= 0 and gpa <= gpa_scale`, `gpa_scale in (4.0, 4.3, 5.0, 10.0)`, `(gpa is null) = (gpa_scale is null)`.
@@ -75,13 +75,13 @@ description: "Task list for User Profile (002-user-profile)"
   - `transcript_courses`: `grade in ('A+','A','A-','B+','B','B-','C+','C','C-','D+','D','D-','F','Pass','Fail','Withdrawn')`, `credits` 0–99.99.
   - `profile_drafts`: `pg_column_size(data) <= 32768`.
   - **Every table**: `day = 1` checks on month columns, plus `unique (id, user_id)` on every parent table, with composite foreign keys `(parent_id, user_id)` and `onDelete: "cascade"` on `accomplishments`, `project_skills` and `transcript_courses`.
-- [ ] T014 Run `npm run db:generate` and review the SQL in supabase/migrations. If Drizzle can't express the **deferrable** `unique (user_id, position)` on `project_entries` and `skills`, add it with `npx drizzle-kit generate --custom --name profile_deferrable_positions` (as 001 did for its trigger). Then run `npm run db:reset` and confirm in Studio (http://127.0.0.1:54323) that every table shows RLS enabled with four policies. T012 passes
+- [X] T014 Run `npm run db:generate` and review the SQL in supabase/migrations. If Drizzle can't express the **deferrable** `unique (user_id, position)` on `project_entries` and `skills`, add it with `npx drizzle-kit generate --custom --name profile_deferrable_positions` (as 001 did for its trigger). Then run `npm run db:reset` and confirm in Studio (http://127.0.0.1:54323) that every table shows RLS enabled with four policies. T012 passes — *Done with changes: migrations are named `profile_tables` (generated) and `profile_deferrable_positions` (custom: deferrable unique `(user_id, position)` on project_entries and skills). Verified 4 policies on each of the 9 tables.*
 
 ### Session and action helpers
 
-- [ ] T015 Add `getUserSession(): Promise<{ user: CurrentUser; accessToken: string }>` to lib/auth/session.ts: `getUser()` (redirect to `/` if missing), then `getSession()` for the token, as `hasOpenResetWindow` does. Never accept a user ID from the browser
-- [ ] T016 [P] Create lib/profile/messages.ts with the `ProfileErrorCode` union and one fixed, field-naming message per code (contracts/profile-actions.md), and `lib/profile/result.ts` with `ProfileResult<T>` and helpers `ok(data?)`, `fail(code, field?)`, `fromZodError(error)` (first issue's message as the code and its joined path as `field`; for `TOO_LONG`, also copy the issue's `maximum` into `max`; mirror `firstIssue` in app/actions/auth.ts). The `TOO_LONG` message includes the limit, for example "Title can be at most 200 characters." Add tests/unit/profile-result.test.ts checking that a 201-character title gives `{ code: "TOO_LONG", field: "title", max: 200 }`
-- [ ] T017 [P] Create lib/profile/text.ts with Zod building blocks used by every schema:
+- [X] T015 Add `getUserSession(): Promise<{ user: CurrentUser; accessToken: string }>` to lib/auth/session.ts: `getUser()` (redirect to `/` if missing), then `getSession()` for the token, as `hasOpenResetWindow` does. Never accept a user ID from the browser
+- [X] T016 [P] Create lib/profile/messages.ts with the `ProfileErrorCode` union and one fixed, field-naming message per code (contracts/profile-actions.md), and `lib/profile/result.ts` with `ProfileResult<T>` and helpers `ok(data?)`, `fail(code, field?)`, `fromZodError(error)` (first issue's message as the code and its joined path as `field`; for `TOO_LONG`, also copy the issue's `maximum` into `max`; mirror `firstIssue` in app/actions/auth.ts). The `TOO_LONG` message includes the limit, for example "Title can be at most 200 characters." Add tests/unit/profile-result.test.ts checking that a 201-character title gives `{ code: "TOO_LONG", field: "title", max: 200 }` — *Done with changes: `profileMessage(code, { label, max })` takes the field label so each message names the field; tests in tests/unit/profile-result.test.ts.*
+- [X] T017 [P] Create lib/profile/text.ts with Zod building blocks used by every schema: — *Done with changes: months are returned as the string `YYYY-MM-01` (the date columns use Drizzle's string mode, which avoids time-zone shifts), not a `Date`.*
   - `requiredText(max)`: trim, a value of spaces only fails as `REQUIRED`, over `max` fails as `TOO_LONG`.
   - `optionalText(max)`: empty or spaces only becomes `null`.
   - `monthField`: `YYYY-MM` becomes the first-of-month `Date`, otherwise `INVALID_MONTH`.
@@ -91,15 +91,15 @@ description: "Task list for User Profile (002-user-profile)"
 
 ### Shared UI (Principle XI, tokens only)
 
-- [ ] T018 [P] Create components/ui/TextArea.tsx mirroring TextField: label, `error`/`hint`, `aria-invalid`, `aria-describedby`, the same border, focus and disabled classes, and `rows` default 3
-- [ ] T019 [P] Create components/ui/Select.tsx: a native `<select>` with the TextField label and error pattern, and `options: { value, label }[]`
-- [ ] T020 [P] Create components/ui/Checkbox.tsx: a native checkbox with a visible label, a focus ring `focus-visible:shadow-focus`, and `accent-brand`
-- [ ] T021 [P] Create components/ui/Stepper.tsx: an ordered list of the six steps (`Contact`, `Experience`, `Education`, `Projects`, `Skills`, `Transcript`). Mark the current one with `aria-current="step"`, show completed ones as links, and give skipped ones a "Skipped" tag. Small text, the gold highlight used only on the marker, never on text
-- [ ] T022 Add a "Profile" link (`next/link` to `/profile`, `text-label text-fg-1`) before the email in components/auth/TopNav.tsx (FR-013)
+- [X] T018 [P] Create components/ui/TextArea.tsx mirroring TextField: label, `error`/`hint`, `aria-invalid`, `aria-describedby`, the same border, focus and disabled classes, and `rows` default 3
+- [X] T019 [P] Create components/ui/Select.tsx: a native `<select>` with the TextField label and error pattern, and `options: { value, label }[]`
+- [X] T020 [P] Create components/ui/Checkbox.tsx: a native checkbox with a visible label, a focus ring `focus-visible:shadow-focus`, and `accent-brand`
+- [X] T021 [P] Create components/ui/Stepper.tsx: an ordered list of the six steps (`Contact`, `Experience`, `Education`, `Projects`, `Skills`, `Transcript`). Mark the current one with `aria-current="step"`, show completed ones as links, and give skipped ones a "Skipped" tag. Small text, the gold highlight used only on the marker, never on text
+- [X] T022 Add a "Profile" link (`next/link` to `/profile`, `text-label text-fg-1`) before the email in components/auth/TopNav.tsx (FR-013)
 
 ### Drafts (used by every form; research.md §R3)
 
-- [ ] T023 Write tests/integration/drafts.int.test.ts **first**:
+- [X] T023 Write tests/integration/drafts.int.test.ts **first**: — *Done with changes: the tests call the query functions in db/queries/drafts.ts inside `withRls`, since a Server Action can't run outside a request.*
   - `saveDraft` upserts by `(user_id, form_key)`.
   - Invalid values are stored as drafts (no required fields).
   - A `form_key` naming another user's entry ID is refused (`NOT_FOUND`).
@@ -107,14 +107,14 @@ description: "Task list for User Profile (002-user-profile)"
   - `discardDraft` deletes the draft.
 
   Run it and see it fail
-- [ ] T024 Create db/queries/drafts.ts (`getDraft(tx, formKey)`, `saveDraft(tx, formKey, data)` upsert, `discardDraft(tx, formKey)`, `deleteDraftsForEntry(tx, kind, id)`) and the lenient `draftSchema` in lib/profile/schemas.ts: a flat record of `string ≤ 2000 | boolean | string[]`, with keys limited to `/^[a-zA-Z0-9_.]{1,64}$/`. `formKey` must match `contact` or `^(experience|education|project|course):(new|<uuid>)$`; for a uuid, check that the entry exists for the user
-- [ ] T025 Create app/actions/profile.ts (`'use server'`) with `saveDraft(formKey, values)` and `discardDraft(formKey)` using `getUserSession` + `withRls`. Neither one calls `refresh()` (T023 passes)
-- [ ] T026 Create components/profile/useDraft.ts (client hook):
+- [X] T024 Create db/queries/drafts.ts (`getDraft(tx, formKey)`, `saveDraft(tx, formKey, data)` upsert, `discardDraft(tx, formKey)`, `deleteDraftsForEntry(tx, kind, id)`) and the lenient `draftSchema` in lib/profile/schemas.ts: a flat record of `string ≤ 2000 | boolean | string[]`, with keys limited to `/^[a-zA-Z0-9_.]{1,64}$/`. `formKey` must match `contact` or `^(experience|education|project|course):(new|<uuid>)$`; for a uuid, check that the entry exists for the user — *Done with changes: added db/queries/entry-tables.ts (the table behind each entry kind). The app caps a draft at 30 KB of JSON so it always fits the table's 32 KB jsonb limit.*
+- [X] T025 Create app/actions/profile.ts (`'use server'`) with `saveDraft(formKey, values)` and `discardDraft(formKey)` using `getUserSession` + `withRls`. Neither one calls `refresh()` (T023 passes)
+- [X] T026 Create components/profile/useDraft.ts (client hook): — *Done with changes: adds `settle()`: forms call it before saving the real entry, so a late auto-save can't recreate a draft the save just deleted. The save loop lives in a ref (React's hook lint rule).*
   - `useDraft(formKey, initialValues)` returns `{ values, setField, status, discard }`.
   - Debounce 1.5 s. At most one save in flight, with the newest values queued.
   - `status` is one of `idle | saving | saved | error`. On error, retry with backoff (2, 4, 8 seconds, then every 15 seconds) and also on the `online` event.
   - Register `beforeunload` only while `status` is `saving` or `error` or there's an unsent change (FR-016).
-- [ ] T027 [P] Create components/profile/DraftStatus.tsx (`role="status"`, `text-small text-fg-2`: "Saving…", "Saved", "Not saved, retrying"; no spinner, research.md §R10)
+- [X] T027 [P] Create components/profile/DraftStatus.tsx (`role="status"`, `text-small text-fg-2`: "Saving…", "Saved", "Not saved, retrying"; no spinner, research.md §R10)
 
 **Checkpoint**: Routing follows setup completion, all 001 unit and integration suites pass, the nine tables exist with RLS, and drafts save. User stories can start.
 
