@@ -25,6 +25,25 @@ export async function saveContactStep(page: Page, fullName = "Avery Example") {
   await expect(page).toHaveURL("/setup/experience");
 }
 
+const SETUP_ORDER = ["experience", "education", "projects", "skills", "transcript"] as const;
+
+/** A new account with contact saved, skipped forward to `step`. */
+export async function reachStep(page: Page, tag: string, step: (typeof SETUP_ORDER)[number]): Promise<string> {
+  const email = await signUpNewUser(page, tag);
+  await saveContactStep(page);
+  for (const current of SETUP_ORDER) {
+    if (current === step) break;
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await expect(page).toHaveURL(`/setup/${SETUP_ORDER[SETUP_ORDER.indexOf(current) + 1]}`);
+  }
+  return email;
+}
+
+/** The titles of the entry cards on the page, in order. */
+export async function cardTitles(page: Page): Promise<string[]> {
+  return page.locator("ul > li > h3").allTextContents();
+}
+
 export async function signOut(page: Page) {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");

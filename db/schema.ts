@@ -17,6 +17,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { authenticatedRole, authUsers } from "drizzle-orm/supabase";
+import { GPA_SCALES, GRADES, SETUP_STEPS } from "../lib/profile/constants";
 
 // See specs/001-user-auth/data-model.md. RLS is on for every table (Constitution V).
 
@@ -91,11 +92,9 @@ const requiredLength = (column: AnyPgColumn, max: number): SQL =>
 const maxLength = (column: AnyPgColumn, max: number): SQL => sql`length(${column}) <= ${sql.raw(String(max))}`;
 const firstOfMonth = (column: AnyPgColumn): SQL => sql`extract(day from ${column}) = 1`;
 
-export const SETUP_STEPS = ["contact", "experience", "education", "projects", "skills", "transcript"] as const;
-export const GPA_SCALES = [4.0, 4.3, 5.0, 10.0] as const;
-export const GRADES = [
-  "A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F", "Pass", "Fail", "Withdrawn",
-] as const;
+// The lists live in lib/profile/constants.ts so client forms can use them
+// without importing the database schema.
+export { GPA_SCALES, GRADES, SETUP_STEPS };
 
 const quotedList = (values: readonly (string | number)[]) =>
   sql.raw(values.map((v) => (typeof v === "number" ? v.toFixed(1) : `'${v}'`)).join(", "));

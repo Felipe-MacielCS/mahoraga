@@ -1,20 +1,28 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { withRls } from "@/db/client";
 import { getDraft } from "@/db/queries/drafts";
+import { listEducation, listExperience, listProjects } from "@/db/queries/entries";
 import { getProfile } from "@/db/queries/profile";
+import { listSkills } from "@/db/queries/skills";
+import { countBySchool, listCourses } from "@/db/queries/transcript";
 import { ContactSection } from "@/components/profile/ContactSection";
 import { savedContact, withDraft } from "@/components/profile/contact-values";
-import { buttonClasses } from "@/components/ui/Button";
+import {
+  EducationSection,
+  ExperienceSection,
+  ProjectsSection,
+  SkillsSection,
+  TranscriptSection,
+} from "@/components/profile/sections";
 import { WheelLoader } from "@/components/ui/WheelLoader";
 import { getUserSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Profile · Mahoraga" };
 
 // The whole profile, one section per area in setup order (contracts/routes.md,
-// US2-5, FR-013, FR-014). Sections other than Contact fill in with their user
-// stories (US3 to US7).
+// US2-5, FR-013, FR-014). Entries are edited on their own pages
+// (/profile/<kind>/<id>); skills are edited in place.
 
 export default function ProfilePage() {
   return (
@@ -36,10 +44,16 @@ export default function ProfilePage() {
 
 async function ProfileSections() {
   const { user, accessToken } = await getUserSession();
-  const { profile, contactDraft } = await withRls(accessToken, async (tx) => ({
+  const data = await withRls(accessToken, async (tx) => ({
     profile: await getProfile(tx),
     contactDraft: await getDraft(tx, "contact"),
+    experience: await listExperience(tx),
+    education: await listEducation(tx),
+    projects: await listProjects(tx),
+    skills: await listSkills(tx),
+    courses: await listCourses(tx),
   }));
+  const { profile, contactDraft } = data;
   const saved = savedContact(profile, user.email);
 
   return (
@@ -53,20 +67,19 @@ async function ProfileSections() {
         />
       </Section>
       <Section id="experience" title="Experience">
-        <Empty addHref="/profile/experience/new" addLabel="Add experience" />
+        <ExperienceSection mode="profile" entries={data.experience} draft={null} />
       </Section>
       <Section id="education" title="Education">
-        <Empty addHref="/profile/education/new" addLabel="Add education" />
+        <EducationSection mode="profile" entries={data.education} draft={null} courseCounts={countBySchool(data.courses)} />
       </Section>
       <Section id="projects" title="Projects">
-        <Empty addHref="/profile/project/new" addLabel="Add a project" />
+        <ProjectsSection mode="profile" entries={data.projects} draft={null} skillNames={[]} />
       </Section>
       <Section id="skills" title="Skills">
-        {/* Skills are added with a field in this section (US6). */}
-        <Empty />
+        <SkillsSection skills={data.skills} />
       </Section>
       <Section id="transcript" title="Transcript">
-        <Empty addHref="/profile/course/new" addLabel="Add a course" />
+        <TranscriptSection mode="profile" schools={data.education} courses={data.courses} draft={null} />
       </Section>
     </div>
   );
@@ -81,20 +94,5 @@ function Section({ id, title, children }: { id: string; title: string; children:
       </h2>
       {children}
     </section>
-  );
-}
-
-function Empty({ addHref, addLabel }: { addHref?: string; addLabel?: string }) {
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="m-0 text-body text-fg-2">Nothing added yet</p>
-      {addHref ? (
-        <div>
-          <Link href={addHref} className={buttonClasses("secondary", "sm")}>
-            {addLabel}
-          </Link>
-        </div>
-      ) : null}
-    </div>
   );
 }

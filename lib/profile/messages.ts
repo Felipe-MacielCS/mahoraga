@@ -80,3 +80,20 @@ export function profileMessage(code: ProfileErrorCode, { label, max }: MessageCo
       return "Something went wrong. Your typing is kept; try again.";
   }
 }
+
+// Transcript upload failures (contracts/transcript-import.md "Errors"). Each
+// one also says the courses can be added by hand (FR-019f, US7-6).
+const importMessages: Record<string, string> = {
+  FILE_TOO_LARGE: "That file is over 4 MB.",
+  NOT_PDF: "That file is not a PDF.",
+  UNREADABLE: "That PDF could not be read. It may be damaged or password-protected.",
+  NO_TEXT: "That PDF has no text to read. It may be a scanned image.",
+  NO_COURSES: "No courses were found in that PDF.",
+  NOT_FOUND: "That school does not exist.",
+  UNAUTHORIZED: "Your session ended. Sign in again.",
+  UNKNOWN: "Something went wrong reading that file.",
+};
+
+export function transcriptImportMessage(code: string): string {
+  return `${importMessages[code] ?? importMessages.UNKNOWN} You can add courses by hand below.`;
+}

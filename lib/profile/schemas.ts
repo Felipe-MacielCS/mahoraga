@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { normalizeEmail } from "@/lib/auth/schemas";
 import { normalizePhone } from "./phone";
-import { optionalText, requiredText } from "./text";
+import { GPA_SCALES, GRADES, LIMITS } from "./constants";
+import { skillKey } from "./skill-key";
+import { monthField, optionalMonth, optionalText, requiredText } from "./text";
 import { hostOf, isGitHubHost, isLinkedInHost, normalizeUrl, URL_MAX } from "./urls";
 
 // Zod schemas for every profile input (research.md §R7). Messages are profile
@@ -72,6 +74,249 @@ export type ContactInput = z.infer<typeof contactSchema>;
 export function resumeName(contact: { fullName: string; preferredName: string | null }): string {
   return contact.preferredName ?? contact.fullName;
 }
+
+// ---------------------------------------------------------------------------
+// Shared entry parts
+// ---------------------------------------------------------------------------
+
+/** An entry's id from a form: absent or empty for a new entry, else a uuid. */
+export const optionalId = z
+  .string()
+  .nullish()
+  .transform((value) => value?.trim() || undefined)
+  .pipe(z.uuid({ error: "NOT_FOUND" }).optional());
+
+const accomplishmentRow = z.object({
+  id: optionalId,
+  text: z
+    .string()
+    .nullish()
+    .transform((value) => (value ?? "").trim())
+    .pipe(z.string().max(500, { error: "TOO_LONG" })),
+});
+
+/**
+ * The bullets of an experience or project entry (FR-017, FR-019). Blank rows
+ * are dropped, so emptying an existing bullet removes it; at least one must
+ * remain. Existing bullets send their id back so it never changes (research.md §R2).
+ */
+export const accomplishmentsSchema = z.array(accomplishmentRow).transform((rows, ctx) => {
+  const kept = rows.filter((row) => row.text !== "");
+  if (kept.length === 0) ctx.addIssue({ code: "custom", message: "ACCOMPLISHMENT_REQUIRED" });
+  else if (kept.length > LIMITS.accomplishments) ctx.addIssue({ code: "custom", message: "LIMIT_REACHED" });
+  return kept;
+});
+
+export type AccomplishmentInput = z.infer<typeof accomplishmentsSchema>[number];
+
+/** Adds END_BEFORE_START on `endMonth` when both months are set and out of order. */
+function checkMonthOrder(value: { startMonth: string | null; endMonth: string | null }, ctx: z.RefinementCtx) {
+  if (value.startMonth && value.endMonth && value.endMonth < value.startMonth) {
+    ctx.addIssue({ code: "custom", message: "END_BEFORE_START", path: ["endMonth"] });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Experience (User Story 3, FR-017)
+// ---------------------------------------------------------------------------
+
+export const experienceSchema = z
+  .object({
+    id: optionalId,
+    title: requiredText(200),
+    organization: requiredText(200),
+    roleType: optionalText(50),
+    startMonth: monthField,
+    endMonth: optionalMonth,
+    isCurrent: z.boolean(),
+    accomplishments: accomplishmentsSchema,
+  })
+  .superRefine((value, ctx) => {
+    if (value.isCurrent) return;
+    if (value.endMonth === null) ctx.addIssue({ code: "custom", message: "REQUIRED", path: ["endMonth"] });
+    else checkMonthOrder(value, ctx);
+  })
+  // A current role has no end month (data-model.md: exactly one of the two).
+  .transform((value) => (value.isCurrent ? { ...value, endMonth: null } : value));
+
+export type ExperienceInput = z.infer<typeof experienceSchema>;
+
+// ---------------------------------------------------------------------------
+// Education (User Story 4, FR-018, FR-018a)
+// ---------------------------------------------------------------------------
+
+const DECIMAL_2 = /^\d{1,2}(\.\d{1,2})?$/;
+
+const optionalGpa = optionalText(10).pipe(
+  z
+    .string()
+    .nullable()
+    .transform((value, ctx) => {
+      if (value === null) return null;
+      if (!DECIMAL_2.test(value)) {
+        ctx.addIssue({ code: "custom", message: "INVALID_GPA" });
+        return null;
+      }
+      return Number(value);
+    }),
+);
+
+const optionalGpaScale = optionalText(10).pipe(
+  z
+    .string()
+    .nullable()
+    .transform((value, ctx) => {
+      if (value === null) return null;
+      const scale = Number(value);
+      if (!(GPA_SCALES as readonly number[]).includes(scale)) {
+        ctx.addIssue({ code: "custom", message: "INVALID_GPA" });
+        return null;
+      }
+      return scale;
+    }),
+);
+
+export const educationSchema = z
+  .object({
+    id: optionalId,
+    school: requiredText(200),
+    credential: requiredText(200),
+    fieldOfStudy: optionalText(200),
+    startMonth: optionalMonth,
+    endMonth: optionalMonth,
+    gpa: optionalGpa,
+    gpaScale: optionalGpaScale,
+    honors: optionalText(200),
+  })
+  .superRefine((value, ctx) => {
+    checkMonthOrder(value, ctx);
+    if (value.gpa === null) return;
+    if (value.gpaScale === null) ctx.addIssue({ code: "custom", message: "GPA_SCALE_REQUIRED", path: ["gpaScale"] });
+    else if (value.gpa > value.gpaScale) ctx.addIssue({ code: "custom", message: "INVALID_GPA", path: ["gpa"] });
+  })
+  // The GPA and its scale are stored together or not at all.
+  .transform((value) => (value.gpa === null ? { ...value, gpaScale: null } : value));
+
+export type EducationInput = z.infer<typeof educationSchema>;
+
+// ---------------------------------------------------------------------------
+// Projects (User Story 5, FR-019, FR-019i) and skills (User Story 6, FR-019a)
+// ---------------------------------------------------------------------------
+
+/** Skill names typed on a project: trimmed, blanks dropped, duplicates (by key) merged. */
+const projectSkillNames = z
+  .array(
+    z
+      .string()
+      .transform((value) => value.trim())
+      .pipe(z.string().max(100, { error: "TOO_LONG" })),
+  )
+  .transform((names, ctx) => {
+    const seen = new Set<string>();
+    const kept: string[] = [];
+    for (const name of names) {
+      if (name === "") continue;
+      const key = skillKey(name);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      kept.push(name);
+    }
+    if (kept.length > LIMITS.projectSkills) ctx.addIssue({ code: "custom", message: "LIMIT_REACHED" });
+    return kept;
+  });
+
+export const projectSchema = z
+  .object({
+    id: optionalId,
+    name: requiredText(200),
+    role: optionalText(200),
+    startMonth: optionalMonth,
+    endMonth: optionalMonth,
+    url: optionalWebLink,
+    skills: projectSkillNames,
+    accomplishments: accomplishmentsSchema,
+  })
+  .superRefine(checkMonthOrder);
+
+export type ProjectInput = z.infer<typeof projectSchema>;
+
+export const skillSchema = z.object({
+  name: requiredText(100),
+  category: optionalText(50),
+});
+
+export type SkillInput = z.infer<typeof skillSchema>;
+
+// ---------------------------------------------------------------------------
+// Transcript (User Story 7, FR-019b to FR-019f)
+// ---------------------------------------------------------------------------
+
+const optionalGrade = optionalText(20).pipe(
+  z
+    .string()
+    .nullable()
+    .refine((value) => value === null || (GRADES as readonly string[]).includes(value), { error: "INVALID_GRADE" }),
+);
+
+/** Credits from a form (text) or an import preview (number). */
+const optionalCredits = z
+  .union([z.number(), z.string()])
+  .nullish()
+  .transform((value, ctx) => {
+    if (value === null || value === undefined) return null;
+    const text = typeof value === "number" ? String(value) : value.trim();
+    if (text === "") return null;
+    if (!DECIMAL_2.test(text)) {
+      ctx.addIssue({ code: "custom", message: "INVALID_CREDITS" });
+      return null;
+    }
+    return Number(text);
+  });
+
+/** One course row, without its school (shared by manual entry and import). */
+const courseFields = {
+  code: optionalText(20),
+  title: requiredText(200),
+  term: requiredText(50),
+  grade: optionalGrade,
+  credits: optionalCredits,
+};
+
+export const courseSchema = z.object({
+  id: optionalId,
+  educationId: z.uuid({ error: "SCHOOL_REQUIRED" }),
+  ...courseFields,
+});
+
+export type CourseInput = z.infer<typeof courseSchema>;
+
+export const confirmCoursesSchema = z.object({
+  educationId: z.uuid({ error: "NOT_FOUND" }),
+  courses: z
+    .array(z.object(courseFields))
+    .min(1, { error: "REQUIRED" })
+    .max(LIMITS.courses, { error: "LIMIT_REACHED" }),
+});
+
+export type ConfirmedCourse = z.infer<typeof confirmCoursesSchema>["courses"][number];
+
+/** The exact body of a successful transcript upload (contracts/transcript-import.md). */
+export const importPreviewSchema = z.strictObject({
+  educationId: z.uuid(),
+  courses: z.array(
+    z.strictObject({
+      code: z.string().max(20).nullable(),
+      title: z.string().min(1).max(200),
+      term: z.string().max(50).nullable(),
+      grade: z.enum(GRADES).nullable(),
+      gradeUnrecognized: z.boolean(),
+      credits: z.number().min(0).max(99.99).nullable(),
+      duplicate: z.boolean(),
+    }),
+  ),
+});
+
+export type ImportPreview = z.infer<typeof importPreviewSchema>;
 
 // ---------------------------------------------------------------------------
 // Drafts (research.md §R3, contracts/profile-actions.md "Drafts")
