@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
-import { claimFirstSignIn, consumePasswordReset, hasPasswordByEmail, markPasswordSet } from "@/db/queries/users";
+import { claimFirstSignIn, consumePasswordReset, getAuthFlags, hasPasswordByEmail, markPasswordSet } from "@/db/queries/users";
 import type { ErrorCode, FormField } from "@/lib/auth/messages";
 import { clearRateLimit, hitRateLimit } from "@/lib/auth/rate-limit";
 import { postSignInDestination } from "@/lib/auth/routing";
@@ -35,6 +35,17 @@ function firstIssue(error: z.ZodError, email: string): AuthFormState {
   };
 }
 
+/**
+ * Records the first sign-in, then picks the landing page from profile setup
+ * completion (FR-019/FR-020 as changed by feature 002). Reads the flag under
+ * RLS with the new session's token.
+ */
+async function destinationAfterSignIn(userId: string, accessToken: string) {
+  await claimFirstSignIn(userId);
+  const flags = await getAuthFlags(accessToken);
+  return postSignInDestination(flags?.profileSetupComplete ?? false);
+}
+
 function formValues(formData: FormData) {
   const email = formData.get("email");
   const password = formData.get("password");
@@ -63,8 +74,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   if (!data.user || !data.session) return { code: "UNKNOWN", email: values.email };
 
   await markPasswordSet(data.user.id);
-  const firstSignIn = await claimFirstSignIn(data.user.id);
-  redirect(postSignInDestination(firstSignIn));
+  redirect(await destinationAfterSignIn(data.user.id, data.session.access_token));
 }
 
 export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -82,11 +92,10 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   // Same error for a wrong password and an unknown email (FR-005).
-  if (error || !data.user) return { code: "INVALID_CREDENTIALS", email: values.email };
+  if (error || !data.user || !data.session) return { code: "INVALID_CREDENTIALS", email: values.email };
 
   await clearRateLimit(limitKey);
-  const firstSignIn = await claimFirstSignIn(data.user.id);
-  redirect(postSignInDestination(firstSignIn));
+  redirect(await destinationAfterSignIn(data.user.id, data.session.access_token));
 }
 
 async function requestOrigin(): Promise<string> {
@@ -143,8 +152,9 @@ export async function setNewPassword(_prev: AuthFormState, formData: FormData): 
   // FR-016: the old password is gone; end every other session too.
   await supabase.auth.signOut({ scope: "others" });
   await markPasswordSet(data.user.id);
-  const firstSignIn = await claimFirstSignIn(data.user.id);
-  redirect(postSignInDestination(firstSignIn));
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (!sessionData.session) return { code: "UNKNOWN", email: "" };
+  redirect(await destinationAfterSignIn(data.user.id, sessionData.session.access_token));
 }
 
 /** Ends the session in this browser only and returns to the landing page (FR-024). */

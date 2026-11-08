@@ -1,0 +1,162 @@
+[
+  {
+    "code": "CS 1010",
+    "title": "Intro to Programming",
+    "term": "Fall 2025",
+    "grade": "A",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "CS 1020",
+    "title": "Programming Lab",
+    "term": "Fall 2025",
+    "grade": "A-",
+    "gradeUnrecognized": false,
+    "credits": 1
+  },
+  {
+    "code": "MATH 1210",
+    "title": "Calculus I",
+    "term": "Fall 2025",
+    "grade": "B+",
+    "gradeUnrecognized": false,
+    "credits": 4
+  },
+  {
+    "code": "ENGL 1010",
+    "title": "Academic Writing",
+    "term": "Fall 2025",
+    "grade": "B",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "HIST 1700",
+    "title": "American Civilization",
+    "term": "Fall 2025",
+    "grade": "A",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "PHYS 2210",
+    "title": "Physics for Scientists",
+    "term": "Fall 2025",
+    "grade": "C+",
+    "gradeUnrecognized": false,
+    "credits": 4
+  },
+  {
+    "code": "CS 1030",
+    "title": "Foundations of Computing",
+    "term": "Fall 2025",
+    "grade": "B-",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "COMM 1020",
+    "title": "Public Speaking",
+    "term": "Fall 2025",
+    "grade": "Pass",
+    "gradeUnrecognized": false,
+    "credits": 2
+  },
+  {
+    "code": "ART 1010",
+    "title": "Drawing Basics",
+    "term": "Fall 2025",
+    "grade": "Withdrawn",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "MATH 1220",
+    "title": "Discrete Structures",
+    "term": "Fall 2025",
+    "grade": "A+",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "CS 2420",
+    "title": "Data Structures",
+    "term": "Spring 2026",
+    "grade": "A",
+    "gradeUnrecognized": false,
+    "credits": 4
+  },
+  {
+    "code": "CS 2100",
+    "title": "Discrete Mathematics",
+    "term": "Spring 2026",
+    "grade": "B+",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "MATH 2210",
+    "title": "Calculus III",
+    "term": "Spring 2026",
+    "grade": "C",
+    "gradeUnrecognized": false,
+    "credits": 4
+  },
+  {
+    "code": "CS 3500",
+    "title": "Software Practice",
+    "term": "Spring 2026",
+    "grade": null,
+    "gradeUnrecognized": true,
+    "credits": 4
+  },
+  {
+    "code": "WRTG 2010",
+    "title": "Intermediate Writing",
+    "term": "Spring 2026",
+    "grade": "A-",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "BIOL 1010",
+    "title": "General Biology",
+    "term": "Spring 2026",
+    "grade": "D+",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "ECON 2010",
+    "title": "Principles of Microeconomics",
+    "term": "Spring 2026",
+    "grade": "C-",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "CS 3810",
+    "title": "Computer Organization",
+    "term": "Spring 2026",
+    "grade": null,
+    "gradeUnrecognized": false,
+    "credits": 4
+  },
+  {
+    "code": "PHIL 1000",
+    "title": "Introduction to Philosophy",
+    "term": "Spring 2026",
+    "grade": "F",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "MUSC 1010",
+    "title": "Music Appreciation",
+    "term": "Spring 2026",
+    "grade": "Fail",
+    "gradeUnrecognized": false,
+    "credits": 1.5
+  }
+]

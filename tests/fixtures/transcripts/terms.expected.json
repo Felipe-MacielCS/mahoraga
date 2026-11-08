@@ -1,0 +1,170 @@
+[
+  {
+    "code": "MATH 2270",
+    "title": "Linear Algebra",
+    "term": "Fall 2025",
+    "grade": "A-",
+    "gradeUnrecognized": false,
+    "credits": 4
+  },
+  {
+    "code": "CHEM 1210",
+    "title": "General Chemistry",
+    "term": "Fall 2025",
+    "grade": "B",
+    "gradeUnrecognized": false,
+    "credits": 4
+  },
+  {
+    "code": "CS 2810",
+    "title": "Computer Systems",
+    "term": "Fall 2025",
+    "grade": "A",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "STAT 2050",
+    "title": "Probability",
+    "term": "Fall 2025",
+    "grade": "B+",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "SPAN 1010",
+    "title": "Beginning Spanish",
+    "term": "Fall 2025",
+    "grade": "A",
+    "gradeUnrecognized": false,
+    "credits": 4
+  },
+  {
+    "code": "KINES 1100",
+    "title": "Fitness for Life",
+    "term": "Fall 2025",
+    "grade": "Pass",
+    "gradeUnrecognized": false,
+    "credits": 1
+  },
+  {
+    "code": "GEOG 1000",
+    "title": "Physical Geography",
+    "term": "Fall 2025",
+    "grade": "Withdrawn",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "CS 3100",
+    "title": "Models of Computation",
+    "term": "Spring 2026",
+    "grade": "B-",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "CS 3200",
+    "title": "Scientific Computing",
+    "term": "Spring 2026",
+    "grade": "A",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "CS 3505",
+    "title": "Software Practice II",
+    "term": "Spring 2026",
+    "grade": "B+",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "MATH 3220",
+    "title": "Analysis",
+    "term": "Spring 2026",
+    "grade": "C+",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "ENGL 2600",
+    "title": "Critical Reading",
+    "term": "Spring 2026",
+    "grade": "A-",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "PSY 1010",
+    "title": "General Psychology",
+    "term": "Spring 2026",
+    "grade": "D",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "CS 3020",
+    "title": "Ethics in Computing",
+    "term": "Spring 2026",
+    "grade": "A+",
+    "gradeUnrecognized": false,
+    "credits": 2
+  },
+  {
+    "code": "CS 4150",
+    "title": "Algorithms",
+    "term": "Summer 2026",
+    "grade": null,
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "CS 4400",
+    "title": "Computer Systems II",
+    "term": "Summer 2026",
+    "grade": "B",
+    "gradeUnrecognized": false,
+    "credits": 4
+  },
+  {
+    "code": "MATH 4800",
+    "title": "Undergraduate Research",
+    "term": "Summer 2026",
+    "grade": "Pass",
+    "gradeUnrecognized": false,
+    "credits": 2
+  },
+  {
+    "code": "CS 4540",
+    "title": "Web Software Architecture",
+    "term": "Summer 2026",
+    "grade": "D-",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "CS 4960",
+    "title": "Special Topics",
+    "term": "Summer 2026",
+    "grade": null,
+    "gradeUnrecognized": true,
+    "credits": 3
+  },
+  {
+    "code": "CS 4000",
+    "title": "Senior Capstone Design",
+    "term": "Summer 2026",
+    "grade": "C",
+    "gradeUnrecognized": false,
+    "credits": 3
+  },
+  {
+    "code": "COMM 3050",
+    "title": "Technical Communication",
+    "term": "Summer 2026",
+    "grade": "A",
+    "gradeUnrecognized": false,
+    "credits": 3
+  }
+]

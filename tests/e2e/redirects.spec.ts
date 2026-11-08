@@ -19,7 +19,9 @@ test.describe("US3 access control", () => {
 
   test("US3-2: a signed-in user sees protected pages", async ({ page }) => {
     await signInAsTestUser(page);
-    await page.goto("/setup");
+    // The test account has finished profile setup, so /setup itself now goes
+    // to the dashboard (feature 002, FR-012b); a setup step still renders.
+    await page.goto("/setup/contact");
     await expect(page.getByRole("heading", { name: "Set up your profile" })).toBeVisible();
   });
 
