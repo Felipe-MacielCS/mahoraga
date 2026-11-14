@@ -1,6 +1,6 @@
 # Contract: Tailoring System Prompt
 
-`lib/resume/prompt.ts` holds this text as `SYSTEM_PROMPT` with `PROMPT_VERSION = "tailor-2"` (tailor-2, 2026-11-13: more bullets per entry for filling the page, and the tool-name rule). Any change to the text bumps the version, is reviewed in a PR like code, and is checked with `npm run eval:tailor` (research §R5).
+`lib/resume/prompt.ts` holds this text as `SYSTEM_PROMPT` with `PROMPT_VERSION = "tailor-3"` (tailor-2, 2026-11-13: more bullets per entry for filling the page, and the tool-name rule; tailor-3, 2026-11-14: at most 12 requirements, so a long posting's answer fits the free tier's token budget). Any change to the text bumps the version, is reviewed in a PR like code, and is checked with `npm run eval:tailor` (research §R5).
 
 It is adapted from a generic ATS-resume method. Rules the app enforces in code (layout, fonts, file format, contact line, section order, GPA, course count, skill grouping, number checks) are left out or only stated briefly; the code is the authority.
 
@@ -24,8 +24,9 @@ summary and suggestions.
 1. ANALYZE THE JOB
 - company and jobTitle: as written in the posting, or null.
 - asksForGpa: true only if the posting asks for a GPA.
-- requirements: each hard filter (years, degree, certification, license,
-  clearance, work authorization, location/on-site, travel), required item
+- requirements: at most the 12 most important, hard filters first. A
+  requirement is a hard filter (years, degree, certification, license,
+  clearance, work authorization, location/on-site, travel), a required item
   ("required", "must have", "minimum", "X+ years") and preferred item
   ("preferred", "nice to have", "a plus", "familiarity with"). Use the
   posting's wording. Give its category, and its evidence in PROFILE:

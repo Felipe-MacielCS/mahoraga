@@ -12,6 +12,7 @@ type ResumeErrorCode =
   | "PROFILE_INCOMPLETE"                     // setup not done, or no accomplishments (FR-002)
   | "DAILY_LIMIT"                            // with resetsAt (FR-005)
   | "AI_UNAVAILABLE"                         // unavailable, timed out or over quota: "try again later" (FR-032)
+  | "AI_INCOMPLETE"                          // the answer was cut off or malformed: try again, or paste a shorter posting
   | "GENERATION_REJECTED"                    // nothing usable survived the checks (spec edge case)
   | "SAVED_LIMIT"                            // 100 saved (FR-031)
   | "OUT_OF_DATE"                            // download or save of an out-of-date resume
@@ -19,7 +20,7 @@ type ResumeErrorCode =
   | "UNKNOWN";
 ```
 
-`lib/resume/messages.ts` maps each code to one fixed message. The three AI failures share one user message on purpose; the generation event keeps the exact outcome.
+`lib/resume/messages.ts` maps each code to one fixed message. Unavailable, timed out and over quota share one user message on purpose; a cut-off or malformed answer (`AI_INCOMPLETE`) has its own, because trying again with a shorter posting helps. The generation event keeps the exact outcome.
 
 | Action | Input | Success | Failure codes |
 |--------|-------|---------|---------------|

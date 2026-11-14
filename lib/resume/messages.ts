@@ -1,6 +1,8 @@
 // Error codes returned by the resume actions (contracts/resume-actions.md) and
-// the one message each code shows. The three AI failures share one message on
-// purpose; the generation event keeps the exact outcome (FR-032).
+// the one message each code shows. Unavailable, timed out and over quota share
+// one message on purpose (FR-032); an answer that came back incomplete or
+// malformed gets its own, since trying again with a shorter posting helps.
+// The generation event keeps the exact outcome.
 
 export const RESUME_ERROR_CODES = [
   "REQUIRED",
@@ -9,6 +11,7 @@ export const RESUME_ERROR_CODES = [
   "PROFILE_INCOMPLETE",
   "DAILY_LIMIT",
   "AI_UNAVAILABLE",
+  "AI_INCOMPLETE",
   "GENERATION_REJECTED",
   "SAVED_LIMIT",
   "OUT_OF_DATE",
@@ -52,6 +55,8 @@ export function resumeMessage(code: ResumeErrorCode, { label = "This field", min
         : "You've used all 20 resume generations for today. Try again tomorrow.";
     case "AI_UNAVAILABLE":
       return "Mahoraga couldn't reach the AI service. Try again in a few minutes.";
+    case "AI_INCOMPLETE":
+      return "The AI's answer was cut off before it finished. Try again; if it keeps happening, paste only the role, responsibilities and requirements.";
     case "GENERATION_REJECTED":
       return "Mahoraga couldn't generate a resume it could verify against your profile. Try again, or add more detail to your accomplishments.";
     case "SAVED_LIMIT":

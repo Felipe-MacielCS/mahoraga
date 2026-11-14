@@ -120,7 +120,7 @@ export async function generateResumeFor(
     });
     if (!answer.ok) {
       await finish({ outcome: OUTCOME_FOR[answer.code], rejectedCount: 0, reasonCounts: {}, retried: false });
-      return fail("AI_UNAVAILABLE");
+      return fail(answer.code === "INVALID_OUTPUT" ? "AI_INCOMPLETE" : "AI_UNAVAILABLE");
     }
 
     const verified = await verifyWithRetry(answer.data, message, index, timeLeft);

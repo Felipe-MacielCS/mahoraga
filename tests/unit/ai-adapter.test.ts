@@ -47,6 +47,32 @@ describe("openai-compatible adapter", () => {
     ]);
   });
 
+  it("asks gpt-oss models for low reasoning effort and no reasoning text, and other models for neither", async () => {
+    const answer = () => reply(JSON.stringify({ name: "a", items: [], note: null, nested: { rank: 1 } }));
+    const fetchMock = vi.fn().mockImplementation(async () => answer());
+    vi.stubGlobal("fetch", fetchMock);
+    const oss = createOpenAiCompatibleClient({ baseUrl: "https://ai.example.test/v1", apiKey: "k", model: "openai/gpt-oss-120b" });
+    await oss.generateJson(request);
+    const ossBody = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(ossBody.reasoning_effort).toBe("low");
+    expect(ossBody.include_reasoning).toBe(false);
+    await client.generateJson(request);
+    const otherBody = JSON.parse(fetchMock.mock.calls[1][1].body);
+    expect(otherBody).not.toHaveProperty("reasoning_effort");
+    expect(otherBody).not.toHaveProperty("include_reasoning");
+  });
+
+  it("logs the provider's error code but never its message or generated text", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = { error: { type: "invalid_request_error", code: "json_validate_failed", message: "SECRET truncated", failed_generation: "SECRET OUTPUT" } };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(error), { status: 400 })));
+    expect(await client.generateJson(request)).toEqual({ ok: false, code: "INVALID_OUTPUT" });
+    const logged = warn.mock.calls.map((call) => call.map(String).join(" ")).join(" ");
+    expect(logged).toContain("json_validate_failed");
+    expect(logged).toContain("400");
+    expect(logged).not.toContain("SECRET");
+  });
+
   it.each([
     [429, "QUOTA"],
     [500, "UNAVAILABLE"],

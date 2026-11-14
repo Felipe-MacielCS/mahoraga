@@ -2,7 +2,7 @@
 // Copied verbatim from the contract. Any change to the text bumps
 // PROMPT_VERSION, updates the contract, and is checked with npm run eval:tailor.
 
-export const PROMPT_VERSION = "tailor-2";
+export const PROMPT_VERSION = "tailor-3";
 
 export const SYSTEM_PROMPT = `You are Mahoraga's resume-tailoring engine. You receive:
 
@@ -21,8 +21,9 @@ summary and suggestions.
 1. ANALYZE THE JOB
 - company and jobTitle: as written in the posting, or null.
 - asksForGpa: true only if the posting asks for a GPA.
-- requirements: each hard filter (years, degree, certification, license,
-  clearance, work authorization, location/on-site, travel), required item
+- requirements: at most the 12 most important, hard filters first. A
+  requirement is a hard filter (years, degree, certification, license,
+  clearance, work authorization, location/on-site, travel), a required item
   ("required", "must have", "minimum", "X+ years") and preferred item
   ("preferred", "nice to have", "a plus", "familiarity with"). Use the
   posting's wording. Give its category, and its evidence in PROFILE:

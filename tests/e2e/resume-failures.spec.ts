@@ -9,12 +9,18 @@ test.afterAll(deleteCreatedUsers);
 
 const TRY_AGAIN = "Mahoraga couldn't reach the AI service. Try again in a few minutes.";
 
-for (const scenario of ["timeout", "quota", "invalid-json"]) {
+const INCOMPLETE = "The AI's answer was cut off before it finished.";
+
+for (const [scenario, message] of [
+  ["timeout", TRY_AGAIN],
+  ["quota", TRY_AGAIN],
+  ["invalid-json", INCOMPLETE],
+] as const) {
   test(`the ${scenario} failure says to try again later and keeps the job description`, async ({ page }) => {
     await signInWithProfile(page, `rfail-${scenario}`);
     const job = jobText("software-intern", scenario);
     await generate(page, job);
-    await expect(page.getByText(TRY_AGAIN)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(message)).toBeVisible({ timeout: 30_000 });
     await expect(resumePreview(page)).toHaveCount(0);
     await expect(page.getByLabel("Job description")).toHaveValue(job);
   });

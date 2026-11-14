@@ -80,7 +80,7 @@ describe("generation events", () => {
   ])("records the %s failure and stores no resume", async (scenario, outcome) => {
     const before = await adminDb.select({ id: tailoredResumes.id }).from(tailoredResumes).where(eq(tailoredResumes.userId, userId));
     const result = await generateResumeFor({ id: userId }, token, jobText("software-intern", scenario));
-    expect(result).toMatchObject({ ok: false, code: "AI_UNAVAILABLE" });
+    expect(result).toMatchObject({ ok: false, code: outcome === "invalid_output" ? "AI_INCOMPLETE" : "AI_UNAVAILABLE" });
     const event = await latestEvent();
     expect(event.outcome).toBe(outcome);
     expect(event.countsTowardLimit).toBe(outcome === "invalid_output");

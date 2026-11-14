@@ -14,9 +14,32 @@ const responseSchema = z.object({
   choices: z.array(z.object({ message: z.object({ content: z.string().nullable() }) })).min(1),
 });
 
-function failure(code: AiFailureCode, status?: number): { ok: false; code: AiFailureCode } {
-  console.warn("ai request failed", { code, status });
+/** Logs a failure as plain text: our code, the HTTP status and the provider's error code, never any content. */
+function failure(code: AiFailureCode, status?: number, providerCode?: string): { ok: false; code: AiFailureCode } {
+  console.warn(`ai request failed: ${code}${status ? ` (HTTP ${status})` : ""}${providerCode ? ` [${providerCode}]` : ""}`);
   return { ok: false, code };
+}
+
+const errorSchema = z.object({ error: z.object({ code: z.string().optional() }).optional() });
+
+/** The provider's error code (e.g. "json_validate_failed"), if the body has one. Nothing else is read. */
+async function providerCode(response: Response): Promise<string | undefined> {
+  try {
+    const parsed = errorSchema.safeParse(await response.json());
+    return parsed.success ? parsed.data.error?.code?.replace(/[^a-z0-9_]/gi, "").slice(0, 40) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * gpt-oss models reason before answering, and on Groq's free tier the
+ * reasoning and the answer share the per-minute token budget. Low effort and
+ * no reasoning text leave room for the whole JSON answer (a long job
+ * description otherwise cut it off).
+ */
+function modelOptions(model: string): Record<string, unknown> {
+  return model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low", include_reasoning: false } : {};
 }
 
 /** Strict modes send null for an optional field; accept that as absent. */
@@ -39,6 +62,7 @@ export function createOpenAiCompatibleClient(config: { baseUrl: string; apiKey: 
           body: JSON.stringify({
             model: config.model,
             temperature: 0.2,
+            ...modelOptions(config.model),
             messages: [
               { role: "system", content: request.system },
               { role: "user", content: request.user },
@@ -55,8 +79,10 @@ export function createOpenAiCompatibleClient(config: { baseUrl: string; apiKey: 
       }
 
       try {
-        if (response.status === 429) return failure("QUOTA", 429);
-        if (!response.ok) return failure(response.status === 400 ? "INVALID_OUTPUT" : "UNAVAILABLE", response.status);
+        if (response.status === 429) return failure("QUOTA", 429, await providerCode(response));
+        if (!response.ok) {
+          return failure(response.status === 400 ? "INVALID_OUTPUT" : "UNAVAILABLE", response.status, await providerCode(response));
+        }
 
         const envelope = responseSchema.safeParse(await response.json());
         const content = envelope.success ? envelope.data.choices[0].message.content : null;
