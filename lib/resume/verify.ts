@@ -1,6 +1,7 @@
 import type { AccomplishmentRefItem, EntryRefItem, RefIndex } from "./ai-input";
 import { TAILOR_LIMITS, type RejectionReason } from "./constants";
 import { numberTokens, union } from "./numbers";
+import type { ModelOutput } from "./output-schema";
 import { termsAllowed } from "./terms";
 
 // The truthfulness and style checks (Principle I, research.md §R4, FR-007 to
@@ -13,6 +14,29 @@ export type Rejection = { entryRef: string | null; bullet: DraftBullet; reasons:
 
 // "I" but not "I/O"; lowercase "us" only, so "US" (the country) is fine.
 const PRONOUN = /(?<![\w/])I(?![\w/])|\b(?:[Mm]e|[Mm]y|[Mm]ine|[Ww]e|[Oo]ur|us)\b/;
+
+// A citation the model wrote into the text instead of `sources`: "(a6)",
+// "(a6, a7)", "[x1]" or "(sources: a6)". Left in, its digits fail the number
+// check and the ref itself fails the tool-name check (FR-008a), so every
+// bullet was rejected with the real provider.
+const REF_MARKER = /\s*[([](?:sources?:\s*)?[axpdcs]\d{1,3}(?:\s*[,;/]\s*[axpdcs]\d{1,3})*[)\]]/gi;
+
+/** Removes citation markers from model-written text, before it is checked or shown. */
+export function stripRefMarkers(text: string): string {
+  return text.replace(REF_MARKER, "").trim();
+}
+
+const clean = <T extends { text: string }>(item: T): T => ({ ...item, text: stripRefMarkers(item.text) });
+
+/** The model's answer with citation markers removed from every text it wrote. */
+export function cleanOutput(output: ModelOutput): ModelOutput {
+  return {
+    ...output,
+    summary: output.summary.map(clean),
+    entries: output.entries.map((entry) => ({ ...entry, bullets: entry.bullets.map(clean) })),
+    suggestions: output.suggestions.map(stripRefMarkers),
+  };
+}
 
 /** The bullet's opening verb, for the repeat rule. */
 export function openingVerb(text: string): string {
