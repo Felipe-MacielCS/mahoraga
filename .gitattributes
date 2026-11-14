@@ -1,3 +1,4 @@
 # PDFs store byte offsets; line-ending conversion would corrupt them
 # (tests/fixtures/transcripts).
 *.pdf binary
+*.ttf binary

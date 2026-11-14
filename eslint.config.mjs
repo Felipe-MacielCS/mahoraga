@@ -19,6 +19,24 @@ const eslintConfig = defineConfig([
     "supabase/.temp/**",
     "design/**",
   ]),
+  // Principle IV: only lib/ai/ may talk to an AI provider (contracts/ai-interface.md).
+  {
+    files: ["**/*.{ts,tsx,mjs,js}"],
+    ignores: ["lib/ai/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "openai", message: "Use getAiClient() from @/lib/ai." },
+            { name: "groq-sdk", message: "Use getAiClient() from @/lib/ai." },
+            { name: "@google/genai", message: "Use getAiClient() from @/lib/ai." },
+          ],
+          patterns: [{ group: ["@ai-sdk/*"], message: "Use getAiClient() from @/lib/ai." }],
+        },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;

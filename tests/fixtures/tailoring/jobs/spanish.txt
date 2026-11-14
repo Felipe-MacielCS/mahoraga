@@ -1,0 +1,8 @@
+Empresa Ejemplo - Practicante de Desarrollo de Software
+
+Buscamos un practicante para nuestro equipo de herramientas internas. Vas a construir paneles web con React y TypeScript y escribir pruebas unitarias.
+
+Requisitos
+- Estudiante de Ingenieria en Computacion o carrera afin
+- Experiencia con TypeScript o JavaScript
+- Conocimientos de bases de datos SQL

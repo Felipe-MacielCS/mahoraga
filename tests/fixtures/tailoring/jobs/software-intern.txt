@@ -1,0 +1,18 @@
+Acme Robotics - Software Engineering Intern (Summer 2027)
+
+About the role
+Acme Robotics is looking for a Software Engineering Intern to join our fleet tools team for 12 weeks. You will build internal web tools that help our operations staff track robots in the field.
+
+What you will do
+- Build features in React and TypeScript for our operations dashboard
+- Write unit tests and fix bugs in existing services
+- Work with SQL databases and REST APIs
+
+Requirements
+- Currently pursuing a degree in Computer Science or a related field
+- Experience with TypeScript or JavaScript
+- Must be able to work on-site in Example City
+
+Nice to have
+- Familiarity with SQL databases
+- Experience with Docker

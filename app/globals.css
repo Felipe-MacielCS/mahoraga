@@ -89,6 +89,7 @@
   --container-content: 1120px;
   --container-reading: 680px;
   --container-form: 360px;
+  --aspect-letter: 8.5 / 11; /* the resume PDF preview (feature 003) */
 
   /* Radii */
   --radius-sm: 6px;

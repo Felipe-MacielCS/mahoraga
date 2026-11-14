@@ -14,6 +14,15 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="m-0 text-h1">Dashboard</h1>
+      {/* Resume tailoring (feature 003, contracts/routes.md "Navigation"). */}
+      <div className="flex flex-wrap gap-3">
+        <Link href="/resumes/new" className={buttonClasses("primary")}>
+          Tailor a resume
+        </Link>
+        <Link href="/resumes" className={buttonClasses("secondary")}>
+          My resumes
+        </Link>
+      </div>
       {/* The reminder reads the session, so it streams in its own boundary. */}
       <Suspense fallback={null}>
         <SetupReminder />
