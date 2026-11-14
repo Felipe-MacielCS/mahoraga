@@ -9,7 +9,8 @@ Decisions made while planning [spec.md](./spec.md). Each one gives the decision,
   - The Gemini API terms for unpaid services say Google may use submitted content to improve its products, human reviewers may read it, and "Do not submit sensitive, confidential, or personal information to the Unpaid Services." A user's work history, schools and grades are personal information even without their name, so the Gemini free tier can't be used for this feature, even though the constitution lists it as an allowed service.
   - Groq states that it does not use API inputs or outputs for training, and every account can turn on Zero Data Retention in the console's Data Controls. The team turns it on for the project's account (quickstart §1).
   - Groq's strict structured-output mode constrains the model to the JSON schema, so far fewer responses fail validation (R4).
-- **Limits to check**: Groq's free limits are per organization and per model (requests and tokens per minute and per day) and they change. Before implementing, read the limits for the chosen model at console.groq.com/settings/limits and confirm one request (R5 estimates about 6,000–10,000 tokens) fits the tokens-per-minute limit. If it doesn't, pick a model with a higher limit; nothing else changes. Task T000 records the numbers here, with the date they were checked. T074 also records whether 90% of evaluation cases finish within 30 seconds (SC-003).
+- **Limits to check**: Groq's free limits are per organization and per model (requests and tokens per minute and per day) and they change. Before implementing, read the limits for the chosen model at console.groq.com/settings/limits and confirm one request (R5 estimates about 6,000–10,000 tokens) fits the tokens-per-minute limit. If it doesn't, pick a model with a higher limit; nothing else changes. Task T000 records the numbers here, with the date they were checked.
+- **Checked 2026-11-13 (free tier, organization limits)**: `openai/gpt-oss-120b`, `openai/gpt-oss-20b` and `qwen/qwen3.8-27b` each allow 30 requests per minute, 1,000 per day, **8,000 tokens per minute** and **200,000 tokens per day**. Consequences: one generation (about 6,000 to 10,000 tokens, more if the model spends tokens on reasoning) fits the per-minute limit only just, and a retry in the same minute can hit it and return "try again later"; the daily token limit is shared by every user of the key, so it covers roughly 20 to 30 generations a day in total. Fine for the team's testing; real users would need a larger quota or a per-user key, which is a decision for later (Principle II). T074 also records whether 90% of evaluation cases finish within 30 seconds (SC-003).
 - **Alternatives rejected**: Gemini free tier (terms above); Gemini paid tier or any paid provider (Principle II); a self-hosted model (no free hosting with enough memory); calling two providers in a fallback chain (more code paths to test, and the second provider has the same quota problem).
 
 ## R2. One shared AI interface (Principle IV)
@@ -43,6 +44,7 @@ Decisions made while planning [spec.md](./spec.md). Each one gives the decision,
   | `PRONOUN` | contains I, me, my, mine, we, our or us (FR-015) |
   | `VERB_REPEATED` | its first word is already the first word of two earlier bullets (FR-015) |
   | `TOO_LONG` | over 250 characters (about two lines) |
+  | `TERM_NOT_IN_PROFILE` | names a tool or technology absent from its sources and the user's skills (added 2026-11-13, §R13) |
 
   Summary sentences get every check except `MIXED_ENTRIES`: a summary draws on the whole resume, so its sources may span entries, but each cited accomplishment must still exist, and every number must appear in the union of their sources (FR-014).
 
@@ -119,3 +121,43 @@ Unchanged approach: for each user story, write its tests and watch them fail bef
 | Unit (`tests/unit/`) | AI input builder (no contact data or UUIDs), output schema parsing, every verifier rule with crafted bullets, number-token extraction, section order rule, GPA and course rules, report category mapping, fingerprints, file-name sanitizing, one-page trimming order |
 | Integration (`tests/integration/`) | RLS on the two new tables (select own, delete own, no insert or update through the user role), one unsaved resume per user, daily limit under concurrent calls, generation events contain no text, out-of-date after editing each kind of item and not after reordering, saved resume limit |
 | E2E (`tests/e2e/`) | US1 generate and restore the unsaved resume, US2 report groups, US3 PDF is one page with selectable text in order (read back with `unpdf`), US4 save, rename, list, out of date after a profile edit, regenerate, delete; AI failure and quota paths with the fake adapter |
+
+---
+
+# Amendment 2026-11-13
+
+Decisions for the spec's 2026-11-13 clarifications (PDF preview, layout, filling the page, tool names, changing a resume through the profile).
+
+## R13. Tool and technology names (FR-008a, SC-011)
+
+- **Decision**: `verify.ts` gains the reason code `TERM_NOT_IN_PROFILE`. A bullet's **terms** are: every word after the first that starts with a capital letter or contains a digit, `.`, `+`, `#` or `/` (for example `Kubernetes`, `Node.js`, `C#`, `CI/CD`, `SIEM`), plus any word from a short list of technologies usually written in lowercase (`docker`, `kubernetes`, `python`, `linux`, …, in `lib/resume/terms.ts`). Each term must appear, ignoring case, in the cited accomplishments, their entry's fields, or the user's skill names. A summary sentence's terms may come from anywhere in the profile. Rejected bullets go through the same single retry (FR-009).
+- **Rationale**: the number check alone let a bullet gain a tool the user never listed, which a job description could invite (R4's gap). Capitalization catches almost every product and acronym; the small list catches lowercase ones. False alarms only cost a retry or a dropped bullet, never a false claim.
+- **Alternatives rejected**: a full technology dictionary (large, never complete, needs upkeep); a second model call to judge each bullet (cost, not deterministic).
+
+## R14. Filling the page (FR-016a, FR-025a, SC-012)
+
+- **Decision**: after the trimming loop (R6), `fit.ts` runs a **fill loop** while the page is under 90% full. It measures fullness from the rendered PDF: `unpdf` reads each text item's position, and the lowest one, against the page's content height, gives the fill ratio. Candidates are tried in FR-016a's order; each one that still fits one page is kept, and one that spills is undone and skipped:
+  1. accomplishments of shown entries that no bullet uses yet, added verbatim as bullets after the entry's other bullets (most relevant entries first);
+  2. entries the model left out, with their first two accomplishments verbatim;
+  3. courses up to 8 (the model's choices first, then the rest of the transcript);
+  4. the user's remaining skills, each in its category.
+  Every verbatim bullet passes `verify` first (a profile accomplishment can still contain "I" or exceed 250 characters). Then the type scale grows one step at a time (body 10, 10.5, 11 pt with matching spacing) while it still fits. The chosen step is stored in `content.layout.scale`, so every later render matches. If the page is still under 90% full, `report.pageNotFull` is set (FR-025a).
+- **Rationale**: the model already chose the most relevant content; filling only adds the user's own words, so nothing new needs verifying beyond the usual checks. Measuring the real PDF avoids guessing heights.
+- **Alternatives rejected**: asking the model to write more (another call, and it can't add facts anyway); stretching spacing only (looks empty); allowing text below 10 pt or above 11 pt (FR-018).
+
+## R15. The preview is the PDF (FR-024a)
+
+- **Decision**: pages show the PDF in an `<iframe>` from `GET /api/resumes/[id]/pdf?view=inline` (`Content-Disposition: inline`). Next to it, `components/resume/BulletSources.tsx` lists each bullet and summary sentence with its entry and accomplishments, linking to the profile. An out-of-date resume isn't rendered as a PDF at all (the route still answers 409): its page shows the text view with the out-of-date notice, so a stale resume can be read but never exported.
+- **Rationale**: one renderer means what you see is what you download.
+- **Changed 2026-11-13**: the sources list next to the PDF was removed at the team's request (spec clarification); the page is laid out with actions, the report and then the job description on the left (the job description first only until a resume exists), and the PDF on the right taking 7/12 of the width, letter-shaped and at most the window's height, opened fitted to its width (`#navpanes=0&view=FitH`; Chrome ignores `view=Fit`) so there is never sideways scrolling.
+- **Alternatives rejected**: rendering pages to images (another library, and blurry text); keeping the HTML version as the main preview (the user saw it differ from the PDF).
+
+## R16. Layout (FR-018, FR-019, FR-021, FR-021a)
+
+- **Decision**: `lib/resume/pdf/layout.ts` follows a classic one-column ATS resume: 0.5 in margins, Liberation Sans, body 10 pt (scale steps to 11 pt), the name 18 pt bold in capitals and centered, a centered contact line joined by "  |  " with underlined links, section headings 11.5 pt bold in capitals with a 0.75 pt rule, entries as "Title — Organization" in bold with dates right-aligned, bullets indented with "•", education with GPA right-aligned, and "Relevant coursework:" and "Honors:" as bold labels. Headings are written in capitals in the text itself, so a parser reads "EXPERIENCE".
+- **Rationale**: the team's reference resume; dense, scannable, and every element is plain text in reading order.
+
+## R17. Changing what a resume says
+
+- **Decision**: no chat and no instruction box. Each item under "Requirements not found in your profile" links to the matching profile section (skill → `/profile#skills`, experience → `/profile#experience`, education → `/profile#education`, other → `/profile`), and the report ends with "Added something? Generate again to use it." Editing the profile already makes the resume out of date (R8).
+- **Rationale**: the profile is the only source of facts (Principle I); routing every change through it keeps that true without a new way to inject text into the prompt.

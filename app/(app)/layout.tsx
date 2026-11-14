@@ -1,4 +1,5 @@
 import { type ReactNode, Suspense } from "react";
+import { ContentWidth } from "@/components/auth/ContentWidth";
 import { TopNav } from "@/components/auth/TopNav";
 import { WheelLoader } from "@/components/ui/WheelLoader";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -27,7 +28,7 @@ async function SessionGate({ children }: { children: ReactNode }) {
       {/* Sign-out on every signed-in page (FR-023). */}
       <TopNav email={user.email} />
       <main className="flex-1 px-5 pb-8 pt-6 md:px-8 lg:px-9">
-        <div className="max-w-content">{children}</div>
+        <ContentWidth>{children}</ContentWidth>
       </main>
     </div>
   );

@@ -17,6 +17,14 @@
 - Q: How is it decided whether Experience or Education comes first? → A: By a fixed rule, not the AI: Education first if an education entry is in progress or ended in the last 12 months; otherwise Experience first.
 - Q: What should be recorded about each generation? → A: Counts only: time, duration, outcome, number of rejected bullets and rejection reason codes. No resume text, profile content or job description.
 
+### Session 2026-11-13 (amendment after trying the feature)
+
+- Q: What should the resume preview show? → A: The PDF itself, exactly as it downloads, not a separate on-screen version.
+- Q: What should happen when a resume leaves blank space on the page? → A: Fill it with more of the user's real content (more accomplishments, entries, courses and skills), then slightly larger text and spacing, never invented content. If the profile is too short to fill the page, the report says so and suggests what to add.
+- Q: How should the resume look? → A: Like a classic one-column ATS resume: the name centered in capitals, a centered contact line, section headings in capitals with a rule under them, "Title — Organization" in bold with dates on the right.
+- Q: How does the user change what the resume says? → A: Through their profile. Every gap in the report links to the part of the profile where it can be added; after editing, the resume is out of date and the user generates again. There is no chat or free-text instruction to the AI.
+- Q: Should the page list where each bullet came from? → A: No (decided after trying it). The list took space from the preview; traceability is still checked by code before anything is shown or downloaded (FR-008), and the user edits content through the profile.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Generate a tailored resume from a job description (Priority: P1)
@@ -30,7 +38,7 @@ A user who has finished profile setup opens "Tailor a resume" from the dashboard
 **Acceptance Scenarios**:
 
 1. **Given** a user with profile setup complete and at least one experience or project accomplishment, **When** they paste a job description and choose to generate, **Then** they see a progress indicator and then a tailored resume.
-2. **Given** a generated resume, **When** the user looks at any bullet, **Then** they can see which profile entry it came from.
+2. **Given** a generated resume, **When** it is shown, **Then** every bullet on it was checked against the profile entries it cites before it was shown (FR-008), even though the sources aren't listed on the page.
 3. **Given** a generated resume, **When** it is compared with the profile, **Then** every employer, title, school, credential, date, GPA, course title and skill on it appears in the profile exactly as entered.
 4. **Given** a profile with more content than fits on one page, **When** a resume is generated, **Then** the content most relevant to the job is kept and the resume is one page.
 5. **Given** a user who has not finished profile setup, or whose profile has no experience or project accomplishments, **When** they open "Tailor a resume", **Then** they are told what to add first, with a link to that part of their profile, and cannot generate.
@@ -54,6 +62,8 @@ Alongside the resume, the user sees a short report: the job's hard requirements 
 2. **Given** a job description that asks for a skill the profile does not contain, **When** the resume is generated, **Then** the report lists it as a gap, and the skill does not appear on the resume.
 3. **Given** a generated resume, **When** the user reads the suggestions, **Then** each suggestion is phrased as something they could add or clarify in their profile, never as a claim about them.
 4. **Given** a job requirement the profile cannot record (for example a certification, work authorization, or location), **When** the report is shown, **Then** it says this could not be checked from the profile instead of listing it as unmet.
+5. **Given** a report with requirements not found in the profile, **When** the user reads it, **Then** each one links to the part of the profile where it can be added, and the report says to generate again afterwards.
+6. **Given** a profile too short to fill the page, **When** the resume is generated, **Then** the report says the page isn't full and suggests adding more accomplishments, projects or skills.
 
 ---
 
@@ -68,8 +78,10 @@ The user downloads the resume as a PDF to send with their application. The PDF i
 **Acceptance Scenarios**:
 
 1. **Given** a generated resume, or a saved one that is not out of date, **When** the user downloads it, **Then** they receive a one-page PDF whose text can be selected and copied in the same order it is read.
-2. **Given** a downloaded resume, **When** it is opened, **Then** it is single column with standard section headings, no tables, images, icons or graphics, and the contact details are in the body at the top, not in a page header or footer.
+2. **Given** a downloaded resume, **When** it is opened, **Then** it is single column with standard section headings in capitals, no tables, images, icons or graphics, and the contact details are in the body at the top, not in a page header or footer.
 3. **Given** a resume for a job with a known company, **When** it is downloaded, **Then** the file is named after the name shown on the resume, the word "Resume" and the company (for example `Jane_Doe_Resume_Acme.pdf`).
+4. **Given** a generated resume, or a saved one that is not out of date, **When** the user views it, **Then** the preview is the PDF itself, the whole page visible at once, next to the job description and the report.
+5. **Given** a profile with enough content, **When** a resume is generated, **Then** the page has no large blank area at the bottom: it is at least 90% full.
 
 ---
 
@@ -99,7 +111,7 @@ A user saves a resume they like under the job it was made for (company and job t
 - **Job description in a language other than English**: The resume and report are produced in English; the description is still used to choose relevant content.
 - **Bullet fails the truthfulness check** (cites no entry, an entry that does not exist or belongs to someone else, entries from two different profile entries, or contains a number or date not in its sources): It is never shown. The system tries once to produce a valid replacement; if that also fails, the bullet is left out.
 - **Too many bullets fail**: If, after leaving out failed bullets, the resume would have no experience or project bullets, the user is told the resume could not be generated and to try again; nothing is shown or saved.
-- **Profile has little content**: The resume may be shorter than a page. Nothing is added to fill space.
+- **Profile has little content**: The resume may be shorter than a page. Only the user's own content fills space (FR-016a); nothing is invented, and the report says the page isn't full (FR-025a).
 - **Profile has no education, skills or courses**: Those sections are left off the resume rather than shown empty.
 - **Job is unrelated to anything in the profile**: A resume is still produced from the user's strongest entries, and the report says most requirements have no evidence.
 - **AI service unavailable, too slow, or over its free quota**: The user is told to try again later. Nothing partial is shown or saved, and their pasted job description stays in the form.
@@ -129,6 +141,7 @@ A user saves a resume they like under the job it was made for (company and job t
 - **FR-006**: The resume MUST be built only from the user's profile: experience entries, project entries, their accomplishments, education entries, transcript courses and skills. The job description MUST only influence which content is chosen, how it is ordered, and how accomplishments are worded.
 - **FR-007**: Every bullet MUST cite one or more accomplishments, all from the same experience or project entry, and MUST be shown under that entry.
 - **FR-008**: Before a resume is shown, saved or downloaded, the system MUST check every bullet and MUST reject any bullet that cites no accomplishment, an accomplishment that does not exist or is not the user's, or accomplishments from more than one entry, or that contains a number, percentage, amount or date that does not appear in its cited accomplishments or their entry.
+- **FR-008a**: A bullet MUST also be rejected when it names a tool, technology, product, language, framework, method or certification that appears neither in its cited accomplishments, their entry, nor the user's Skills section. A summary sentence may use any term that appears anywhere in the user's profile.
 - **FR-009**: When a bullet is rejected, the system MUST try once to replace it with a valid one, and MUST leave it out if the replacement is also rejected. Rejected bullets MUST never be shown.
 - **FR-010**: Entry headings (job titles, organizations, project names, schools, credentials, fields of study, dates, GPA and honors), skill names and course titles MUST be shown exactly as stored in the profile, never reworded.
 - **FR-011**: The skills section MUST contain only skills from the user's Skills section, grouped by their category and ordered by relevance to the job.
@@ -140,18 +153,23 @@ A user saves a resume they like under the job it was made for (company and job t
 **Layout and download (ATS rules)**
 
 - **FR-016**: The resume MUST fit on one page. When content does not fit, the least relevant content MUST be left out (coursework first, then the summary, then the least relevant bullets and entries); text size and margins MUST NOT shrink below the limits in FR-018 to make it fit.
+- **FR-016a**: When the page is less than 90% full, the system MUST add more of the user's own content before anything else, in this order, as long as it still fits one page: accomplishments of the shown entries that the resume doesn't use yet (as written in the profile), then entries the resume left out with up to two of their accomplishments, then relevant coursework up to 8 courses, then the user's remaining skills. Only then MAY body text grow to at most 11 points with matching spacing. Content added this way MUST pass the same checks as other bullets (FR-008, FR-008a, FR-015).
 - **FR-017**: The resume MUST be single column, read top to bottom, with no tables, text boxes, images, icons, graphics or skill ratings, and with nothing in the page header or footer.
-- **FR-018**: The resume MUST use one standard font, body text no smaller than 10 points, margins no smaller than half an inch, and black text on white.
-- **FR-019**: Sections MUST use only these headings: Summary, Experience, Projects, Education, Relevant Coursework, Skills. Sections with no content MUST be left out.
+- **FR-018**: The resume MUST use one standard font, body text between 10 and 11 points, margins no smaller than half an inch, and black text on white.
+- **FR-019**: Sections MUST use only these headings, shown in capitals: Summary, Experience, Projects, Education, Skills; Relevant Coursework and Honors are labeled lines under Education. Sections with no content MUST be left out.
 - **FR-020**: Section order MUST be decided by this rule, not by the AI: if the user has an education entry that is in progress or ended within the 12 months before generation, the order is Summary, Education, Experience, Projects, Skills; otherwise it is Summary, Experience, Projects, Education, Skills. Relevant Coursework goes directly under Education when included, and Summary is shown only when included (FR-014).
-- **FR-021**: The top of the resume body MUST show the name (preferred name if set, otherwise full name) and a contact line with the contact email, phone, and LinkedIn, GitHub and website links that the user entered, with links clickable.
+- **FR-021**: The top of the resume body MUST show the name in capitals (preferred name if set, otherwise full name), centered, and under it a centered contact line with the contact email, phone, and LinkedIn, GitHub and website links that the user entered, separated by "|", with links clickable.
+- **FR-021a**: Each experience and project entry MUST start with one bold line, "Title — Organization" (or "Project — Role"), with its dates on the right; each education entry MUST show the school in bold with its dates on the right, then the credential and field, with the GPA (when shown) on the right.
 - **FR-022**: Dates MUST use one format throughout: month and year ("Jan 2025 – May 2026"), "Present" for current roles, and "Expected" before a future graduation date.
 - **FR-023**: Within the Experience, Projects and Education sections, entries MUST be in reverse-chronological order, and within each entry the most job-relevant bullet MUST come first.
 - **FR-024**: The user MUST be able to download any generated resume, and any saved resume that is not out of date (FR-031a), as a one-page PDF whose text can be selected in reading order, named `First_Last_Resume_Company.pdf` from the name shown on the resume and the company (without the company part when none is known).
+- **FR-024a**: The preview of a generated resume, or of a saved one that is not out of date, MUST be the same PDF the user downloads, showing the whole page at once beside the job description and the report. An out-of-date resume is shown as text with the out-of-date notice instead (FR-031a).
 
 **Report**
 
 - **FR-025**: Every generated resume MUST come with a report listing: hard requirements in the job description with no evidence in the profile; required and preferred qualifications with no evidence; and suggestions for profile entries the user could add or clarify.
+- **FR-025a**: When the page is still less than 90% full after FR-016a, the report MUST say the page isn't full and suggest adding more accomplishments, projects or skills to the profile.
+- **FR-025b**: Each requirement not found in the profile MUST link to the profile section where it could be added (skills, experience, projects or education), and the report MUST tell the user to generate again after editing the profile. The user changes what a resume says only through their profile.
 - **FR-026**: Requirements of a kind the profile cannot record (certifications, licenses, work authorization, clearance, location) MUST be listed as "not checked: your profile doesn't record this" instead of as unmet.
 - **FR-027**: The report MUST NOT state or imply that the user has any experience, skill or qualification not in their profile.
 
@@ -201,6 +219,8 @@ A user saves a resume they like under the job it was made for (company and job t
 - **SC-008**: A user with a completed profile can go from pasting a job description to a downloaded PDF in under 2 minutes.
 - **SC-009**: When the AI service fails or is over quota, 100% of attempts end with a clear "try again later" message, no partial resume, and the job description still in the form.
 - **SC-010**: In testing, 100% of saved resumes that show an edited or deleted profile entry are marked out of date and cannot be downloaded until regenerated.
+- **SC-011**: In testing, 100% of bullets that name a tool or technology absent from their sources and the user's skills are rejected.
+- **SC-012**: For a profile with at least 15 accomplishments, at least 90% of generated resumes fill at least 90% of the page, and none spill onto a second page.
 
 ## Assumptions
 
@@ -212,6 +232,6 @@ A user saves a resume they like under the job it was made for (company and job t
 - Job description length limits (200 to 15,000 characters) cover real postings while refusing accidental pastes.
 - Profile content other than contact details (titles, organizations, schools, dates, GPA, accomplishments, skills, courses) is resume content, not a personal identifier, and may be sent to the AI service. Project links are added by the app and not sent.
 - Entry headings, skills and courses are shown from the profile, so the AI only chooses them and writes bullets and the summary; this keeps the truthfulness check (FR-008) small and reliable.
-- Out of scope: certifications (the profile does not record them yet), project status (completed, in progress or planned), editing generated bullets or reordering sections by hand, cover letters, two-page resumes, file formats other than PDF, and job scraping.
+- Out of scope: certifications (the profile does not record them yet), project status (completed, in progress or planned), editing generated bullets or reordering sections by hand, a chat or free-text instructions to change a resume, cover letters, two-page resumes, file formats other than PDF, and job scraping.
 - Depends on features 001 (sign-in) and 002 (profile with permanent identifiers on every entry and accomplishment).
 - All test profiles and job descriptions are fake (Principle V), and only free-tier services are used (Principle II).

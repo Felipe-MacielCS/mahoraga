@@ -1,0 +1,266 @@
+{
+  "analysis": {
+    "company": "Acme Robotics",
+    "jobTitle": "Software Engineering Intern",
+    "asksForGpa": false,
+    "requirements": [
+      {
+        "text": "Currently pursuing a degree in Computer Science or a related field",
+        "kind": "hard",
+        "category": "education",
+        "evidence": "strong",
+        "refs": [
+          "d1"
+        ]
+      },
+      {
+        "text": "Experience with TypeScript or JavaScript",
+        "kind": "required",
+        "category": "skill",
+        "evidence": "strong",
+        "refs": [
+          "a4",
+          "s1"
+        ]
+      },
+      {
+        "text": "Must be able to work on-site in Example City",
+        "kind": "hard",
+        "category": "location",
+        "evidence": "none",
+        "refs": []
+      },
+      {
+        "text": "Familiarity with SQL databases",
+        "kind": "preferred",
+        "category": "skill",
+        "evidence": "strong",
+        "refs": [
+          "a8",
+          "s4"
+        ]
+      },
+      {
+        "text": "Experience with Docker",
+        "kind": "preferred",
+        "category": "skill",
+        "evidence": "none",
+        "refs": []
+      }
+    ]
+  },
+  "summary": [
+    {
+      "text": "Computer Science student who builds web tools and supports technology users",
+      "sources": [
+        "a4",
+        "a1"
+      ]
+    },
+    {
+      "text": "Experienced with React, TypeScript, Node.js and PostgreSQL from internship and project work",
+      "sources": [
+        "a4",
+        "a8"
+      ]
+    },
+    {
+      "text": "Comfortable leading small student teams and writing clear documentation",
+      "sources": [
+        "a7",
+        "a2"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "ref": "x2",
+      "rank": 1,
+      "bullets": [
+        {
+          "text": "Architected while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a4"
+          ]
+        },
+        {
+          "text": "Automated while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a5"
+          ]
+        },
+        {
+          "text": "Coordinated while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a6"
+          ]
+        },
+        {
+          "text": "Documented while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a4"
+          ]
+        },
+        {
+          "text": "Delivered while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a5"
+          ]
+        },
+        {
+          "text": "Developed while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a6"
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p1",
+      "rank": 2,
+      "bullets": [
+        {
+          "text": "Diagnosed while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a7"
+          ]
+        },
+        {
+          "text": "Drafted while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a8"
+          ]
+        },
+        {
+          "text": "Engineered while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a7"
+          ]
+        },
+        {
+          "text": "Established while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a8"
+          ]
+        },
+        {
+          "text": "Evaluated while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a7"
+          ]
+        },
+        {
+          "text": "Implemented while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a8"
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "x1",
+      "rank": 3,
+      "bullets": [
+        {
+          "text": "Improved while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a1"
+          ]
+        },
+        {
+          "text": "Integrated while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a2"
+          ]
+        },
+        {
+          "text": "Launched while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a3"
+          ]
+        },
+        {
+          "text": "Maintained while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a1"
+          ]
+        },
+        {
+          "text": "Modernized while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a2"
+          ]
+        },
+        {
+          "text": "Organized while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a3"
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p2",
+      "rank": 4,
+      "bullets": [
+        {
+          "text": "Planned while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a9"
+          ]
+        },
+        {
+          "text": "Prototyped while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a9"
+          ]
+        },
+        {
+          "text": "Refactored while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a9"
+          ]
+        },
+        {
+          "text": "Reviewed while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a9"
+          ]
+        },
+        {
+          "text": "Streamlined while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a9"
+          ]
+        },
+        {
+          "text": "Supported while working closely with teammates and stakeholders, keeping the work well documented, carefully tested and easy for others to extend, and sharing progress in regular team updates and short written summaries",
+          "sources": [
+            "a9"
+          ]
+        }
+      ]
+    }
+  ],
+  "skills": [
+    "s1",
+    "s3",
+    "s5",
+    "s6",
+    "s4",
+    "s7",
+    "s2",
+    "s8"
+  ],
+  "courses": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6"
+  ],
+  "suggestions": [
+    "If you have used Docker in a project, add it to that project's skills"
+  ]
+}

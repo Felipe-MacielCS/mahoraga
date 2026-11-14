@@ -140,6 +140,10 @@ tests/
 | Content fingerprints for out-of-date detection | Exact, and works for course edits that don't touch `updated_at` (§R8) | `updated_at`: misses course edits; triggers on six tables: more to build and test |
 | Fake AI adapter | CI runs every flow with scripted bad outputs, without a key, quota or cost (§R2) | Calling the real provider in CI: uses the free quota, and results vary between runs |
 
+## Amendment 2026-11-13
+
+After trying the feature, the spec gained the PDF preview (FR-024a), a classic ATS layout (FR-018 to FR-021a), filling the page with the user's own content (FR-016a, FR-025a), a tool-name check (FR-008a) and report links to the profile (FR-025b). Decisions: [research.md §R13–§R17](./research.md). New files: `lib/resume/terms.ts`, `lib/resume/fill.ts` (fill loop and page measurement, used by `fit.ts`), `components/resume/BulletSources.tsx`, `components/resume/ResumePdfPreview.tsx`. Constitution check unchanged: the fill loop adds only verified profile text (I), and the tool-name check tightens Principle I. Tasks T076–T091.
+
 ## Post-Design Constitution Re-check
 
 After data-model.md and the contracts:

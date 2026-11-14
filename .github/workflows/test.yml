@@ -20,6 +20,9 @@ jobs:
       # Fake account created by tests/e2e/global-setup.ts.
       E2E_TEST_EMAIL: e2e@example.test
       E2E_TEST_PASSWORD: ci-e2e-password-123
+      # Scripted AI answers (lib/ai/fake.ts); CI never calls a real provider.
+      AI_PROVIDER: fake
+      AI_MODEL: fake-model
     steps:
       - uses: actions/checkout@v4
 

@@ -5,6 +5,7 @@ import {
   check,
   date,
   foreignKey,
+  index,
   integer,
   jsonb,
   numeric,
@@ -14,10 +15,12 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { authenticatedRole, authUsers } from "drizzle-orm/supabase";
 import { GPA_SCALES, GRADES, SETUP_STEPS } from "../lib/profile/constants";
+import { GENERATION_OUTCOMES, RESUME_STATUSES } from "../lib/resume/constants";
 
 // See specs/001-user-auth/data-model.md. RLS is on for every table (Constitution V).
 
@@ -336,9 +339,120 @@ export const profileDrafts = pgTable(
     primaryKey({ name: "profile_drafts_pkey", columns: [t.userId, t.formKey] }),
     check(
       "profile_drafts_form_key_valid",
-      sql`${t.formKey} ~ '^(contact|(experience|education|project|course):(new|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))$'`,
+      sql`${t.formKey} ~ '^(contact|tailor|(experience|education|project|course):(new|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))$'`,
     ),
-    check("profile_drafts_data_size", sql`pg_column_size(${t.data}) <= 32768`),
+    // The `tailor` draft (feature 003) holds a job description of up to 15,000
+    // characters, which can need more than 32 KB in non-Latin scripts.
+    check(
+      "profile_drafts_data_size",
+      sql`pg_column_size(${t.data}) <= case when ${t.formKey} = 'tailor' then 65536 else 32768 end`,
+    ),
     ...ownerPolicies("profile_drafts", t.userId),
+  ],
+).enableRLS();
+
+// ---------------------------------------------------------------------------
+// Feature 003: resume tailoring (specs/003-resume-tailoring/data-model.md).
+//
+// Users may read and delete their own rows, but only the server writes them
+// (research.md §R7): Supabase exposes these tables through its REST API, and
+// a user-written resume would skip the truthfulness check, while user-written
+// events would reset the daily limit. Server writes are the named adminDb
+// functions in db/queries/resumes.ts and db/queries/generation-events.ts.
+// ---------------------------------------------------------------------------
+
+/** Select and delete for the row's owner; no insert or update policy. */
+function ownerReadDeletePolicies(name: string, userId: AnyPgColumn) {
+  const own = sql`${userId} = (select auth.uid())`;
+  return [
+    pgPolicy(`${name}_select_own`, { for: "select", to: authenticatedRole, using: own }),
+    pgPolicy(`${name}_delete_own`, { for: "delete", to: authenticatedRole, using: own }),
+  ];
+}
+
+const bytesAtMost = (column: AnyPgColumn, max: number): SQL => sql`pg_column_size(${column}) <= ${sql.raw(String(max))}`;
+
+// The unsaved resume (one per user, the latest generation) and saved ones.
+export const tailoredResumes = pgTable(
+  "tailored_resumes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: ownerId(),
+    status: text("status").notNull(),
+    company: text("company"),
+    jobTitle: text("job_title"),
+    suggestedCompany: text("suggested_company"),
+    suggestedJobTitle: text("suggested_job_title"),
+    jobDescription: text("job_description").notNull(),
+    content: jsonb("content").notNull(),
+    report: jsonb("report").notNull(),
+    // { "<kind>:<uuid>": "<sha256 hex>" } for every profile item shown (research.md §R8).
+    fingerprints: jsonb("fingerprints").notNull(),
+    // On an unsaved row: the saved resume it regenerates (FR-031b).
+    regeneratesId: uuid("regenerates_id"),
+    promptVersion: text("prompt_version").notNull(),
+    model: text("model").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    savedAt: timestamp("saved_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("tailored_resumes_id_user_id_key").on(t.id, t.userId),
+    // The migration narrows this to `on delete set null ("regenerates_id")`:
+    // a plain set null on a composite key would also null user_id. Drizzle
+    // can't declare the column list, so it is edited in the SQL by hand.
+    foreignKey({
+      name: "tailored_resumes_regenerates_fk",
+      columns: [t.regeneratesId, t.userId],
+      foreignColumns: [t.id, t.userId],
+    }).onDelete("set null"),
+    uniqueIndex("tailored_resumes_one_unsaved").on(t.userId).where(sql`status = 'unsaved'`),
+    index("tailored_resumes_user_created_idx").on(t.userId, t.createdAt.desc()),
+    check("tailored_resumes_status_valid", sql`${t.status} in (${quotedList(RESUME_STATUSES)})`),
+    check(
+      "tailored_resumes_saved_named",
+      sql`${t.status} = 'unsaved' or (${t.company} is not null and ${t.jobTitle} is not null)`,
+    ),
+    check("tailored_resumes_company_length", requiredLength(t.company, 200)),
+    check("tailored_resumes_job_title_length", requiredLength(t.jobTitle, 200)),
+    check("tailored_resumes_suggested_company_length", maxLength(t.suggestedCompany, 200)),
+    check("tailored_resumes_suggested_job_title_length", maxLength(t.suggestedJobTitle, 200)),
+    check(
+      "tailored_resumes_job_description_length",
+      sql`length(trim(${t.jobDescription})) >= 200 and length(${t.jobDescription}) <= 15000`,
+    ),
+    check("tailored_resumes_content_size", bytesAtMost(t.content, 65536)),
+    check("tailored_resumes_report_size", bytesAtMost(t.report, 32768)),
+    ...ownerReadDeletePolicies("tailored_resumes", t.userId),
+  ],
+).enableRLS();
+
+// One row per generation attempt: the daily limit and monitoring (FR-005,
+// FR-037). Counts and codes only, never any text.
+export const generationEvents = pgTable(
+  "generation_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: ownerId(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    durationMs: integer("duration_ms"),
+    outcome: text("outcome").notNull(),
+    countsTowardLimit: boolean("counts_toward_limit").notNull(),
+    rejectedCount: integer("rejected_count").notNull().default(0),
+    reasonCounts: jsonb("reason_counts").notNull().default(sql`'{}'::jsonb`),
+    retried: boolean("retried").notNull().default(false),
+    promptVersion: text("prompt_version").notNull(),
+    model: text("model").notNull(),
+  },
+  (t) => [
+    index("generation_events_user_started_idx").on(t.userId, t.startedAt.desc()),
+    check("generation_events_outcome_valid", sql`${t.outcome} in (${quotedList(GENERATION_OUTCOMES)})`),
+    check("generation_events_rejected_count_valid", sql`${t.rejectedCount} >= 0`),
+    check("generation_events_reason_counts_object", sql`jsonb_typeof(${t.reasonCounts}) = 'object'`),
+    pgPolicy("generation_events_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.userId} = (select auth.uid())`,
+    }),
   ],
 ).enableRLS();

@@ -13,6 +13,9 @@ export function TopNav({ email }: { email: string }) {
       <Logo />
       <div className="ml-auto flex items-center gap-3">
         {/* The profile is reachable from every signed-in page (feature 002, FR-013). */}
+        <Link href="/resumes" className="rounded-sm text-label text-fg-1 focus-visible:shadow-focus focus-visible:outline-none">
+          Resumes
+        </Link>
         <Link href="/profile" className="rounded-sm text-label text-fg-1 focus-visible:shadow-focus focus-visible:outline-none">
           Profile
         </Link>

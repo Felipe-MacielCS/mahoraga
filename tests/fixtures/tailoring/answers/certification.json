@@ -1,0 +1,151 @@
+{
+  "analysis": {
+    "company": "Example Security Partners",
+    "jobTitle": "Junior Security Analyst",
+    "asksForGpa": false,
+    "requirements": [
+      {
+        "text": "CompTIA Security+ certification required",
+        "kind": "hard",
+        "category": "certification",
+        "evidence": "none",
+        "refs": []
+      },
+      {
+        "text": "Must be authorized to work in the US without sponsorship",
+        "kind": "hard",
+        "category": "work_authorization",
+        "evidence": "none",
+        "refs": []
+      },
+      {
+        "text": "Experience with network troubleshooting",
+        "kind": "required",
+        "category": "experience",
+        "evidence": "partial",
+        "refs": [
+          "a1"
+        ]
+      },
+      {
+        "text": "Familiarity with SIEM tools such as Splunk",
+        "kind": "required",
+        "category": "skill",
+        "evidence": "none",
+        "refs": []
+      },
+      {
+        "text": "Python scripting for automation",
+        "kind": "preferred",
+        "category": "skill",
+        "evidence": "partial",
+        "refs": [
+          "s2"
+        ]
+      }
+    ]
+  },
+  "summary": [
+    {
+      "text": "Computer Science student with internship experience building React and TypeScript tools and leading a 4-person student project",
+      "sources": [
+        "a4",
+        "a7"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "ref": "x2",
+      "rank": 1,
+      "bullets": [
+        {
+          "text": "Built an internal React and TypeScript dashboard that cut weekly report preparation from 3 hours to 30 minutes",
+          "sources": [
+            "a4"
+          ]
+        },
+        {
+          "text": "Wrote Jest unit tests for the shipment tracking service",
+          "sources": [
+            "a5"
+          ]
+        },
+        {
+          "text": "Fixed 15 bugs reported by the operations team",
+          "sources": [
+            "a6"
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p1",
+      "rank": 2,
+      "bullets": [
+        {
+          "text": "Led a team of 4 students building a web app that lists campus events",
+          "sources": [
+            "a7"
+          ]
+        },
+        {
+          "text": "Designed the PostgreSQL schema and REST API in Node.js",
+          "sources": [
+            "a8"
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "x1",
+      "rank": 3,
+      "bullets": [
+        {
+          "text": "Resolve hardware and software tickets for 40 students and staff each week",
+          "sources": [
+            "a1"
+          ]
+        },
+        {
+          "text": "Wrote 12 how-to guides for the help desk knowledge base",
+          "sources": [
+            "a2"
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p2",
+      "rank": 4,
+      "bullets": [
+        {
+          "text": "Created a Python budgeting app with charts of monthly spending",
+          "sources": [
+            "a9"
+          ]
+        }
+      ]
+    }
+  ],
+  "skills": [
+    "s1",
+    "s3",
+    "s5",
+    "s6",
+    "s4",
+    "s7",
+    "s2",
+    "s8"
+  ],
+  "courses": [
+    "c1",
+    "c6",
+    "c5",
+    "c3"
+  ],
+  "suggestions": [
+    "If you have used Splunk or another SIEM tool in a class or project, add it to your skills",
+    "If you hold or are studying for Security+, note it once Mahoraga supports certifications"
+  ]
+}

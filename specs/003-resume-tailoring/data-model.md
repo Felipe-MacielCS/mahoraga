@@ -60,6 +60,7 @@ Parsed with Zod on read (`lib/resume/stored-schema.ts`). Display values are copi
 ```ts
 type ResumeContent = {
   sectionOrder: ("summary" | "education" | "experience" | "projects" | "skills")[];
+  layout?: { scale: 0 | 1 | 2 };                             // type scale chosen by the fill loop (research §R14); 0 = 10 pt body
   summary?: { text: string; sources: string[] }[];          // accomplishment UUIDs
   experience: ResumeEntry[];                                 // reverse-chronological
   projects: ResumeEntry[];
@@ -88,6 +89,7 @@ type MatchReport = {
   unmet: { text: string; kind: "hard" | "required" | "preferred" }[];
   notChecked: { text: string; category: "certification" | "license" | "work_authorization" | "clearance" | "location" }[];
   suggestions: string[];         // each ≤ 300 chars
+  pageNotFull?: boolean;         // FR-025a: under 90% full after filling (research §R14)
 };
 ```
 

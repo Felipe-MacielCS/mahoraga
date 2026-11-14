@@ -325,14 +325,16 @@ export type ImportPreview = z.infer<typeof importPreviewSchema>;
 export const ENTRY_KINDS = ["experience", "education", "project", "course"] as const;
 export type EntryKind = (typeof ENTRY_KINDS)[number];
 
-export type FormKey = { kind: "contact" } | { kind: EntryKind; id: string | null };
+export type FormKey = { kind: "contact" } | { kind: "tailor" } | { kind: EntryKind; id: string | null };
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const ENTRY_FORM_KEY = new RegExp(`^(${ENTRY_KINDS.join("|")}):(new|${UUID})$`);
 
-/** `contact`, `<kind>:new` or `<kind>:<uuid>`; null for anything else. */
+/** `contact`, `tailor`, `<kind>:new` or `<kind>:<uuid>`; null for anything else. */
 export function parseFormKey(raw: string): FormKey | null {
   if (raw === "contact") return { kind: "contact" };
+  // The pasted job description on /resumes/new (feature 003, data-model.md).
+  if (raw === "tailor") return { kind: "tailor" };
   const match = ENTRY_FORM_KEY.exec(raw);
   if (!match) return null;
   return { kind: match[1] as EntryKind, id: match[2] === "new" ? null : match[2] };
@@ -358,6 +360,18 @@ const draftValue = z.unknown().superRefine((value, ctx) => {
   }
   ctx.addIssue({ code: "custom", message: "UNKNOWN" });
 });
+
+// The `tailor` draft holds one long value: the job description (feature 003).
+export const TAILOR_DRAFT_VALUE_MAX = 15_000;
+export const TAILOR_DRAFT_TOTAL_MAX = 60 * 1024;
+
+/** The job description draft: one field, up to 15,000 characters (specs/003-resume-tailoring/data-model.md). */
+export const tailorDraftSchema = z
+  .strictObject({ jobDescription: z.string().max(TAILOR_DRAFT_VALUE_MAX, { error: "TOO_LONG" }) })
+  .superRefine((values, ctx) => {
+    if (new TextEncoder().encode(JSON.stringify(values)).length > TAILOR_DRAFT_TOTAL_MAX) ctx.addIssue({ code: "custom", message: "TOO_LONG" });
+  })
+  .transform((values) => values as DraftValues);
 
 /**
  * Lenient on purpose: no required fields and no field rules, so half-typed or

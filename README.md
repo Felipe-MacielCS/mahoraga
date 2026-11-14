@@ -2,7 +2,11 @@
 
 Mahoraga tailors a resume to each job description and finds matching jobs. It is a Next.js 16 (App Router) app on Supabase, built spec-first: every feature has a spec, plan and task list in `specs/`.
 
-**Current feature:** user authentication ([spec](specs/001-user-auth/spec.md), [plan](specs/001-user-auth/plan.md)): sign-in with Google or email and password, password reset, and route protection.
+**Features:**
+
+- User authentication ([spec](specs/001-user-auth/spec.md)): sign-in with Google or email and password, password reset, and route protection.
+- User profile ([spec](specs/002-user-profile/spec.md)): contact details, experience, education, projects, skills and transcript.
+- Resume tailoring ([spec](specs/003-resume-tailoring/spec.md), [plan](specs/003-resume-tailoring/plan.md)): paste a job description, get a one-page ATS-friendly resume built only from the profile, a report of what the job asks for that the profile doesn't show, saved resumes per job, and PDF download.
 
 ## Run locally
 
@@ -29,13 +33,24 @@ The full validation guide, including the manual Google checks, is in [specs/001-
 | `SUPABASE_SERVICE_ROLE_KEY` | tests only | Lets the test suites create and clean up fake accounts. The app itself never uses it; don't set it on Vercel |
 | `E2E_TEST_EMAIL`, `E2E_TEST_PASSWORD` | tests only | The dedicated fake end-to-end account |
 | `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` | local Supabase only | Read by `supabase/config.toml` for Google sign-in |
+| `AI_PROVIDER` | server only | `groq` for real resume generations, `fake` for scripted answers (every test suite uses `fake`) |
+| `AI_MODEL` | server only | The Groq model, for example `openai/gpt-oss-120b` |
+| `AI_API_KEY` | server only | The Groq API key; only needed with `AI_PROVIDER=groq`. Never give it a `NEXT_PUBLIC_` prefix |
+
+## Resume tailoring and the AI provider
+
+Resumes are generated through one shared AI interface in `lib/ai/` (Constitution IV). The model only chooses profile items and rewords accomplishments; code checks every bullet against the profile before anything is shown (Constitution I).
+
+- Use **Groq's free tier**. In the Groq console, turn on **Zero Data Retention** (Data Controls) and check the chosen model's request and token limits; one generation sends about 6,000 to 10,000 tokens ([research §R1](specs/003-resume-tailoring/research.md)).
+- **Don't use the Gemini free tier for profile data.** Its terms say Google may use what you send and not to submit personal information.
+- Try it only with fake profiles. `npm run eval:tailor` runs the fake fixtures through the real provider and prints how many bullets the checks kept and rejected; run it when the prompt in `lib/resume/prompt.ts` changes. It never runs in CI.
 
 ## Tests
 
 ```bash
 npm run typecheck && npm run lint
 npm test            # Vitest: unit + integration (needs `npx supabase start`)
-npm run test:e2e    # Playwright: builds the app, then runs the browser flows
+npm run test:e2e    # Playwright: builds the app, then runs the browser flows (stop `npm run dev` first; port 3000 must be free)
 ```
 
 GitHub Actions runs all of these on every pull request into `dev` (`.github/workflows/test.yml`).

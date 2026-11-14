@@ -72,7 +72,7 @@ Reading the PDF is a route handler, not an action: [transcript-import.md](./tran
 
 | Action | Input | Success | Failure codes |
 |--------|-------|---------|---------------|
-| `saveDraft` | `formKey`, `values` (flat record of strings, booleans and string arrays) | Upserts `profile_drafts`. Lenient schema: no required fields, each string ≤ 2,000 characters, total ≤ 32 KB. Does not call `refresh()` | `TOO_LONG`, `NOT_FOUND` (a `formKey` ID that isn't the user's entry) |
+| `saveDraft` | `formKey`, `values` (flat record of strings, booleans and string arrays) | Upserts `profile_drafts`. Lenient schema: no required fields, each string ≤ 2,000 characters, total ≤ 32 KB. The `tailor` key (feature 003) holds only `jobDescription`, up to 15,000 characters and 64 KB. Does not call `refresh()` | `TOO_LONG`, `NOT_FOUND` (a `formKey` ID that isn't the user's entry) |
 | `discardDraft` | `formKey` | Deletes the draft ("discard changes") | none |
 
 Client behavior (`components/profile/useDraft.ts`): debounce 1.5 s, at most one save in flight with the newest values queued, status text `Saving…` / `Saved` / `Not saved, retrying` (retry with backoff when back online), and a `beforeunload` warning only while unsaved or failed (FR-016).

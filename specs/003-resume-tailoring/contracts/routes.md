@@ -21,6 +21,8 @@ Navigation: the top bar gets **Resumes** (`/resumes`); the dashboard gets **Tail
 3. Runs the out-of-date check (research §R8); out of date: `409 { code: "OUT_OF_DATE" }`.
 4. Loads the current contact details (FR-031c), renders `ResumeDocument` with `@react-pdf/renderer`, and returns it.
 
+With `?view=inline` (the preview, research §R15) the disposition is `inline` instead of `attachment`; everything else is the same, including the 409 for an out-of-date resume.
+
 Response headers: `Content-Type: application/pdf`, `Content-Disposition: attachment; filename="<First>_<Last>_Resume_<Company>.pdf"` (FR-024; `lib/resume/file-name.ts` keeps letters, digits, `-` and `_`, maps accented letters to plain ones, and drops the company part when unknown), `Cache-Control: no-store`.
 
 The route renders from stored `content`; it never calls the AI.

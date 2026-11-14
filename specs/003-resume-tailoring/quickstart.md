@@ -30,7 +30,7 @@ In Supabase Studio (http://127.0.0.1:54323), `tailored_resumes` and `generation_
 
 1. Sign in with a fake account whose profile is set up and has at least two experience entries with accomplishments that include numbers, one project, one school with 5+ courses, and some skills.
 2. Open **Tailor a resume** from the dashboard. Paste a fake job description from `tests/fixtures/tailoring/` and press **Generate**: the wheel spins, then a one-page resume and its report appear (US1-1, US2).
-3. Click **Source** on a bullet: it names the entry and accomplishments it came from (US1-2). Check that every number on the resume appears in the profile (US1-3).
+3. The preview on the right is the PDF itself, the whole page visible. Check that every number on the resume appears in the profile (US1-3).
 4. Close the tab, reopen `/resumes/new`: the same resume, report and job description are back (US1-8).
 5. **Download PDF**: one page, named like `Jane_Doe_Resume_Acme.pdf`, text selectable in reading order, contact line at the top of the body (US3).
 6. **Save**: company and title are pre-filled; save; it appears in **Resumes** (US4-1, US4-2). Rename it (US4-4).

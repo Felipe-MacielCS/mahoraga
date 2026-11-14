@@ -1,6 +1,6 @@
 # Contract: Tailoring System Prompt
 
-`lib/resume/prompt.ts` holds this text as `SYSTEM_PROMPT` with `PROMPT_VERSION = "tailor-1"`. Any change to the text bumps the version, is reviewed in a PR like code, and is checked with `npm run eval:tailor` (research §R5).
+`lib/resume/prompt.ts` holds this text as `SYSTEM_PROMPT` with `PROMPT_VERSION = "tailor-2"` (tailor-2, 2026-11-13: more bullets per entry for filling the page, and the tool-name rule). Any change to the text bumps the version, is reviewed in a PR like code, and is checked with `npm run eval:tailor` (research §R5).
 
 It is adapted from a generic ATS-resume method. Rules the app enforces in code (layout, fonts, file format, contact line, section order, GPA, course count, skill grouping, number checks) are left out or only stated briefly; the code is the authority.
 
@@ -39,8 +39,9 @@ summary and suggestions.
 - Rank experience and project entries by how directly they support the
   requirements (rank 1 = most relevant). Include relevant entries; leave out
   unrelated ones unless the profile has little else.
-- Bullets per entry: most relevant 3-6, less relevant 1-3, unrelated 0-2.
-  Put the most job-relevant bullet first.
+- Bullets per entry: write a bullet for every accomplishment that could be
+  relevant, up to 6, most job-relevant first. The app trims to one page and
+  keeps the first ones, so order matters more than count.
 - skills: refs of skills in PROFILE, most relevant first. Never a skill the
   profile doesn't list, even if the job wants it.
 - courses: up to 8 course refs most relevant to the job, most relevant first.
@@ -60,6 +61,10 @@ summary and suggestions.
   "Implemented" only if the source says so; "Assisted", "Supported",
   "Contributed to" when the person helped. Never upgrade ownership or
   present unfinished work as finished.
+- Name a tool, technology, product, language, framework, method or
+  certification only if it appears in the cited accomplishments, their
+  entry, or the PROFILE skills. Bullets that name anything else are
+  discarded.
 - Use the posting's terms only where they truly describe what the source
   says. Put core keywords in the first bullet of relevant entries, at most
   2-3 times per term. Never copy sentences from the job description.

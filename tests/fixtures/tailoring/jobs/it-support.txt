@@ -1,0 +1,16 @@
+Sample County Schools - IT Support Technician I
+
+We are hiring an IT Support Technician to help teachers and staff across 14 schools. You will answer help desk tickets, set up laptops, and keep our knowledge base current.
+
+Responsibilities
+- Resolve hardware and software tickets in our ticketing system
+- Image and deploy Windows laptops
+- Write clear how-to guides for staff
+
+Required qualifications
+- 1+ years of help desk or desktop support experience
+- Experience with Windows deployment tools
+
+Preferred qualifications
+- Experience with Active Directory
+- Strong written communication

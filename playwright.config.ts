@@ -19,7 +19,12 @@ export default defineConfig({
   webServer: {
     command: "npm run build && npm run start",
     url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    // Never reuse a running server: one started by hand may use a real AI
+    // provider (AI_PROVIDER=groq) and spend its free quota. Stop `npm run dev`
+    // before running the e2e suite.
+    reuseExistingServer: false,
     timeout: 240_000,
+    // Scripted AI answers only, even when .env.local has a real key.
+    env: { AI_PROVIDER: "fake", AI_MODEL: "fake-model" },
   },
 });

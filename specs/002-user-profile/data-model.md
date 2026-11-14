@@ -122,8 +122,8 @@ Primary key `(project_id, skill_id)`. A link is a relationship, not an entry, so
 | Column | Type | Rules |
 |--------|------|-------|
 | `user_id` | `uuid` | owner |
-| `form_key` | `text` | `contact`, or `<kind>:new` / `<kind>:<uuid>` with kind one of `experience`, `education`, `project`, `course` |
-| `data` | `jsonb not null` | Parsed by the lenient draft schema. ≤ 32 KB (check `pg_column_size(data) <= 32768`) |
+| `form_key` | `text` | `contact`, or `<kind>:new` / `<kind>:<uuid>` with kind one of `experience`, `education`, `project`, `course`; or `tailor` (the pasted job description, owned by feature 003) |
+| `data` | `jsonb not null` | Parsed by the lenient draft schema. ≤ 32 KB (check `pg_column_size(data) <= 32768`); the `tailor` draft holds `{ jobDescription }` up to 15,000 characters and may use up to 64 KB (specs/003-resume-tailoring/data-model.md) |
 | `updated_at` | `timestamptz` | |
 
 Primary key `(user_id, form_key)`. Drafts have no permanent IDs and are never read by anything except the form they belong to (FR-012c). Saving the real entry deletes its draft in the same transaction. Deleting an entry deletes its draft.

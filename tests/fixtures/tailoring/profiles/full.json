@@ -1,0 +1,145 @@
+{
+  "contact": {
+    "fullName": "Morgan Example",
+    "preferredName": null,
+    "contactEmail": "morgan.example@example.test",
+    "phone": "+15550100142",
+    "linkedinUrl": "https://linkedin.com/in/morgan-example-test",
+    "githubUrl": "https://github.com/morgan-example-test",
+    "websiteUrl": null
+  },
+  "experience": [
+    {
+      "title": "IT Support Technician",
+      "organization": "Example Community College",
+      "roleType": "Part-time",
+      "startMonth": "2025-08-01",
+      "endMonth": null,
+      "isCurrent": true,
+      "accomplishments": [
+        "Resolved 25 help desk tickets a week for students and staff using Freshservice",
+        "Imaged and deployed 60 Windows 11 laptops with Microsoft Intune",
+        "Wrote 10 knowledge base articles for common password and Wi-Fi issues",
+        "Set up printers and shared drives for 3 campus offices",
+        "Trained 4 new student workers on the ticket queue"
+      ]
+    },
+    {
+      "title": "Software Developer Intern",
+      "organization": "Placeholder Health Systems",
+      "roleType": "Internship",
+      "startMonth": "2025-05-01",
+      "endMonth": "2025-08-01",
+      "isCurrent": false,
+      "accomplishments": [
+        "Built a patient check-in form in React and TypeScript used at 2 clinics",
+        "Wrote REST endpoints in Node.js and Express for appointment data",
+        "Added Jest tests that raised coverage of the scheduling service to 80%",
+        "Fixed 20 accessibility issues found in a WCAG audit",
+        "Presented the check-in form to the product team at the end of the internship"
+      ]
+    },
+    {
+      "title": "Lab Assistant",
+      "organization": "Example State University Physics Department",
+      "roleType": "Part-time",
+      "startMonth": "2024-01-01",
+      "endMonth": "2025-05-01",
+      "isCurrent": false,
+      "accomplishments": [
+        "Prepared equipment for 6 introductory lab sections each week",
+        "Kept the lab inventory spreadsheet up to date in Excel"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Study Group Finder",
+      "role": "Team lead",
+      "startMonth": "2025-01-01",
+      "endMonth": "2025-04-01",
+      "url": null,
+      "accomplishments": [
+        "Led a team of 5 students to build a study group matching web app",
+        "Designed the PostgreSQL schema and deployed the app on AWS"
+      ],
+      "skills": ["TypeScript", "PostgreSQL", "AWS"]
+    },
+    {
+      "name": "Home Network Lab",
+      "role": null,
+      "startMonth": "2024-09-01",
+      "endMonth": "2024-12-01",
+      "url": null,
+      "accomplishments": [
+        "Set up a home lab with pfSense, VLANs and a Raspberry Pi DNS server",
+        "Documented the network diagram and firewall rules"
+      ],
+      "skills": ["Networking"]
+    },
+    {
+      "name": "Expense Splitter",
+      "role": null,
+      "startMonth": "2024-03-01",
+      "endMonth": "2024-05-01",
+      "url": null,
+      "accomplishments": [
+        "Built a Python command-line tool that splits shared expenses",
+        "Wrote unit tests with pytest"
+      ],
+      "skills": ["Python"]
+    }
+  ],
+  "education": [
+    {
+      "school": "Example State University",
+      "credential": "Bachelor of Science",
+      "fieldOfStudy": "Computer Science",
+      "startMonth": "2023-08-01",
+      "endMonth": "2027-05-01",
+      "gpa": 3.7,
+      "gpaScale": 4.0,
+      "honors": "Dean's List (4 semesters)",
+      "courses": [
+        { "code": "CS 2100", "title": "Data Structures", "term": "Fall 2024", "grade": "A", "credits": 3 },
+        { "code": "MATH 2200", "title": "Discrete Mathematics", "term": "Fall 2024", "grade": "A-", "credits": 3 },
+        { "code": "CS 3200", "title": "Database Systems", "term": "Spring 2025", "grade": "A", "credits": 3 },
+        { "code": "CS 3300", "title": "Software Engineering", "term": "Spring 2025", "grade": "B+", "credits": 3 },
+        { "code": "CS 3400", "title": "Computer Networks", "term": "Fall 2025", "grade": "A", "credits": 3 },
+        { "code": "CS 3500", "title": "Operating Systems", "term": "Fall 2025", "grade": "A-", "credits": 3 },
+        { "code": "CS 3600", "title": "Cybersecurity Fundamentals", "term": "Spring 2026", "grade": "A", "credits": 3 },
+        { "code": "CS 3700", "title": "Web Development", "term": "Spring 2026", "grade": "A", "credits": 3 },
+        { "code": "CS 4100", "title": "Algorithms", "term": "Spring 2026", "grade": null, "credits": 3 }
+      ]
+    },
+    {
+      "school": "Example Community College",
+      "credential": "Associate of Science",
+      "fieldOfStudy": "Computer Science",
+      "startMonth": "2021-08-01",
+      "endMonth": "2023-05-01",
+      "gpa": 3.5,
+      "gpaScale": 4.0,
+      "honors": "Phi Theta Kappa",
+      "courses": []
+    }
+  ],
+  "skills": [
+    { "name": "TypeScript", "category": "Languages" },
+    { "name": "JavaScript", "category": "Languages" },
+    { "name": "Python", "category": "Languages" },
+    { "name": "SQL", "category": "Languages" },
+    { "name": "React", "category": "Frameworks & Tools" },
+    { "name": "Node.js", "category": "Frameworks & Tools" },
+    { "name": "Express", "category": "Frameworks & Tools" },
+    { "name": "Jest", "category": "Frameworks & Tools" },
+    { "name": "PostgreSQL", "category": "Frameworks & Tools" },
+    { "name": "Git", "category": "Frameworks & Tools" },
+    { "name": "Microsoft Intune", "category": "IT & Systems" },
+    { "name": "Windows 11", "category": "IT & Systems" },
+    { "name": "Freshservice", "category": "IT & Systems" },
+    { "name": "Networking", "category": "IT & Systems" },
+    { "name": "AWS", "category": "IT & Systems" },
+    { "name": "Excel", "category": "IT & Systems" }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "contact": {
+    "fullName": "Riley Placeholder",
+    "preferredName": "Riley",
+    "contactEmail": "riley.placeholder@example.test",
+    "phone": null,
+    "linkedinUrl": null,
+    "githubUrl": null,
+    "websiteUrl": null
+  },
+  "experience": [
+    {
+      "title": "Systems Administrator",
+      "organization": "Placeholder Health Network",
+      "roleType": null,
+      "startMonth": "2024-03-01",
+      "endMonth": null,
+      "isCurrent": true,
+      "accomplishments": [
+        "Maintained 120 Windows and Linux servers across two data centers",
+        "Automated user onboarding with PowerShell scripts"
+      ]
+    },
+    {
+      "title": "Network Technician",
+      "organization": "Sample Telecom",
+      "roleType": null,
+      "startMonth": "2022-01-01",
+      "endMonth": "2024-02-01",
+      "isCurrent": false,
+      "accomplishments": ["Configured switches and firewalls for 30 small business customers"]
+    },
+    {
+      "title": "Help Desk Analyst",
+      "organization": "Example Insurance Group",
+      "roleType": null,
+      "startMonth": "2020-06-01",
+      "endMonth": "2021-12-01",
+      "isCurrent": false,
+      "accomplishments": ["Answered phone and email support requests for office staff"]
+    },
+    {
+      "title": "Retail Associate",
+      "organization": "Sample Electronics Store",
+      "roleType": "Part-time",
+      "startMonth": "2018-05-01",
+      "endMonth": "2020-05-01",
+      "isCurrent": false,
+      "accomplishments": ["Helped customers choose laptops and accessories"]
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "school": "Example Community College",
+      "credential": "Associate of Applied Science",
+      "fieldOfStudy": "Network Administration",
+      "startMonth": "2021-08-01",
+      "endMonth": "2023-05-01",
+      "gpa": null,
+      "gpaScale": null,
+      "honors": null,
+      "courses": []
+    }
+  ],
+  "skills": [
+    { "name": "PowerShell", "category": "Scripting" },
+    { "name": "Linux", "category": "Systems" },
+    { "name": "Windows Server", "category": "Systems" }
+  ]
+}
