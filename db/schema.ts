@@ -20,6 +20,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { authenticatedRole, authUsers } from "drizzle-orm/supabase";
 import { GPA_SCALES, GRADES, SETUP_STEPS } from "../lib/profile/constants";
+import { AI_REVIEW_STATES, JOB_SOURCES, ROLE_KINDS, SEARCH_STATUSES } from "../lib/jobs/constants";
 import { GENERATION_OUTCOMES, RESUME_STATUSES } from "../lib/resume/constants";
 
 // See specs/001-user-auth/data-model.md. RLS is on for every table (Constitution V).
@@ -395,6 +396,12 @@ export const tailoredResumes = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     savedAt: timestamp("saved_at", { withTimezone: true }),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    // Feature 004: the found job this resume was made for, as a snapshot
+    // (found jobs are replaced by the next search; 004 research.md §R8).
+    sourceJobTitle: text("source_job_title"),
+    sourceJobCompany: text("source_job_company"),
+    sourceJobUrl: text("source_job_url"),
+    sourceName: text("source_name"),
   },
   (t) => [
     unique("tailored_resumes_id_user_id_key").on(t.id, t.userId),
@@ -423,6 +430,14 @@ export const tailoredResumes = pgTable(
     ),
     check("tailored_resumes_content_size", bytesAtMost(t.content, 65536)),
     check("tailored_resumes_report_size", bytesAtMost(t.report, 32768)),
+    check(
+      "tailored_resumes_source_job_all_or_none",
+      sql`num_nulls(${t.sourceJobTitle}, ${t.sourceJobCompany}, ${t.sourceJobUrl}, ${t.sourceName}) in (0, 4)`,
+    ),
+    check("tailored_resumes_source_job_title_length", maxLength(t.sourceJobTitle, 300)),
+    check("tailored_resumes_source_job_company_length", maxLength(t.sourceJobCompany, 200)),
+    check("tailored_resumes_source_job_url_https", sql`${t.sourceJobUrl} like 'https://%' and length(${t.sourceJobUrl}) <= 2000`),
+    check("tailored_resumes_source_name_valid", sql`${t.sourceName} in (${quotedList(JOB_SOURCES)})`),
     ...ownerReadDeletePolicies("tailored_resumes", t.userId),
   ],
 ).enableRLS();
@@ -454,5 +469,180 @@ export const generationEvents = pgTable(
       to: authenticatedRole,
       using: sql`${t.userId} = (select auth.uid())`,
     }),
+  ],
+).enableRLS();
+
+// ---------------------------------------------------------------------------
+// Feature 004: job matching (specs/004-job-matching/data-model.md).
+//
+// Preferences are the user's own (owner policies). Searches and found jobs
+// are read by their owner and written only by the server, like 003's
+// generation events: users must not erase their daily usage or insert jobs
+// the AI never reviewed. The posting cache and source state hold public
+// postings and robots.txt files: RLS on and no policies, server only. Server
+// writes are the named adminDb functions in db/queries/jobs.ts and
+// db/queries/job-postings.ts.
+// ---------------------------------------------------------------------------
+
+const roleKindList = sql.raw(`array[${ROLE_KINDS.map((k) => `'${k}'`).join(", ")}]::text[]`);
+const httpsUrl = (column: AnyPgColumn): SQL => sql`${column} like 'https://%' and length(${column}) <= 2000`;
+
+/** Select for the row's owner only; no insert, update or delete policy. */
+function ownerReadPolicy(name: string, userId: AnyPgColumn) {
+  return [pgPolicy(`${name}_select_own`, { for: "select", to: authenticatedRole, using: sql`${userId} = (select auth.uid())` })];
+}
+
+export const jobPreferences = pgTable(
+  "job_preferences",
+  {
+    userId: ownerId().primaryKey(),
+    location: text("location"),
+    includeRemote: boolean("include_remote").notNull().default(true),
+    remoteOnly: boolean("remote_only").notNull().default(false),
+    roleKinds: text("role_kinds").array().notNull().default(sql`'{}'::text[]`),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("job_preferences_location_valid", sql`${t.location} = trim(${t.location}) and length(${t.location}) between 2 and 100`),
+    check("job_preferences_role_kinds_valid", sql`${t.roleKinds} <@ ${roleKindList}`),
+    ...ownerPolicies("job_preferences", t.userId),
+  ],
+).enableRLS();
+
+export const jobSearches = pgTable(
+  "job_searches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: ownerId(),
+    status: text("status").notNull(),
+    countsTowardLimit: boolean("counts_toward_limit").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    // Snapshot of the preferences used; the search terms; { source: "ok" | code }.
+    preferences: jsonb("preferences").notNull().default(sql`'{}'::jsonb`),
+    terms: jsonb("terms").notNull().default(sql`'[]'::jsonb`),
+    sourceStatus: jsonb("source_status").notNull().default(sql`'{}'::jsonb`),
+    candidatesFound: integer("candidates_found").notNull().default(0),
+    reviewed: integer("reviewed").notNull().default(0),
+    kept: integer("kept").notNull().default(0),
+    rejected: integer("rejected").notNull().default(0),
+    rounds: integer("rounds").notNull().default(0),
+    aiReview: text("ai_review").notNull().default("complete"),
+    model: text("model"),
+  },
+  (t) => [
+    unique("job_searches_id_user_id_key").on(t.id, t.userId),
+    index("job_searches_user_started_idx").on(t.userId, t.startedAt.desc()),
+    check("job_searches_status_valid", sql`${t.status} in (${quotedList(SEARCH_STATUSES)})`),
+    check("job_searches_ai_review_valid", sql`${t.aiReview} in (${quotedList(AI_REVIEW_STATES)})`),
+    check(
+      "job_searches_counts_valid",
+      sql`${t.candidatesFound} >= 0 and ${t.reviewed} >= 0 and ${t.kept} >= 0 and ${t.rejected} >= 0 and ${t.rounds} >= 0`,
+    ),
+    ...ownerReadPolicy("job_searches", t.userId),
+  ],
+).enableRLS();
+
+export const foundJobs = pgTable(
+  "found_jobs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: ownerId(),
+    searchId: uuid("search_id").notNull(),
+    rank: integer("rank").notNull(),
+    source: text("source").notNull(),
+    externalId: text("external_id").notNull(),
+    title: text("title").notNull(),
+    company: text("company").notNull(),
+    location: text("location"),
+    remote: boolean("remote").notNull(),
+    roleKind: text("role_kind"),
+    postedAt: timestamp("posted_at", { withTimezone: true }).notNull(),
+    url: text("url").notNull(),
+    description: text("description").notNull(),
+    codeScore: integer("code_score").notNull(),
+    fit: integer("fit"),
+    matchLevel: integer("match_level").notNull(),
+    // [{ kind, id, label }]: profile items with the profile's own labels, never AI text.
+    matches: jsonb("matches").notNull().default(sql`'[]'::jsonb`),
+    gaps: jsonb("gaps").notNull().default(sql`'[]'::jsonb`),
+    reason: text("reason"),
+    reviewed: boolean("reviewed").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "found_jobs_search_fk",
+      columns: [t.searchId, t.userId],
+      foreignColumns: [jobSearches.id, jobSearches.userId],
+    }).onDelete("cascade"),
+    index("found_jobs_user_search_rank_idx").on(t.userId, t.searchId, t.rank),
+    check("found_jobs_source_valid", sql`${t.source} in (${quotedList(JOB_SOURCES)})`),
+    check("found_jobs_title_length", requiredLength(t.title, 300)),
+    check("found_jobs_company_length", requiredLength(t.company, 200)),
+    check("found_jobs_location_length", maxLength(t.location, 200)),
+    check("found_jobs_role_kind_valid", sql`${t.roleKind} in (${quotedList(ROLE_KINDS)})`),
+    check("found_jobs_url_https", httpsUrl(t.url)),
+    check("found_jobs_description_length", requiredLength(t.description, 20000)),
+    check("found_jobs_code_score_range", sql`${t.codeScore} between 0 and 100`),
+    check("found_jobs_fit_range", sql`${t.fit} between 1 and 8`),
+    check("found_jobs_match_level_range", sql`${t.matchLevel} between 0 and 100`),
+    check("found_jobs_matches_array", sql`jsonb_typeof(${t.matches}) = 'array'`),
+    check("found_jobs_gaps_array", sql`jsonb_typeof(${t.gaps}) = 'array' and jsonb_array_length(${t.gaps}) <= 4`),
+    check("found_jobs_reason_length", maxLength(t.reason, 300)),
+    ...ownerReadPolicy("found_jobs", t.userId),
+  ],
+).enableRLS();
+
+// Shared cache of public postings (research.md §R3). No policies: server only.
+export const jobPostings = pgTable(
+  "job_postings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    source: text("source").notNull(),
+    board: text("board"),
+    externalId: text("external_id").notNull(),
+    dedupeKey: text("dedupe_key").notNull(),
+    title: text("title").notNull(),
+    company: text("company").notNull(),
+    location: text("location"),
+    remote: boolean("remote").notNull(),
+    roleKind: text("role_kind"),
+    postedAt: timestamp("posted_at", { withTimezone: true }).notNull(),
+    url: text("url").notNull(),
+    description: text("description").notNull(),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("job_postings_source_external_id_key").on(t.source, t.externalId),
+    index("job_postings_posted_idx").on(t.postedAt.desc()),
+    check("job_postings_source_valid", sql`${t.source} in (${quotedList(JOB_SOURCES)})`),
+    check("job_postings_title_length", requiredLength(t.title, 300)),
+    check("job_postings_company_length", requiredLength(t.company, 200)),
+    check("job_postings_location_length", maxLength(t.location, 200)),
+    check("job_postings_role_kind_valid", sql`${t.roleKind} in (${quotedList(ROLE_KINDS)})`),
+    check("job_postings_url_https", httpsUrl(t.url)),
+    check("job_postings_description_length", requiredLength(t.description, 20000)),
+  ],
+).enableRLS();
+
+// Per source and board: last fetch and the cached robots.txt (research.md §R2, §R3). Server only.
+export const jobSourceState = pgTable(
+  "job_source_state",
+  {
+    source: text("source").notNull(),
+    board: text("board").notNull().default(""),
+    lastSuccessAt: timestamp("last_success_at", { withTimezone: true }),
+    lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
+    lastStatus: text("last_status"),
+    robotsHost: text("robots_host").notNull(),
+    robotsBody: text("robots_body"),
+    robotsStatus: text("robots_status"),
+    robotsFetchedAt: timestamp("robots_fetched_at", { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ name: "job_source_state_pkey", columns: [t.source, t.board] }),
+    check("job_source_state_source_valid", sql`${t.source} in (${quotedList(JOB_SOURCES)})`),
+    check("job_source_state_robots_size", sql`octet_length(${t.robotsBody}) <= 512000`),
+    check("job_source_state_robots_status_valid", sql`${t.robotsStatus} in ('ok', 'unavailable', 'unreachable')`),
   ],
 ).enableRLS();

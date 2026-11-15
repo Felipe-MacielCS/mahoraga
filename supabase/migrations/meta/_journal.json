@@ -36,6 +36,13 @@
       "when": 1794167235616,
       "tag": "20261108194715_resume_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794700872092,
+      "tag": "20261115000112_job_tables",
+      "breakpoints": true
     }
   ]
 }
