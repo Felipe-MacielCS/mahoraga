@@ -1,0 +1,68 @@
+{
+  "data": [
+    {
+      "slug": "werkstudent-software-example-gmbh-3001",
+      "company_name": "Example GmbH",
+      "title": "Werkstudent Software Development",
+      "description": "<p>Support our team with Python and SQL.</p>",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/example-gmbh/werkstudent-software-example-gmbh-3001",
+      "tags": [
+        "Software"
+      ],
+      "job_types": [
+        "Werkstudent"
+      ],
+      "location": "Example City",
+      "created_at": "{{s:-2}}"
+    },
+    {
+      "slug": "remote-data-engineer-example-gmbh-3002",
+      "company_name": "Example GmbH",
+      "title": "Data Engineer",
+      "description": "<p>Pipelines in Python.</p>",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/example-gmbh/remote-data-engineer-example-gmbh-3002",
+      "tags": [],
+      "job_types": [
+        "Full Time"
+      ],
+      "location": "Example Town",
+      "created_at": "{{s:-4}}"
+    },
+    {
+      "slug": "old-job-example-gmbh-3003",
+      "company_name": "Example GmbH",
+      "title": "Accountant",
+      "description": "<p>Old.</p>",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/example-gmbh/old-job-example-gmbh-3003",
+      "tags": [],
+      "job_types": [],
+      "location": "Example City",
+      "created_at": "{{s:-31}}"
+    },
+    {
+      "slug": "platform-engineer-example-gmbh-3004",
+      "company_name": "Example GmbH",
+      "title": "Platform Engineer",
+      "description": "<p>Join our &quot;Platform&quot; team &amp; build tools.</p><script>alert(\"x\")</script><ul><li>Write TypeScript &#8211; daily</li><li>Query SQL databases</li></ul><style>p{color:red}</style><p>Caf&eacute; on site.</p>",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/example-gmbh/platform-engineer-example-gmbh-3004",
+      "tags": [],
+      "job_types": [
+        "Contract"
+      ],
+      "location": "Example City",
+      "created_at": "{{s:-1}}"
+    }
+  ],
+  "links": {
+    "first": "https://www.arbeitnow.com/api/job-board-api?page=1",
+    "next": "https://www.arbeitnow.com/api/job-board-api?page=2"
+  },
+  "meta": {
+    "current_page": 1,
+    "per_page": 100
+  }
+}

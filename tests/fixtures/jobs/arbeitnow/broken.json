@@ -1,0 +1,59 @@
+{
+  "data": [
+    {
+      "slug": "a1",
+      "company_name": "Example GmbH",
+      "description": "x",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/a1",
+      "job_types": [],
+      "location": "X",
+      "created_at": "{{s:-1}}"
+    },
+    {
+      "slug": "a2",
+      "title": "No company",
+      "description": "x",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/a2",
+      "job_types": [],
+      "location": "X",
+      "created_at": "{{s:-1}}"
+    },
+    {
+      "slug": "a3",
+      "title": "No URL",
+      "company_name": "Example GmbH",
+      "description": "x",
+      "remote": false,
+      "job_types": [],
+      "location": "X",
+      "created_at": "{{s:-1}}"
+    },
+    {
+      "slug": "a4",
+      "title": "Bad date",
+      "company_name": "Example GmbH",
+      "description": "x",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/a4",
+      "job_types": [],
+      "location": "X",
+      "created_at": "later"
+    },
+    {
+      "slug": "a5",
+      "title": "Plain http",
+      "company_name": "Example GmbH",
+      "description": "x",
+      "remote": false,
+      "url": "http://www.arbeitnow.com/jobs/a5",
+      "job_types": [],
+      "location": "X",
+      "created_at": "{{s:-1}}"
+    }
+  ],
+  "links": {
+    "next": null
+  }
+}

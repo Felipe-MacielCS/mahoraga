@@ -1,0 +1,95 @@
+[
+  {
+    "last_updated": "{{s:0}}",
+    "legal": "API Terms of Service: Please link back (with follow, and without nofollow!) to the URL on Remote OK and mention Remote OK as a source."
+  },
+  {
+    "slug": "remote-frontend-engineer-example-web-6001",
+    "id": "6001",
+    "epoch": "{{s:-1}}",
+    "date": "{{iso:-1}}",
+    "company": "Example Web Studio",
+    "position": "Frontend Engineer",
+    "tags": [
+      "dev",
+      "react",
+      "typescript"
+    ],
+    "description": "<p>Build interfaces in React and TypeScript for client sites.</p><p>\n\nAbout the team: we are a small, friendly group that values clear writing, careful reviews and steady delivery. You will pair with a mentor, join planning, and ship work to real users every week. We offer flexible hours, a learning budget and a calm, respectful workplace for everyone who joins us.</p>",
+    "location": "Worldwide",
+    "url": "https://remoteok.com/remote-jobs/remote-frontend-engineer-example-web-6001"
+  },
+  {
+    "slug": "remote-truck-driver-example-freight-6002",
+    "id": "6002",
+    "epoch": "{{s:-2}}",
+    "date": "{{iso:-2}}",
+    "company": "Example Freight",
+    "position": "Long Haul Truck Driver",
+    "tags": [
+      "driving"
+    ],
+    "description": "<p>Drive regional freight routes. Commercial driver license and a clean record needed.</p><p>\n\nAbout the team: we are a small, friendly group that values clear writing, careful reviews and steady delivery. You will pair with a mentor, join planning, and ship work to real users every week. We offer flexible hours, a learning budget and a calm, respectful workplace for everyone who joins us.</p>",
+    "location": "Worldwide",
+    "url": "https://remoteok.com/remote-jobs/remote-truck-driver-example-freight-6002"
+  },
+  {
+    "slug": "remote-software-engineering-intern-example-robotics-6003",
+    "id": "6003",
+    "epoch": "{{s:-1}}",
+    "date": "{{iso:-1}}",
+    "company": "Example Robotics",
+    "position": "Software Engineering Intern",
+    "tags": [
+      "dev",
+      "internship"
+    ],
+    "description": "<p>Build robot dashboards in TypeScript and React.</p><p>\n\nAbout the team: we are a small, friendly group that values clear writing, careful reviews and steady delivery. You will pair with a mentor, join planning, and ship work to real users every week. We offer flexible hours, a learning budget and a calm, respectful workplace for everyone who joins us.</p>",
+    "location": "Remote - US",
+    "url": "https://remoteok.com/remote-jobs/remote-software-engineering-intern-example-robotics-6003"
+  },
+  {
+    "slug": "remote-qa-tester-example-apps-6004",
+    "id": "6004",
+    "epoch": "{{s:-3}}",
+    "date": "{{iso:-3}}",
+    "company": "Example Apps",
+    "position": "QA Tester (Python)",
+    "tags": [
+      "qa",
+      "python"
+    ],
+    "description": "<p>FAKE_REVIEW: reject</p><p>Automate checks with Python and Git.</p><p>\n\nAbout the team: we are a small, friendly group that values clear writing, careful reviews and steady delivery. You will pair with a mentor, join planning, and ship work to real users every week. We offer flexible hours, a learning budget and a calm, respectful workplace for everyone who joins us.</p>",
+    "location": "Worldwide",
+    "url": "https://remoteok.com/remote-jobs/remote-qa-tester-example-apps-6004"
+  },
+  {
+    "slug": "remote-it-support-intern-example-desk-6005",
+    "id": "6005",
+    "epoch": "{{s:-4}}",
+    "date": "{{iso:-4}}",
+    "company": "Example Desk",
+    "position": "IT Support Intern",
+    "tags": [
+      "support",
+      "internship"
+    ],
+    "description": "<p>Help users with Python and SQL scripts.</p>",
+    "location": "Worldwide",
+    "url": "https://remoteok.com/remote-jobs/remote-it-support-intern-example-desk-6005"
+  },
+  {
+    "slug": "remote-junior-developer-example-slow-6006",
+    "id": "6006",
+    "epoch": "{{s:-5}}",
+    "date": "{{iso:-5}}",
+    "company": "Example Slow Co",
+    "position": "Junior Developer",
+    "tags": [
+      "dev"
+    ],
+    "description": "<p>FAKE_SCENARIO: slow</p><p>Write TypeScript for our internal tools.</p>",
+    "location": "Worldwide",
+    "url": "https://remoteok.com/remote-jobs/remote-junior-developer-example-slow-6006"
+  }
+]
