@@ -30,6 +30,8 @@ type NormalizedPosting = {
 };
 ```
 
+*Changed in implementation:* `fetchBoard(board, http, now, page?)` takes a `Board = { token, company }` (the company name for Greenhouse and Lever comes with the board, from `companies.ts` or, in fake mode, `fake-sources.json`), a `now` for the 30-day rule, and Arbeitnow's page. `boardsFor(source, mode)` in `lib/jobs/sources/index.ts` replaces `boards()`. Arbeitnow's result adds `hasMore`. Greenhouse's `postedAt` is `first_published`, falling back to `updated_at` (the list now has a publish date, T000).
+
 Adapters never call `fetch` directly; they receive `PoliteFetch` ([research §R2](../research.md)), which applies robots rules, the User-Agent, the per-host delay, timeouts and the size cap. A unit test fails if any file in `lib/jobs/sources/` contains `fetch(` other than through the helper.
 
 ## Mapping per source
@@ -43,7 +45,7 @@ Adapters never call `fetch` directly; they receive `PoliteFetch` ([research §R2
 | location | `location.name` | `categories.location` | `location` | `location` |
 | remote | location contains "remote" | `workplaceType === "remote"` | always true | `remote` |
 | roleKind | from title | `categories.commitment`, else title | from title and `tags` | `job_types`, else title |
-| postedAt | `updated_at` (list has no publish date) | `createdAt` (ms) | `epoch` (s) | `created_at` (s) |
+| postedAt | `first_published`, else `updated_at` | `createdAt` (ms) | `epoch` (s) | `created_at` (s) |
 | url | `absolute_url` | `hostedUrl` | `url` | `url` |
 | description | `content` (HTML-escaped HTML → text) | `descriptionPlain` + each `lists[].text` and its `content` as text + `additionalPlain` | `description` (HTML → text) | `description` (HTML → text) |
 | skip | | | the first array element (legal notice) | |
@@ -59,4 +61,4 @@ Each response is parsed with a Zod schema that accepts unknown extra fields (`z.
 - `not-json.txt`: for `BAD_RESPONSE`.
 - `robots-allow.txt`, `robots-disallow.txt`.
 
-With `JOB_SOURCES=fake`, `PoliteFetch` serves these files instead of the network: `ok.json` for every board, the robots file per host as named in `tests/fixtures/jobs/fake-sources.json`. The e2e fixtures add postings for each scenario (a city-only job, `FAKE_REVIEW: reject` jobs, a `FAKE_SCENARIO: quota` job in "Quota City").
+With `JOB_SOURCES=fake`, `PoliteFetch` serves fixture files instead of the network, as named in `tests/fixtures/jobs/fake-sources.json`: the robots file per host, the fake company boards, and the feed per source (`e2e/<source>.json`; Arbeitnow's page n is `e2e/arbeitnow-n.json`, else empty). Dates in fixtures are tokens (`"{{iso:-3}}"`, `"{{ms:-3}}"`, `"{{s:-3}}"`, days from now) filled in when served, so the saved postings never age out. A test may write `fake-sources.local.json` (gitignored) to override hosts or feeds for one scenario (a disallowed source, `e2e/lever-quota.json` with the "Quota City" `FAKE_SCENARIO: quota` job, `e2e/remoteok-slow.json`). The e2e set has a city-only job, two `FAKE_REVIEW: reject` jobs, a duplicated posting, unrelated nursing and trucking jobs, and one description under 200 characters. The unit tests read `ok.json`, `broken.json` and `not-json.txt` directly.

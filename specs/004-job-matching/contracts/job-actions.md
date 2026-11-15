@@ -11,7 +11,7 @@ In `app/actions/jobs.ts`. Every action gets the user from `getUserSession()` (ne
 
 ## `findJobs(prev, formData)`
 
-The search pipeline (research §R7). `formData` is unused; preferences come from the saved row (the form saves them first).
+The search pipeline (research §R7). *Done with changes:* the preferences form and **Find jobs** are one form; when `formData` carries the preference fields, they are validated and saved first (`INVALID_PREFERENCES` with field errors stops the search), then the search reads the saved row. **Save preferences** posts the same form to `savePreferences`.
 
 1. Load the profile (`loadProfileForResume`, 003). Not complete, or no skills, experience or projects: `PROFILE_INCOMPLETE`.
 2. `startSearch(userId)`: under a per-user advisory lock, `SEARCH_RUNNING` if a `running` search is under 2 minutes old; `DAILY_LIMIT { resetsAt }` if 5 counted searches today (records a `daily_limit` row); otherwise inserts a `running` row.
@@ -23,7 +23,9 @@ The search pipeline (research §R7). `formData` is unused; preferences come from
 
 Never logs posting text, profile content or AI answers: only codes, counts and durations.
 
-## `tailorFoundJob(jobId)`
+## `tailorFoundJob(prev, formData)`
+
+*Done with changes:* a form action for `useActionState`, with the job id in a hidden `jobId` field. Failures come back as `{ ok: false, job?: JobFailure, resume?: ResumeFailure }` so the button shows the right message.
 
 1. `jobId` must be a UUID; the job is loaded with `withRls`. Missing or another user's: `NOT_FOUND`.
 2. Description shorter than 200 or longer than 15,000 characters (003 `TAILOR_LIMITS`): `DESCRIPTION_UNUSABLE { reason: "TOO_SHORT" | "TOO_LONG" }` (FR-025).

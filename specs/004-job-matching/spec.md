@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-14
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "Add web scraping so the app can search for jobs based on the user's profile, and use the job descriptions of the jobs it finds to tailor a resume for them. The page lists the jobs found; each job has two buttons: one to read the job description and one to tailor a resume to that job."
 
