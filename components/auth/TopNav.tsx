@@ -9,9 +9,13 @@ import { Logo } from "@/components/ui/Logo";
 // profiles exist.
 export function TopNav({ email }: { email: string }) {
   return (
-    <header className="flex h-header shrink-0 items-center gap-7 bg-surface-2 px-5 md:px-8 lg:px-9">
+    <header className="flex h-header shrink-0 items-center gap-4 bg-surface-2 px-5 md:gap-7 md:px-8 lg:px-9">
       <Logo />
       <div className="ml-auto flex items-center gap-3">
+        {/* Job matching (feature 004, contracts/routes.md "Navigation"), before Resumes. */}
+        <Link href="/jobs" className="rounded-sm text-label text-fg-1 focus-visible:shadow-focus focus-visible:outline-none">
+          Jobs
+        </Link>
         {/* The profile is reachable from every signed-in page (feature 002, FR-013). */}
         <Link href="/resumes" className="rounded-sm text-label text-fg-1 focus-visible:shadow-focus focus-visible:outline-none">
           Resumes
@@ -19,7 +23,8 @@ export function TopNav({ email }: { email: string }) {
         <Link href="/profile" className="rounded-sm text-label text-fg-1 focus-visible:shadow-focus focus-visible:outline-none">
           Profile
         </Link>
-        <span className="text-small text-fg-2">{email}</span>
+        {/* Hidden on phones so the links fit at 360 px (feature 004 added "Jobs"); long addresses are cut. */}
+        <span className="hidden max-w-form truncate text-small text-fg-2 md:inline">{email}</span>
         <form action={signOut}>
           <IconButton type="submit" size="sm" label="Sign out" icon={<LogOut strokeWidth={1.75} />} />
         </form>

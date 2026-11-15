@@ -19,6 +19,10 @@ export default function DashboardPage() {
         <Link href="/resumes/new" className={buttonClasses("primary")}>
           Tailor a resume
         </Link>
+        {/* Job matching (feature 004, contracts/routes.md "Navigation"). */}
+        <Link href="/jobs" className={buttonClasses("secondary")}>
+          Find matching jobs
+        </Link>
         <Link href="/resumes" className={buttonClasses("secondary")}>
           My resumes
         </Link>
