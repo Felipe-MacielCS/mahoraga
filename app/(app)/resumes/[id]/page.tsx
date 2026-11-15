@@ -10,6 +10,7 @@ import { OutOfDateNotice } from "@/components/resume/OutOfDateNotice";
 import { MatchReport } from "@/components/resume/MatchReport";
 import { ResumePreviewArea, ResumeWorkspace } from "@/components/resume/ResumePanel";
 import { SaveResumeDialog } from "@/components/resume/SaveResumeDialog";
+import { SourceJobNote } from "@/components/resume/SourceJobNote";
 import { buttonClasses } from "@/components/ui/Button";
 import { WheelLoader } from "@/components/ui/WheelLoader";
 import { getUserSession } from "@/lib/auth/session";
@@ -62,6 +63,8 @@ async function SavedResume({ params }: ResumePageProps) {
           My resumes
         </Link>
         <h1 className="m-0 text-h1">{name}</h1>
+        {/* Feature 004 (FR-024). */}
+        {resume.sourceJob ? <SourceJobNote job={resume.sourceJob} /> : null}
       </div>
 
       {regeneration ? (

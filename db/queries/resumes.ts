@@ -33,7 +33,24 @@ export type ResumeRow = {
   promptVersion: string;
   model: string;
   createdAt: Date;
+  /** Feature 004: the found job this resume was made for (a snapshot), or null. */
+  sourceJob: SourceJob | null;
 };
+
+/** Feature 004 (research.md §R8): title, company, posting link and source of a found job. */
+export type SourceJob = { title: string; company: string; url: string; source: string };
+
+function sourceJobOf(raw: { sourceJobTitle: string | null; sourceJobCompany: string | null; sourceJobUrl: string | null; sourceName: string | null }): SourceJob | null {
+  if (!raw.sourceJobTitle || !raw.sourceJobCompany || !raw.sourceJobUrl || !raw.sourceName) return null;
+  return { title: raw.sourceJobTitle, company: raw.sourceJobCompany, url: raw.sourceJobUrl, source: raw.sourceName };
+}
+
+const sourceJobColumns = (job: SourceJob | null) => ({
+  sourceJobTitle: job?.title ?? null,
+  sourceJobCompany: job?.company ?? null,
+  sourceJobUrl: job?.url ?? null,
+  sourceName: job?.source ?? null,
+});
 
 type RawRow = typeof tailoredResumes.$inferSelect;
 
@@ -54,6 +71,7 @@ function toRow(raw: RawRow): ResumeRow {
     promptVersion: raw.promptVersion,
     model: raw.model,
     createdAt: raw.createdAt,
+    sourceJob: sourceJobOf(raw),
   };
 }
 
@@ -98,15 +116,17 @@ export type NewResume = {
   regeneratesId: string | null;
   promptVersion: string;
   model: string;
+  sourceJob?: SourceJob | null;
 };
 
 /** Replaces the user's unsaved resume with a new one (FR-004a). Returns its id. */
 export async function upsertUnsaved(userId: string, resume: NewResume): Promise<string> {
+  const { sourceJob, ...rest } = resume;
   return adminDb.transaction(async (tx) => {
     await tx.delete(tailoredResumes).where(and(eq(tailoredResumes.userId, userId), eq(tailoredResumes.status, "unsaved")));
     const [row] = await tx
       .insert(tailoredResumes)
-      .values({ userId, status: "unsaved", ...resume })
+      .values({ userId, status: "unsaved", ...rest, ...sourceJobColumns(sourceJob ?? null) })
       .returning({ id: tailoredResumes.id });
     return row.id;
   });
@@ -147,6 +167,8 @@ export async function saveUnsaved(
           promptVersion: row.promptVersion,
           model: row.model,
           createdAt: row.createdAt,
+          // Feature 004: the regeneration's found job (kept from the resume it regenerates).
+          ...sourceJobColumns(sourceJobOf(row)),
           updatedAt: now,
         })
         .where(

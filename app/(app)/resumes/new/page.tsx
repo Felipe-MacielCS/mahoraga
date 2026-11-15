@@ -12,6 +12,7 @@ import { MatchReport } from "@/components/resume/MatchReport";
 import { OutOfDateNotice } from "@/components/resume/OutOfDateNotice";
 import { ResumePlaceholder, ResumePreviewArea, ResumeWorkspace } from "@/components/resume/ResumePanel";
 import { SaveResumeDialog } from "@/components/resume/SaveResumeDialog";
+import { SourceJobNote } from "@/components/resume/SourceJobNote";
 import { buttonClasses } from "@/components/ui/Button";
 import { WheelLoader } from "@/components/ui/WheelLoader";
 import { getUserSession } from "@/lib/auth/session";
@@ -87,7 +88,12 @@ async function Tailor() {
           {latest ? null : <JobDescriptionForm key="none" initial={initial} hasResume={false} generationsLeft={left} />}
           {latest ? (
             <>
-              {target ? <p className="m-0 text-body text-fg-2">Tailored for {target}</p> : null}
+              {/* Feature 004: a resume made from a found job names the job and links to it. */}
+              {latest.sourceJob ? (
+                <SourceJobNote job={latest.sourceJob} />
+              ) : target ? (
+                <p className="m-0 text-body text-fg-2">Tailored for {target}</p>
+              ) : null}
               {outOfDate ? (
                 <OutOfDateNotice />
               ) : (

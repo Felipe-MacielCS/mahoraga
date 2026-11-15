@@ -2,7 +2,7 @@ import "server-only";
 import { withRls } from "@/db/client";
 import { finishGeneration, startGeneration, type FinishDetails } from "@/db/queries/generation-events";
 import { loadProfileForResume } from "@/db/queries/resume-profile";
-import { upsertUnsaved } from "@/db/queries/resumes";
+import { type SourceJob, upsertUnsaved } from "@/db/queries/resumes";
 import { type AiFailureCode, configuredModel, getAiClient } from "@/lib/ai";
 import { buildAiInput, buildRetryInput, type RefIndex } from "./ai-input";
 import { assembleResume } from "./assemble";
@@ -101,7 +101,7 @@ export async function generateResumeFor(
   user: { id: string },
   accessToken: string,
   jobDescription: string,
-  options: { regeneratesId?: string } = {},
+  options: { regeneratesId?: string; sourceJob?: SourceJob | null } = {},
 ): Promise<ResumeResult<{ id: string }>> {
   const profile = await withRls(accessToken, loadProfileForResume);
   if (!profile.setupComplete || !profile.contact || !hasAccomplishments(profile)) return fail("PROFILE_INCOMPLETE");
@@ -148,12 +148,14 @@ export async function generateResumeFor(
     const report = { ...buildReport(output),...(filled.pageNotFull ? { pageNotFull: true } : {}) };
     const id = await upsertUnsaved(user.id, {
       jobDescription,
-      suggestedCompany: answer.data.analysis.company?.trim().slice(0, 200) || null,
-      suggestedJobTitle: answer.data.analysis.jobTitle?.trim().slice(0, 200) || null,
+      // Feature 004: a resume made from a found job takes the job's own company and title.
+      suggestedCompany: (options.sourceJob?.company ?? answer.data.analysis.company)?.trim().slice(0, 200) || null,
+      suggestedJobTitle: (options.sourceJob?.title ?? answer.data.analysis.jobTitle)?.trim().slice(0, 200) || null,
       content: filled.content,
       report,
       fingerprints: fingerprintsFor(filled.content, profile),
       regeneratesId: options.regeneratesId ?? null,
+      sourceJob: options.sourceJob ?? null,
       promptVersion: PROMPT_VERSION,
       model: answer.model,
     });
