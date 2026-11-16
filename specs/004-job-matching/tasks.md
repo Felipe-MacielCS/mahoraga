@@ -184,6 +184,16 @@ description: "Task list for Job Matching (004-job-matching)"
 
 ---
 
+
+## Phase 8: Fixes from user testing (2026-11-16)
+
+- [X] T055 Searches read only the boards the mode fetches (`activeBoards`, `freshPostings(now, sources, boards)`), and the integration and e2e runs empty the job cache when they finish, so fake postings never reach the dev app sharing the local database
+- [X] T056 `/jobs` fills the window on large screens: full width, search panel on the left, the list in its own scrolling panel on the right, no page scroll (`--spacing-main-fill`, `ContentWidth`); test at 1366, 1440 and 1920 px
+- [X] T057 `htmlToText` converts again while known tags remain (postings escaped twice, e.g. GitLab on Arbeitnow)
+- [X] T058 Tailoring cuts a description over 15,000 characters at a paragraph break instead of refusing it (FR-025)
+- [X] T059 AI review fits the free tier: 900-character excerpts from the requirements, one wait on a 429 `retry-after` up to 30 s, entry-level-first ordering for junior profiles, prompt review-3; results in research.md §R6
+- [X] T060 Hide jobs (FR-029 to FR-031): `discarded_jobs` table and migration, trash button on each card, `/jobs/discarded` with "Put back in my searches", saved-resume jobs left out of the list and searches; tests in jobs-rls, job-search, jobs-discard
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

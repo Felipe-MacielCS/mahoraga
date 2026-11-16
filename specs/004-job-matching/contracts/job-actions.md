@@ -28,9 +28,17 @@ Never logs posting text, profile content or AI answers: only codes, counts and d
 *Done with changes:* a form action for `useActionState`, with the job id in a hidden `jobId` field. Failures come back as `{ ok: false, job?: JobFailure, resume?: ResumeFailure }` so the button shows the right message.
 
 1. `jobId` must be a UUID; the job is loaded with `withRls`. Missing or another user's: `NOT_FOUND`.
-2. Description shorter than 200 or longer than 15,000 characters (003 `TAILOR_LIMITS`): `DESCRIPTION_UNUSABLE { reason: "TOO_SHORT" | "TOO_LONG" }` (FR-025).
+2. Description shorter than 200 characters (003 `TAILOR_LIMITS`): `DESCRIPTION_UNUSABLE { reason: "TOO_SHORT" }` (FR-025). Longer than 15,000: cut at a paragraph break with `cutAtParagraph` and used (changed 2026-11-16).
 3. Calls `generateResumeFor(user, accessToken, job.description, { sourceJob: { title, company, url, source } })` (003). Its failures are passed through unchanged (`DAILY_LIMIT`, `AI_UNAVAILABLE`, `GENERATION_REJECTED`, `PROFILE_INCOMPLETE`, …).
 4. Success: `redirect("/resumes/new")`, outside any try/catch.
+
+## `discardJob(prev, formData)` *(added 2026-11-16, FR-030)*
+
+Form action; `jobId` (UUID) in a hidden field. Loads the found job with `withRls` (`NOT_FOUND` otherwise), inserts a `discarded_jobs` row under RLS (a repeat is a no-op), `refresh()`. The job leaves the list at once because `latestSearch` leaves out discarded jobs.
+
+## `restoreJob(prev, formData)` *(added 2026-11-16, FR-030)*
+
+Form action; `discardedId` (UUID). Deletes the user's `discarded_jobs` row under RLS (`NOT_FOUND` when it isn't theirs), `refresh()`. The job can be listed again from the next search.
 
 ## Queries (`db/queries/jobs.ts`)
 
@@ -44,7 +52,9 @@ Never logs posting text, profile content or AI answers: only codes, counts and d
 | `latestSearch(tx)` | `withRls` | last search row and its found jobs, ranked |
 | `getFoundJob(tx, id)` | `withRls` | one found job, only from the latest search |
 | `searchesLeftToday(tx)` | `withRls` | for "Searches left today" |
+| `hiddenJobs(tx)`, `isHidden(hidden, posting)` | `withRls` | saved resumes' job links and discarded jobs; `runSearch` drops them after de-duplication and before the AI review (FR-029 to FR-031); `latestSearch` leaves them out of the list |
+| `discardFoundJob(tx, job)`, `listDiscarded(tx)`, `countDiscarded(tx)`, `restoreDiscarded(tx, id)` | `withRls` | the discarded list; the first two delete rows past 30 days first |
 
-Source cache (`db/queries/job-postings.ts`, `adminDb` only): `sourceState`, `saveRobots`, `replacePostings(source, board, postings)`, `freshPostings()`.
+Source cache (`db/queries/job-postings.ts`, `adminDb` only): `sourceState`, `saveRobots`, `replacePostings(source, board, postings)`, `freshPostings(now, sources?, boards?)`. A search passes the boards its mode fetches (`activeBoards`), so postings from a board no longer configured, or left by tests in a shared database, are never read (fixed 2026-11-16).
 
 Every `adminDb` function takes the user id from `getUserSession()` in the caller, never from input, and the T098-style check is repeated: `adminDb` appears only in named functions listed in this contract and in 001, 002 and 003's existing ones.

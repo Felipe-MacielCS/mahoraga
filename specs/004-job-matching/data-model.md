@@ -117,6 +117,22 @@ RLS enabled, no policies (server only).
 
 All four are null or all four are set (check constraint). A snapshot, not a foreign key, because found jobs are replaced by the next search (research §R8). 003's spec and data model are updated first (Constitution VII).
 
+## `discarded_jobs` *(added 2026-11-16, FR-030)*
+
+| Column | Type | Rules |
+|--------|------|-------|
+| `id` | uuid pk | |
+| `user_id` | uuid | default `auth.uid()`, references `users` on delete cascade |
+| `source` | text | one of the four sources |
+| `external_id` | text | 1–200; unique per user with `source` |
+| `dedupe_key` | text | 1–600; `lib/jobs/dedupe.ts`, so the job's copy on another source stays hidden too |
+| `title`, `company`, `location`, `remote`, `posted_at`, `url` | | as `found_jobs`; `url` `https://` only |
+| `discarded_at` | timestamptz | default `now()` |
+
+RLS: the owner selects, inserts and deletes their own rows; no update. Rows whose `posted_at` is over 30 days old are deleted when the user discards a job or opens "Discarded jobs" (a search can't return those postings anyway), so there is no scheduled job.
+
+**Jobs with a saved resume (FR-029)** need no table: a search and the job list leave out found jobs whose link equals a saved `tailored_resumes.source_job_url` of the same user. Deleting the resume lists the job again.
+
 ## Failure codes
 
 Per source (`source_status`): `ROBOTS_DISALLOWED`, `UNREACHABLE` (network or 5xx), `TIMEOUT`, `BAD_RESPONSE` (not JSON or failed the Zod schema), `TOO_LARGE`, `RATE_LIMITED` (429).

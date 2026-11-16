@@ -152,13 +152,19 @@ Before or after a search, the user can say where they want to work (a city or re
 
 - **FR-023**: "Tailor resume" MUST generate a resume from the job's saved description through resume tailoring (feature 003), with all of its rules: the profile-only content check, the report, the one-page PDF, the daily generation limit and the failure handling.
 - **FR-024**: A resume generated from a found job MUST suggest that job's company and title when it is saved, and MUST keep a link to the job and its original posting, shown with the resume.
-- **FR-025**: When a job's description can't be used for tailoring (for example, too short or too long under feature 003's limits), the system MUST say why and still let the user read the job and open the original posting.
+- **FR-025**: When a job's description can't be used for tailoring (too short under feature 003's limits), the system MUST say why and still let the user read the job and open the original posting. A description longer than 003's limit MUST be cut at a paragraph break to fit rather than refused, since the user can't edit a found job's text (changed 2026-11-16 after user testing).
 - **FR-026**: Resumes MUST be generated only when the user chooses "Tailor resume"; finding jobs MUST NOT generate resumes on its own, so searches never use the user's daily resume generations.
 
 **Preferences**
 
 - **FR-027**: Users MUST be able to set where they want to work (a city or region, and whether remote jobs are included) and the kinds of role they want (internship, part-time, full-time, contract); the system MUST remember these and apply them to every search.
 - **FR-028**: When preferences are set, every job listed MUST satisfy them.
+
+**Hiding jobs** *(added 2026-11-16 after user testing)*
+
+- **FR-029**: A job the user has a saved resume for (feature 003, made from that found job) MUST NOT be listed, in the current list or in later searches, while that resume exists. Deleting the resume MUST let the job show up again if its posting is still listed.
+- **FR-030**: Users MUST be able to discard a found job with a trash button. A discarded job MUST leave the list at once and MUST NOT be listed by later searches, including its copy from another source. A "Discarded jobs" page MUST list discarded jobs, with a way to put each back so later searches can list it again. A discarded job MUST leave that page once its posting is over 30 days old (a search can't return it after that).
+- **FR-031**: Hidden jobs MUST be left out before the AI review, so they never use the AI quota, and hiding MUST cost no more than one small per-user query per search or page.
 
 ### Key Entities
 
@@ -167,6 +173,7 @@ Before or after a search, the user can say where they want to work (a city or re
 - **Job source**: a public job board the system collects from: its kind (company career board or remote job board), its name, the terms that allow collection, its robots rules, and the wait required between requests. Configured by the team, not by users, as is the list of companies whose career boards are searched.
 - **Search preferences**: a user's location, remote and role-kind choices.
 - **Tailored resume** *(from feature 003)*: gains an optional link to the found job it was generated for.
+- **Discarded job**: a posting the user chose not to see again: source and posting id, the cross-source key, title, company, location, posting date and link, and when it was discarded. Belongs to one user.
 
 ## Success Criteria *(mandatory)*
 
