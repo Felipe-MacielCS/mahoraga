@@ -103,6 +103,22 @@ describe("refreshSources", () => {
   });
 });
 
+describe("freshPostings with boards", () => {
+  it("reads only the configured boards, so a leftover board's postings are never shown", async () => {
+    await adminDb.insert(jobPostings).values([
+      { ...posting("kept", { source: "lever", board: "configured" }), dedupeKey: "k1" },
+      { ...posting("leftover", { source: "lever", board: "dropped" }), dedupeKey: "k2" },
+      { ...posting("remote"), dedupeKey: "k3" },
+    ]);
+    const rows = await freshPostings(new Date(), undefined, [
+      { source: "lever", board: "configured" },
+      { source: "remoteok", board: "" },
+    ]);
+    expect(rows.map((r) => r.externalId).sort()).toEqual(["kept", "remote"]);
+    expect(await freshPostings(new Date(), undefined, [])).toEqual([]);
+  });
+});
+
 describe("replacePostings", () => {
   it("replaces a board's postings: missing ones deleted, others upserted", async () => {
     await adminDb.insert(jobSourceState).values({ source: "remoteok", board: "", robotsHost: "remoteok.com" });

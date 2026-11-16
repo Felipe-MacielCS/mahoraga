@@ -162,7 +162,17 @@ export async function deleteExpired(now: Date): Promise<void> {
 }
 
 /** Every cached posting published in the last 30 days, newest first. */
-export async function freshPostings(now: Date, sources?: JobSourceId[]): Promise<CachedPosting[]> {
+/**
+ * Cached postings under 30 days old. With `boards`, only postings from those
+ * (source, board) pairs: a board no longer configured (a company dropped from
+ * companies.ts, or a test board left in a shared database) is never shown.
+ */
+export async function freshPostings(
+  now: Date,
+  sources?: JobSourceId[],
+  boards?: { source: JobSourceId; board: string }[],
+): Promise<CachedPosting[]> {
+  if (boards?.length === 0) return [];
   const rows = await adminDb
     .select()
     .from(jobPostings)
@@ -170,6 +180,7 @@ export async function freshPostings(now: Date, sources?: JobSourceId[]): Promise
       and(
         gte(jobPostings.postedAt, new Date(now.getTime() - JOB_LIMITS.maxAgeDays * DAY_MS)),
         sources ? inArray(jobPostings.source, sources) : undefined,
+        boards ? or(...boards.map((b) => and(eq(jobPostings.source, b.source), boardIs(b.board === "" ? null : b.board)))) : undefined,
       ),
     )
     .orderBy(desc(jobPostings.postedAt));

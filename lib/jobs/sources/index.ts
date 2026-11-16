@@ -1,6 +1,6 @@
 import "server-only";
 import { COMPANIES } from "../companies";
-import type { JobSourceId } from "../constants";
+import { JOB_SOURCES, type JobSourceId } from "../constants";
 import { readFakeConfig } from "../fetch.server";
 import type { Board, JobSource } from "../types";
 import { arbeitnow } from "./arbeitnow";
@@ -20,4 +20,9 @@ export function boardsFor(source: JobSourceId, mode: "live" | "fake"): Board[] {
     return (readFakeConfig().boards[source] ?? []).map((board) => ({ token: board.token, company: board.name }));
   }
   return COMPANIES.filter((company) => company.ats === source).map((company) => ({ token: company.token, company: company.name }));
+}
+
+/** Every (source, board) pair the mode fetches; searches read only these from the cache. */
+export function activeBoards(mode: "live" | "fake"): { source: JobSourceId; board: string }[] {
+  return JOB_SOURCES.flatMap((source) => boardsFor(source, mode).map((board) => ({ source, board: board.token })));
 }
