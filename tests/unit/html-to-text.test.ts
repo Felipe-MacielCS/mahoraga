@@ -22,11 +22,24 @@ describe("htmlToText", () => {
   });
 
   it("decodes named and numeric entities", () => {
-    expect(htmlToText("<p>Caf&eacute; &amp; tea &#8211; &#x2014; &quot;yes&quot; &nbsp;&lt;b&gt;</p>")).toBe('Café & tea – — "yes" <b>');
+    expect(htmlToText("<p>Caf&eacute; &amp; tea &#8211; &#x2014; &quot;yes&quot; &nbsp;&lt;3</p>")).toBe('Café & tea – — "yes" <3');
   });
 
   it("decodes double-escaped Greenhouse content", () => {
     expect(htmlToText("&lt;p&gt;Hello &amp;amp; welcome&lt;/p&gt;&lt;script&gt;x()&lt;/script&gt;")).toBe("Hello & welcome");
+  });
+
+  it("removes markup from content escaped twice, or mixing real and escaped tags (Arbeitnow, e.g. GitLab)", () => {
+    const twice = "&amp;lt;div class=&amp;quot;intro&amp;quot;&amp;gt;&amp;lt;p&amp;gt;We build tools.&amp;lt;/p&amp;gt;&amp;lt;/div&amp;gt;";
+    expect(htmlToText(twice)).toBe("We build tools.");
+    const mixed = '<p>About us</p>&lt;h2&gt;Requirements&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Go&lt;/li&gt;&lt;/ul&gt;&lt;a href="https://example.com/apply"&gt;Apply&lt;/a&gt;';
+    const text = htmlToText(mixed);
+    expect(text).toBe("About us\n\nRequirements\n\n- Go\n\nApply");
+    expect(text).not.toMatch(/<|href/);
+  });
+
+  it("keeps angle-bracket text that isn't an HTML tag", () => {
+    expect(htmlToText("<p>Know TypeScript generics like Array&lt;T&gt;</p>")).toBe("Know TypeScript generics like Array<T>");
   });
 
   it("leaves decoded angle brackets as text, never as tags", () => {

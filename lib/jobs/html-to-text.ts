@@ -37,10 +37,24 @@ function stripTags(html: string): string {
 
 const looksEscaped = (text: string) => /&lt;\/?[a-z][^&]*&gt;/i.test(text) && !/<\/?[a-z][^>]*>/i.test(text);
 
-export function htmlToText(input: string): string {
+/** Real HTML tags still in the text after a pass: the posting was escaped more than once. */
+const LEFTOVER_TAG =
+  /<\/?(?:p|div|span|a|br|li|ul|ol|h[1-6]|strong|em|b|i|u|section|article|header|footer|table|tbody|thead|tr|td|th|img|hr|blockquote|pre|code|font)\b[^>]*>/i;
+
+function onePass(input: string): string {
   // Greenhouse sends HTML-escaped HTML: unescape once to get the markup.
   const html = looksEscaped(input) ? decodeEntities(input) : input;
-  return decodeEntities(stripTags(html))
+  return decodeEntities(stripTags(html));
+}
+
+export function htmlToText(input: string): string {
+  // Some Arbeitnow postings (e.g. GitLab's) are escaped twice, or mix real and
+  // escaped tags: decoding once leaves literal "<p>" and links in the text, so
+  // convert again while known tags remain (at most three passes).
+  let text = onePass(input);
+  const leftover = (t: string) => LEFTOVER_TAG.test(t) || LEFTOVER_TAG.test(decodeEntities(t));
+  for (let pass = 1; pass < 3 && leftover(text); pass++) text = onePass(text);
+  return text
     .replace(/ /g, " ")
     .replace(/[ \t\f\v]+/g, " ")
     .replace(/ *\n */g, "\n")
