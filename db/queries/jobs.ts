@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, gte, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, lt, ne, notExists, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
   type AiReviewState,
@@ -10,11 +10,12 @@ import {
   type SearchStatus,
   type SourceFailureCode,
 } from "@/lib/jobs/constants";
+import { dedupeKey } from "@/lib/jobs/dedupe";
 import type { ReviewedJob } from "@/lib/jobs/review";
 import type { ProfileMatch } from "@/lib/jobs/review-input";
 import { DEFAULT_PREFERENCES, type Preferences } from "@/lib/jobs/schemas";
 import { adminDb, type Tx } from "../client";
-import { foundJobs, jobPreferences, jobSearches } from "../schema";
+import { discardedJobs, foundJobs, jobPreferences, jobSearches, tailoredResumes } from "../schema";
 import { nextUtcMidnight } from "./generation-events";
 
 // Job preferences, searches and found jobs (contracts/job-actions.md §Queries).
@@ -143,6 +144,7 @@ export type FoundJob = {
   id: string;
   rank: number;
   source: JobSourceId;
+  externalId: string;
   title: string;
   company: string;
   location: string | null;
@@ -175,6 +177,7 @@ function toFoundJob(row: typeof foundJobs.$inferSelect): FoundJob {
     id: row.id,
     rank: row.rank,
     source: row.source as JobSourceId,
+    externalId: row.externalId,
     title: row.title,
     company: row.company,
     location: row.location,
@@ -193,6 +196,106 @@ function toFoundJob(row: typeof foundJobs.$inferSelect): FoundJob {
   };
 }
 
+// ---------------------------------------------------------------- hidden jobs (FR-029, FR-030)
+
+/**
+ * A found job the user made a saved resume for, or discarded, isn't listed.
+ * Both checks read only the user's own rows (RLS) by indexed columns.
+ * Deleting the resume or restoring the job lists it again.
+ */
+const notHidden = and(
+  notExists(
+    sql`(select 1 from ${tailoredResumes} where ${tailoredResumes.status} = 'saved' and ${tailoredResumes.sourceJobUrl} = ${foundJobs.url})`,
+  ),
+  notExists(
+    sql`(select 1 from ${discardedJobs} where ${discardedJobs.source} = ${foundJobs.source} and ${discardedJobs.externalId} = ${foundJobs.externalId})`,
+  ),
+);
+
+export type HiddenJobs = { urls: Set<string>; postings: Set<string>; dedupeKeys: Set<string> };
+
+/** What a search leaves out (read under RLS): saved resumes' found jobs and discarded jobs. */
+export async function hiddenJobs(tx: Tx): Promise<HiddenJobs> {
+  const resumes = await tx
+    .select({ url: tailoredResumes.sourceJobUrl })
+    .from(tailoredResumes)
+    .where(and(eq(tailoredResumes.status, "saved"), sql`${tailoredResumes.sourceJobUrl} is not null`));
+  const discarded = await tx
+    .select({ source: discardedJobs.source, externalId: discardedJobs.externalId, dedupeKey: discardedJobs.dedupeKey, url: discardedJobs.url })
+    .from(discardedJobs);
+  return {
+    urls: new Set([...resumes.map((r) => r.url as string), ...discarded.map((d) => d.url)]),
+    postings: new Set(discarded.map((d) => `${d.source}:${d.externalId}`)),
+    dedupeKeys: new Set(discarded.map((d) => d.dedupeKey)),
+  };
+}
+
+export function isHidden(hidden: HiddenJobs, posting: { source: string; externalId: string; dedupeKey: string; url: string }): boolean {
+  return hidden.urls.has(posting.url) || hidden.postings.has(`${posting.source}:${posting.externalId}`) || hidden.dedupeKeys.has(posting.dedupeKey);
+}
+
+export type DiscardedJob = {
+  id: string;
+  source: JobSourceId;
+  title: string;
+  company: string;
+  location: string | null;
+  remote: boolean;
+  postedAt: Date;
+  url: string;
+  discardedAt: Date;
+};
+
+const discardedExpired = () => lt(discardedJobs.postedAt, new Date(Date.now() - JOB_LIMITS.maxAgeDays * 86_400_000));
+
+/** Discards one of the user's found jobs (under RLS); discarding it twice is a no-op. */
+export async function discardFoundJob(tx: Tx, job: FoundJob): Promise<void> {
+  await tx.delete(discardedJobs).where(discardedExpired());
+  await tx
+    .insert(discardedJobs)
+    .values({
+      source: job.source,
+      externalId: job.externalId,
+      dedupeKey: dedupeKey(job),
+      title: job.title,
+      company: job.company,
+      location: job.location,
+      remote: job.remote,
+      postedAt: job.postedAt,
+      url: job.url,
+    })
+    .onConflictDoNothing();
+}
+
+/** The user's discarded jobs, newest first, after removing those whose posting is past 30 days. */
+export async function listDiscarded(tx: Tx): Promise<DiscardedJob[]> {
+  await tx.delete(discardedJobs).where(discardedExpired());
+  const rows = await tx.select().from(discardedJobs).orderBy(desc(discardedJobs.discardedAt));
+  return rows.map((row) => ({
+    id: row.id,
+    source: row.source as JobSourceId,
+    title: row.title,
+    company: row.company,
+    location: row.location,
+    remote: row.remote,
+    postedAt: row.postedAt,
+    url: row.url,
+    discardedAt: row.discardedAt,
+  }));
+}
+
+export async function countDiscarded(tx: Tx): Promise<number> {
+  const [{ n }] = await tx.select({ n: count() }).from(discardedJobs);
+  return n;
+}
+
+/** Puts a discarded job back in the pool; false when it isn't the user's. */
+export async function restoreDiscarded(tx: Tx, id: string): Promise<boolean> {
+  if (!isUuid(id)) return false;
+  const deleted = await tx.delete(discardedJobs).where(eq(discardedJobs.id, id)).returning({ id: discardedJobs.id });
+  return deleted.length > 0;
+}
+
 /**
  * The user's last search (not counting daily-limit refusals) and the jobs
  * they have, ranked. Only one search's jobs exist at a time; when the last
@@ -206,7 +309,7 @@ export async function latestSearch(tx: Tx): Promise<{ search: SearchSummary | nu
     .where(ne(jobSearches.status, "daily_limit"))
     .orderBy(desc(jobSearches.startedAt))
     .limit(1);
-  const jobs = (await tx.select().from(foundJobs).orderBy(asc(foundJobs.rank))).map(toFoundJob);
+  const jobs = (await tx.select().from(foundJobs).where(notHidden).orderBy(asc(foundJobs.rank))).map(toFoundJob);
   if (!row) return { search: null, jobs };
   const stale = row.status === "running" && Date.now() - row.startedAt.getTime() > JOB_TIMING.runningStaleMs;
   return {

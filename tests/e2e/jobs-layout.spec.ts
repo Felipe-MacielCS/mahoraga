@@ -40,3 +40,36 @@ test("the list and a description page fit 360 px, with one h1 and 44 px buttons"
   expect(await overflowing(page)).toEqual([]);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 });
+
+test("on a wide screen the page fits the window: the list scrolls on its own beside a search panel that stays put", async ({ page }) => {
+  await signInWithProfile(page, "jwide");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await findJobs(page);
+  await expect(jobCards(page).first()).toBeVisible();
+  const shots = process.env.JOBS_LAYOUT_SHOTS;
+  if (shots) await page.screenshot({ path: `${shots}/jobs-1440.png` });
+
+  // The column that holds the list is its own scroll area.
+  const column = page.locator("section[aria-labelledby='job-list-heading']").filter({ visible: true }).locator("..");
+  const findButton = page.getByRole("button", { name: /Find jobs/ }).filter({ visible: true });
+  const panelTop = (await findButton.boundingBox())?.y;
+  expect((await column.boundingBox())?.x ?? 0).toBeGreaterThan((await findButton.boundingBox())?.x ?? 0);
+
+  await column.hover();
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(() => column.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect((await findButton.boundingBox())?.y).toBe(panelTop);
+
+  // The page itself never scrolls, and the panels end near the bottom of the window.
+  for (const [width, height] of [[1440, 900], [1366, 768], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height });
+    const { scrollable, panelBottom } = await page.evaluate(() => ({
+      scrollable: document.documentElement.scrollHeight - window.innerHeight,
+      panelBottom: document.querySelector("section[aria-labelledby='job-list-heading']")!.parentElement!.parentElement!.getBoundingClientRect().bottom,
+    }));
+    expect(scrollable, `page scrolls at ${width}x${height}`).toBeLessThanOrEqual(0);
+    expect(height - panelBottom, `gap under the panels at ${width}x${height}`).toBeLessThanOrEqual(40);
+    if (shots) await page.screenshot({ path: `${shots}/jobs-${width}.png` });
+  }
+});

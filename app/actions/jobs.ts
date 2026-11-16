@@ -4,10 +4,11 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { withRls } from "@/db/client";
-import { getFoundJob, upsertPreferences } from "@/db/queries/jobs";
+import { discardFoundJob, getFoundJob, restoreDiscarded, upsertPreferences } from "@/db/queries/jobs";
 import { getUserSession } from "@/lib/auth/session";
 import { jobFail, type JobFailure, type JobResult } from "@/lib/jobs/result";
 import { type Preferences, preferencesSchema } from "@/lib/jobs/schemas";
+import { cutAtParagraph } from "@/lib/jobs/types";
 import { runSearch, type SearchDone } from "@/lib/jobs/search.server";
 import { TAILOR_LIMITS } from "@/lib/resume/constants";
 import { generateResumeFor } from "@/lib/resume/generate.server";
@@ -90,9 +91,12 @@ export async function tailorFoundJob(_prev: TailorState, formData: FormData): Pr
     if (!job) return { ok: false, job: jobFail("NOT_FOUND") };
     const length = job.description.trim().length;
     if (length < TAILOR_LIMITS.jobDescriptionMin) return { ok: false, job: jobFail("DESCRIPTION_UNUSABLE", { reason: "TOO_SHORT" }) };
-    if (job.description.length > TAILOR_LIMITS.jobDescriptionMax) return { ok: false, job: jobFail("DESCRIPTION_UNUSABLE", { reason: "TOO_LONG" }) };
+    // A long posting is cut at a paragraph break to 003's limit rather than
+    // refused: the end is usually benefits and legal text, and the user can't
+    // edit a found job's text before tailoring.
+    const description = cutAtParagraph(job.description, TAILOR_LIMITS.jobDescriptionMax);
 
-    const result = await generateResumeFor(user, accessToken, job.description, {
+    const result = await generateResumeFor(user, accessToken, description, {
       sourceJob: { title: job.title, company: job.company, url: job.url, source: job.source },
     });
     if (!result.ok) return { ok: false, resume: result };
@@ -100,4 +104,43 @@ export async function tailorFoundJob(_prev: TailorState, formData: FormData): Pr
     return { ok: false, job: unexpected("tailorFoundJob", cause) };
   }
   redirect("/resumes/new");
+}
+
+export type DiscardState = JobResult | null;
+
+/**
+ * Discards one of the user's found jobs (FR-030): it leaves the list now and
+ * later searches leave it out, until restored or the posting is over 30 days old.
+ */
+export async function discardJob(_prev: DiscardState, formData: FormData): Promise<DiscardState> {
+  const { accessToken } = await getUserSession();
+  const jobId = z.uuid().safeParse(formData.get("jobId"));
+  if (!jobId.success) return jobFail("NOT_FOUND");
+  try {
+    const found = await withRls(accessToken, async (tx) => {
+      const job = await getFoundJob(tx, jobId.data);
+      if (job) await discardFoundJob(tx, job);
+      return job !== null;
+    });
+    if (!found) return jobFail("NOT_FOUND");
+  } catch (cause) {
+    return unexpected("discardJob", cause);
+  }
+  refresh();
+  return { ok: true, data: null };
+}
+
+/** Puts a discarded job back in the pool; it can appear again from the next search (FR-030). */
+export async function restoreJob(_prev: DiscardState, formData: FormData): Promise<DiscardState> {
+  const { accessToken } = await getUserSession();
+  const id = z.uuid().safeParse(formData.get("discardedId"));
+  if (!id.success) return jobFail("NOT_FOUND");
+  try {
+    const restored = await withRls(accessToken, (tx) => restoreDiscarded(tx, id.data));
+    if (!restored) return jobFail("NOT_FOUND");
+  } catch (cause) {
+    return unexpected("restoreJob", cause);
+  }
+  refresh();
+  return { ok: true, data: null };
 }

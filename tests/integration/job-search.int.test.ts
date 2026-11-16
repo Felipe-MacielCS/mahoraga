@@ -1,7 +1,9 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { adminDb } from "@/db/client";
-import { foundJobs, generationEvents, jobPreferences, jobSearches } from "@/db/schema";
+import { adminDb, withRls } from "@/db/client";
+import { latestSearch } from "@/db/queries/jobs";
+import { discardedJobs, foundJobs, generationEvents, jobPreferences, jobSearches } from "@/db/schema";
+import { dedupeKey } from "@/lib/jobs/dedupe";
 import { runSearch } from "@/lib/jobs/search.server";
 import { clearJobCache, fakePosting, markSourcesFresh, seedPostings } from "../helpers/job-cache";
 import { seedProfile } from "../helpers/seed-profile";
@@ -37,9 +39,53 @@ beforeEach(async () => {
 
 const user = () => ({ id: userId });
 const stored = () => adminDb.select().from(foundJobs).where(eq(foundJobs.userId, userId)).orderBy(foundJobs.rank);
+const listedAsDiscarded = (job: typeof foundJobs.$inferSelect) => ({
+  source: job.source,
+  externalId: job.externalId,
+  dedupeKey: dedupeKey(job),
+  title: job.title,
+  company: job.company,
+  location: job.location,
+  remote: job.remote,
+  postedAt: job.postedAt,
+  url: job.url,
+});
 const searchRow = async (id: string) => (await adminDb.select().from(jobSearches).where(eq(jobSearches.id, id)))[0];
 
 describe("runSearch", () => {
+  it("leaves out a discarded job, and its copy from another source, before the AI review (FR-030)", async () => {
+    const kept = fakePosting({ title: "Software Engineering Intern", description: "FAKE_FIT: 8\nTypeScript, React, SQL and Node.js." });
+    const gone = fakePosting({ title: "Data Analyst Intern", company: "Example Data", description: "FAKE_FIT: 7\nSQL and TypeScript dashboards." });
+    const copy = { ...gone, source: "arbeitnow" as const, externalId: `${gone.externalId}-copy`, url: `https://www.arbeitnow.com/jobs/${gone.externalId}` };
+    await seedPostings([kept, gone, copy]);
+    await adminDb.insert(discardedJobs).values({
+      userId,
+      source: gone.source,
+      externalId: gone.externalId,
+      dedupeKey: dedupeKey(gone),
+      title: gone.title,
+      company: gone.company,
+      location: gone.location,
+      remote: gone.remote,
+      postedAt: gone.postedAt,
+      url: gone.url,
+    });
+    try {
+      const result = await runSearch(user(), token);
+      if (!result.ok) throw new Error(result.code);
+      expect((await stored()).map((job) => job.title)).toEqual(["Software Engineering Intern"]);
+      expect(await searchRow(result.data.searchId)).toMatchObject({ candidatesFound: 1, reviewed: 1 });
+
+      // Discarding the listed job takes it out of the list at once.
+      const [listed] = await stored();
+      expect((await withRls(token, (tx) => latestSearch(tx))).jobs).toHaveLength(1);
+      await adminDb.insert(discardedJobs).values({ ...listedAsDiscarded(listed), userId });
+      expect((await withRls(token, (tx) => latestSearch(tx))).jobs).toHaveLength(0);
+    } finally {
+      await adminDb.delete(discardedJobs).where(eq(discardedJobs.userId, userId));
+    }
+  });
+
   it("stores only kept jobs, ranked by match level, and drops unrelated postings", async () => {
     await seedPostings([
       fakePosting({ title: "Software Engineering Intern", description: "FAKE_FIT: 8\nTypeScript, React, SQL and Node.js." }),

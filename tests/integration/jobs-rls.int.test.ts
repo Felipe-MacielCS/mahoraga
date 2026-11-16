@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { adminDb, withRls } from "@/db/client";
-import { foundJobs, jobPostings, jobPreferences, jobSearches, jobSourceState, tailoredResumes } from "@/db/schema";
+import { discardedJobs, foundJobs, jobPostings, jobPreferences, jobSearches, jobSourceState, tailoredResumes } from "@/db/schema";
 import { anonClient, createPasswordUser, deleteUser, signedInClient, uniqueEmail } from "../helpers/supabase";
 
 // FR-022, SC-008, data-model.md: users read only their own preferences,
@@ -221,5 +221,45 @@ describe("tailored_resumes source job (003 table)", () => {
       sourceJobUrl: "https://remoteok.com/remote-jobs/x",
       sourceName: "remoteok",
     });
+  });
+});
+
+describe("discarded jobs (FR-030)", () => {
+  const discarded = (userId: string, n: number) => ({
+    userId,
+    source: "remoteok",
+    externalId: `rls-d-${n}`,
+    dedupeKey: `example co|example role ${n}|`,
+    title: `Example Role ${n}`,
+    company: "Example Co",
+    location: null,
+    remote: true,
+    postedAt: new Date(),
+    url: `https://remoteok.com/remote-jobs/rls-d-${n}`,
+  });
+
+  it("has row level security on", async () => {
+    const [row] = await adminDb.execute<{ rowsecurity: boolean }>(sql`select rowsecurity from pg_tables where schemaname = 'public' and tablename = 'discarded_jobs'`);
+    expect(row.rowsecurity).toBe(true);
+  });
+
+  it("lets a user add, read and remove only their own", async () => {
+    await withRls(tokenA, (tx) => tx.insert(discardedJobs).values(discarded(userA, 1)));
+    await expect(withRls(tokenA, (tx) => tx.insert(discardedJobs).values(discarded(userB, 2)))).rejects.toThrow();
+    await adminDb.insert(discardedJobs).values(discarded(userB, 3));
+
+    const seen = await withRls(tokenA, (tx) => tx.execute<{ user_id: string }>(sql`select user_id from discarded_jobs where user_id in (${userA}, ${userB})`));
+    expect(seen.map((r) => r.user_id)).toEqual([userA]);
+    const foreignDelete = await withRls(tokenA, (tx) => tx.execute(sql`delete from discarded_jobs where user_id = ${userB} returning 1`));
+    expect(foreignDelete).toHaveLength(0);
+    const foreignUpdate = await withRls(tokenA, (tx) => tx.execute(sql`update discarded_jobs set title = 'x' where user_id = ${userA} returning 1`));
+    expect(foreignUpdate).toHaveLength(0);
+    const { data } = await anonClient().from("discarded_jobs").select("*");
+    expect(data ?? []).toHaveLength(0);
+  });
+
+  it("refuses a non-https link and an unknown source", async () => {
+    await expect(adminDb.insert(discardedJobs).values({ ...discarded(userA, 4), url: "http://example.test/x" })).rejects.toThrow();
+    await expect(adminDb.insert(discardedJobs).values({ ...discarded(userA, 5), source: "indeed" })).rejects.toThrow();
   });
 });

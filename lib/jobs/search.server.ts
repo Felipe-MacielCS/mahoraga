@@ -1,7 +1,7 @@
 import "server-only";
 import { withRls } from "@/db/client";
 import { freshPostings } from "@/db/queries/job-postings";
-import { finishSearch, getPreferences, startSearch, storeFoundJobs } from "@/db/queries/jobs";
+import { finishSearch, getPreferences, hiddenJobs, isHidden, startSearch, storeFoundJobs } from "@/db/queries/jobs";
 import { loadProfileForResume } from "@/db/queries/resume-profile";
 import { getAiClient } from "@/lib/ai";
 import { jobsEnv } from "@/lib/env.server";
@@ -11,6 +11,7 @@ import { JOB_SOURCES, JOB_TIMING, type SearchStatus } from "./constants";
 import { fetchArbeitnowPage, politeFetchForEnv, refreshSources } from "./refresh.server";
 import { jobFail, type JobResult } from "./result";
 import { reviewCandidates } from "./review";
+import { activeBoards } from "./sources";
 import type { PoliteFetch } from "./types";
 
 // The whole search (research.md §R7, contracts/job-actions.md §findJobs):
@@ -30,9 +31,11 @@ export async function runSearch(
   accessToken: string,
   deps: { http?: PoliteFetch } = {},
 ): Promise<JobResult<SearchDone>> {
-  const { profile, preferences } = await withRls(accessToken, async (tx) => ({
+  const { profile, preferences, hidden } = await withRls(accessToken, async (tx) => ({
     profile: await loadProfileForResume(tx),
     preferences: await getPreferences(tx),
+    // FR-029/FR-030: jobs with a saved resume and discarded jobs are left out before the AI review, so it never spends quota on them.
+    hidden: await hiddenJobs(tx),
   }));
   if (!canSearch(profile)) return jobFail("PROFILE_INCOMPLETE");
 
@@ -50,7 +53,8 @@ export async function runSearch(
     const refresh = await refreshSources({ http, budgetMs: Math.min(JOB_TIMING.refreshBudgetMs, timeLeft() - JOB_TIMING.roundNeedsMs) });
     const sourceStatus = refresh.status;
     const now = new Date();
-    const postings = await freshPostings(now);
+    const boards = activeBoards(jobsEnv().JOB_SOURCES);
+    const postings = await freshPostings(now, undefined, boards);
     const allFailed = JOB_SOURCES.every((source) => sourceStatus[source] !== "ok");
 
     if (allFailed && postings.length === 0) {
@@ -59,11 +63,13 @@ export async function runSearch(
       return jobFail("ALL_SOURCES_FAILED");
     }
 
-    const candidates = findCandidates(postings, profile, preferences, now);
+    // Hidden jobs go after de-duplication, so another source's copy of a hidden job is gone too.
+    const visible = (list: Candidate[]) => list.filter((candidate) => !isHidden(hidden, candidate));
+    const candidates = visible(findCandidates(postings, profile, preferences, now));
     const { client, model } = await getAiClient({ model: jobsEnv().JOBS_AI_MODEL });
     const moreCandidates = async (seen: Set<string>): Promise<Candidate[]> => {
       if (sourceStatus.arbeitnow !== "ok" || (await fetchArbeitnowPage(2, { http })) === 0) return [];
-      return findCandidates(await freshPostings(new Date(), ["arbeitnow"]), profile, preferences, now).filter((c) => !seen.has(c.id));
+      return visible(findCandidates(await freshPostings(new Date(), ["arbeitnow"], boards), profile, preferences, now)).filter((c) => !seen.has(c.id));
     };
     const outcome =
       candidates.length === 0

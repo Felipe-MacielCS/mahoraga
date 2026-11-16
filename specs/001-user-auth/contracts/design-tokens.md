@@ -63,6 +63,7 @@ Default namespaces are reset, so only these tokens produce utilities.
   --spacing-field: 44px;       /* .mh-input */
   --spacing-control-lg: 48px;  /* .mh-btn--lg */
   --spacing-header: 72px;      /* TopNav height */
+  --spacing-main-fill: calc(100dvh - var(--spacing-header) - var(--spacing-6) - var(--spacing-6)); /* below TopNav, minus pt-6 and a 32px bottom gap (the page adds -mb-6); jobs page panes (feature 004) */
   --spacing-btn-x: 18px;       /* .mh-btn horizontal padding */
   --spacing-field-x: 14px;     /* .mh-input horizontal padding */
   --spacing-watermark: 760px;  /* LoginEdge cropped wheel */

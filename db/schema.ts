@@ -593,6 +593,42 @@ export const foundJobs = pgTable(
   ],
 ).enableRLS();
 
+// Jobs the user discarded from their results (feature 004 FR-030): never
+// shown again by a search while the posting is listed. The owner adds and
+// removes their own rows; rows go once the posting is over 30 days old, since
+// a search can't return it after that (JOB_LIMITS.maxAgeDays).
+export const discardedJobs = pgTable(
+  "discarded_jobs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: ownerId(),
+    source: text("source").notNull(),
+    externalId: text("external_id").notNull(),
+    // The cross-source key (lib/jobs/dedupe.ts), so the same job from another source stays hidden too.
+    dedupeKey: text("dedupe_key").notNull(),
+    title: text("title").notNull(),
+    company: text("company").notNull(),
+    location: text("location"),
+    remote: boolean("remote").notNull(),
+    postedAt: timestamp("posted_at", { withTimezone: true }).notNull(),
+    url: text("url").notNull(),
+    discardedAt: timestamp("discarded_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("discarded_jobs_user_posting_key").on(t.userId, t.source, t.externalId),
+    check("discarded_jobs_source_valid", sql`${t.source} in (${quotedList(JOB_SOURCES)})`),
+    check("discarded_jobs_external_id_length", requiredLength(t.externalId, 200)),
+    check("discarded_jobs_dedupe_key_length", requiredLength(t.dedupeKey, 600)),
+    check("discarded_jobs_title_length", requiredLength(t.title, 300)),
+    check("discarded_jobs_company_length", requiredLength(t.company, 200)),
+    check("discarded_jobs_location_length", maxLength(t.location, 200)),
+    check("discarded_jobs_url_https", httpsUrl(t.url)),
+    pgPolicy("discarded_jobs_select_own", { for: "select", to: authenticatedRole, using: sql`${t.userId} = (select auth.uid())` }),
+    pgPolicy("discarded_jobs_insert_own", { for: "insert", to: authenticatedRole, withCheck: sql`${t.userId} = (select auth.uid())` }),
+    pgPolicy("discarded_jobs_delete_own", { for: "delete", to: authenticatedRole, using: sql`${t.userId} = (select auth.uid())` }),
+  ],
+).enableRLS();
+
 // Shared cache of public postings (research.md §R3). No policies: server only.
 export const jobPostings = pgTable(
   "job_postings",

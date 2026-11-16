@@ -1,0 +1,2950 @@
+{
+  "id": "347ae21b-af75-4267-8728-21c370dacc9e",
+  "prevId": "f32e7551-aa98-43dc-8c11-1859d453b47b",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.accomplishments": {
+      "name": "accomplishments",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "experience_id": {
+          "name": "experience_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "accomplishments_user_id_users_id_fk": {
+          "name": "accomplishments_user_id_users_id_fk",
+          "tableFrom": "accomplishments",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "accomplishments_experience_fk": {
+          "name": "accomplishments_experience_fk",
+          "tableFrom": "accomplishments",
+          "tableTo": "experience_entries",
+          "columnsFrom": [
+            "experience_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "accomplishments_project_fk": {
+          "name": "accomplishments_project_fk",
+          "tableFrom": "accomplishments",
+          "tableTo": "project_entries",
+          "columnsFrom": [
+            "project_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "accomplishments_select_own": {
+          "name": "accomplishments_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"accomplishments\".\"user_id\" = (select auth.uid())"
+        },
+        "accomplishments_insert_own": {
+          "name": "accomplishments_insert_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"accomplishments\".\"user_id\" = (select auth.uid())"
+        },
+        "accomplishments_update_own": {
+          "name": "accomplishments_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"accomplishments\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"accomplishments\".\"user_id\" = (select auth.uid())"
+        },
+        "accomplishments_delete_own": {
+          "name": "accomplishments_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"accomplishments\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "accomplishments_one_parent": {
+          "name": "accomplishments_one_parent",
+          "value": "num_nonnulls(\"accomplishments\".\"experience_id\", \"accomplishments\".\"project_id\") = 1"
+        },
+        "accomplishments_text_length": {
+          "name": "accomplishments_text_length",
+          "value": "length(trim(\"accomplishments\".\"text\")) > 0 and length(\"accomplishments\".\"text\") <= 500"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.auth_rate_limits": {
+      "name": "auth_rate_limits",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "window_start": {
+          "name": "window_start",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.discarded_jobs": {
+      "name": "discarded_jobs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dedupe_key": {
+          "name": "dedupe_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "company": {
+          "name": "company",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "remote": {
+          "name": "remote",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "posted_at": {
+          "name": "posted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "discarded_at": {
+          "name": "discarded_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "discarded_jobs_user_id_users_id_fk": {
+          "name": "discarded_jobs_user_id_users_id_fk",
+          "tableFrom": "discarded_jobs",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "discarded_jobs_user_posting_key": {
+          "name": "discarded_jobs_user_posting_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "source",
+            "external_id"
+          ]
+        }
+      },
+      "policies": {
+        "discarded_jobs_select_own": {
+          "name": "discarded_jobs_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"discarded_jobs\".\"user_id\" = (select auth.uid())"
+        },
+        "discarded_jobs_insert_own": {
+          "name": "discarded_jobs_insert_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"discarded_jobs\".\"user_id\" = (select auth.uid())"
+        },
+        "discarded_jobs_delete_own": {
+          "name": "discarded_jobs_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"discarded_jobs\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "discarded_jobs_source_valid": {
+          "name": "discarded_jobs_source_valid",
+          "value": "\"discarded_jobs\".\"source\" in ('greenhouse', 'lever', 'remoteok', 'arbeitnow')"
+        },
+        "discarded_jobs_external_id_length": {
+          "name": "discarded_jobs_external_id_length",
+          "value": "length(trim(\"discarded_jobs\".\"external_id\")) > 0 and length(\"discarded_jobs\".\"external_id\") <= 200"
+        },
+        "discarded_jobs_dedupe_key_length": {
+          "name": "discarded_jobs_dedupe_key_length",
+          "value": "length(trim(\"discarded_jobs\".\"dedupe_key\")) > 0 and length(\"discarded_jobs\".\"dedupe_key\") <= 600"
+        },
+        "discarded_jobs_title_length": {
+          "name": "discarded_jobs_title_length",
+          "value": "length(trim(\"discarded_jobs\".\"title\")) > 0 and length(\"discarded_jobs\".\"title\") <= 300"
+        },
+        "discarded_jobs_company_length": {
+          "name": "discarded_jobs_company_length",
+          "value": "length(trim(\"discarded_jobs\".\"company\")) > 0 and length(\"discarded_jobs\".\"company\") <= 200"
+        },
+        "discarded_jobs_location_length": {
+          "name": "discarded_jobs_location_length",
+          "value": "length(\"discarded_jobs\".\"location\") <= 200"
+        },
+        "discarded_jobs_url_https": {
+          "name": "discarded_jobs_url_https",
+          "value": "\"discarded_jobs\".\"url\" like 'https://%' and length(\"discarded_jobs\".\"url\") <= 2000"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.education_entries": {
+      "name": "education_entries",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "school": {
+          "name": "school",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "credential": {
+          "name": "credential",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "field_of_study": {
+          "name": "field_of_study",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "start_month": {
+          "name": "start_month",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "end_month": {
+          "name": "end_month",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gpa": {
+          "name": "gpa",
+          "type": "numeric(4, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gpa_scale": {
+          "name": "gpa_scale",
+          "type": "numeric(3, 1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "honors": {
+          "name": "honors",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "education_entries_user_id_users_id_fk": {
+          "name": "education_entries_user_id_users_id_fk",
+          "tableFrom": "education_entries",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "education_entries_id_user_id_key": {
+          "name": "education_entries_id_user_id_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "education_entries_select_own": {
+          "name": "education_entries_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"education_entries\".\"user_id\" = (select auth.uid())"
+        },
+        "education_entries_insert_own": {
+          "name": "education_entries_insert_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"education_entries\".\"user_id\" = (select auth.uid())"
+        },
+        "education_entries_update_own": {
+          "name": "education_entries_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"education_entries\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"education_entries\".\"user_id\" = (select auth.uid())"
+        },
+        "education_entries_delete_own": {
+          "name": "education_entries_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"education_entries\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "education_entries_school_length": {
+          "name": "education_entries_school_length",
+          "value": "length(trim(\"education_entries\".\"school\")) > 0 and length(\"education_entries\".\"school\") <= 200"
+        },
+        "education_entries_credential_length": {
+          "name": "education_entries_credential_length",
+          "value": "length(trim(\"education_entries\".\"credential\")) > 0 and length(\"education_entries\".\"credential\") <= 200"
+        },
+        "education_entries_field_of_study_length": {
+          "name": "education_entries_field_of_study_length",
+          "value": "length(\"education_entries\".\"field_of_study\") <= 200"
+        },
+        "education_entries_honors_length": {
+          "name": "education_entries_honors_length",
+          "value": "length(\"education_entries\".\"honors\") <= 200"
+        },
+        "education_entries_start_month_first": {
+          "name": "education_entries_start_month_first",
+          "value": "extract(day from \"education_entries\".\"start_month\") = 1"
+        },
+        "education_entries_end_month_first": {
+          "name": "education_entries_end_month_first",
+          "value": "extract(day from \"education_entries\".\"end_month\") = 1"
+        },
+        "education_entries_end_after_start": {
+          "name": "education_entries_end_after_start",
+          "value": "\"education_entries\".\"end_month\" >= \"education_entries\".\"start_month\""
+        },
+        "education_entries_gpa_scale_valid": {
+          "name": "education_entries_gpa_scale_valid",
+          "value": "\"education_entries\".\"gpa_scale\" in (4.0, 4.3, 5.0, 10.0)"
+        },
+        "education_entries_gpa_range": {
+          "name": "education_entries_gpa_range",
+          "value": "\"education_entries\".\"gpa\" >= 0 and \"education_entries\".\"gpa\" <= \"education_entries\".\"gpa_scale\""
+        },
+        "education_entries_gpa_with_scale": {
+          "name": "education_entries_gpa_with_scale",
+          "value": "(\"education_entries\".\"gpa\" is null) = (\"education_entries\".\"gpa_scale\" is null)"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.experience_entries": {
+      "name": "experience_entries",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "organization": {
+          "name": "organization",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role_type": {
+          "name": "role_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "start_month": {
+          "name": "start_month",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "end_month": {
+          "name": "end_month",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_current": {
+          "name": "is_current",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "experience_entries_user_id_users_id_fk": {
+          "name": "experience_entries_user_id_users_id_fk",
+          "tableFrom": "experience_entries",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "experience_entries_id_user_id_key": {
+          "name": "experience_entries_id_user_id_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "experience_entries_select_own": {
+          "name": "experience_entries_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"experience_entries\".\"user_id\" = (select auth.uid())"
+        },
+        "experience_entries_insert_own": {
+          "name": "experience_entries_insert_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"experience_entries\".\"user_id\" = (select auth.uid())"
+        },
+        "experience_entries_update_own": {
+          "name": "experience_entries_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"experience_entries\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"experience_entries\".\"user_id\" = (select auth.uid())"
+        },
+        "experience_entries_delete_own": {
+          "name": "experience_entries_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"experience_entries\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "experience_entries_title_length": {
+          "name": "experience_entries_title_length",
+          "value": "length(trim(\"experience_entries\".\"title\")) > 0 and length(\"experience_entries\".\"title\") <= 200"
+        },
+        "experience_entries_organization_length": {
+          "name": "experience_entries_organization_length",
+          "value": "length(trim(\"experience_entries\".\"organization\")) > 0 and length(\"experience_entries\".\"organization\") <= 200"
+        },
+        "experience_entries_role_type_length": {
+          "name": "experience_entries_role_type_length",
+          "value": "length(\"experience_entries\".\"role_type\") <= 50"
+        },
+        "experience_entries_start_month_first": {
+          "name": "experience_entries_start_month_first",
+          "value": "extract(day from \"experience_entries\".\"start_month\") = 1"
+        },
+        "experience_entries_end_month_first": {
+          "name": "experience_entries_end_month_first",
+          "value": "extract(day from \"experience_entries\".\"end_month\") = 1"
+        },
+        "experience_entries_end_after_start": {
+          "name": "experience_entries_end_after_start",
+          "value": "\"experience_entries\".\"end_month\" >= \"experience_entries\".\"start_month\""
+        },
+        "experience_entries_current_xor_end": {
+          "name": "experience_entries_current_xor_end",
+          "value": "\"experience_entries\".\"is_current\" = (\"experience_entries\".\"end_month\" is null)"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.found_jobs": {
+      "name": "found_jobs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "search_id": {
+          "name": "search_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rank": {
+          "name": "rank",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "company": {
+          "name": "company",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "remote": {
+          "name": "remote",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role_kind": {
+          "name": "role_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "posted_at": {
+          "name": "posted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code_score": {
+          "name": "code_score",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fit": {
+          "name": "fit",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "match_level": {
+          "name": "match_level",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "matches": {
+          "name": "matches",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "gaps": {
+          "name": "gaps",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reviewed": {
+          "name": "reviewed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "found_jobs_user_search_rank_idx": {
+          "name": "found_jobs_user_search_rank_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "search_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "rank",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "found_jobs_user_id_users_id_fk": {
+          "name": "found_jobs_user_id_users_id_fk",
+          "tableFrom": "found_jobs",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "found_jobs_search_fk": {
+          "name": "found_jobs_search_fk",
+          "tableFrom": "found_jobs",
+          "tableTo": "job_searches",
+          "columnsFrom": [
+            "search_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "found_jobs_select_own": {
+          "name": "found_jobs_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"found_jobs\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "found_jobs_source_valid": {
+          "name": "found_jobs_source_valid",
+          "value": "\"found_jobs\".\"source\" in ('greenhouse', 'lever', 'remoteok', 'arbeitnow')"
+        },
+        "found_jobs_title_length": {
+          "name": "found_jobs_title_length",
+          "value": "length(trim(\"found_jobs\".\"title\")) > 0 and length(\"found_jobs\".\"title\") <= 300"
+        },
+        "found_jobs_company_length": {
+          "name": "found_jobs_company_length",
+          "value": "length(trim(\"found_jobs\".\"company\")) > 0 and length(\"found_jobs\".\"company\") <= 200"
+        },
+        "found_jobs_location_length": {
+          "name": "found_jobs_location_length",
+          "value": "length(\"found_jobs\".\"location\") <= 200"
+        },
+        "found_jobs_role_kind_valid": {
+          "name": "found_jobs_role_kind_valid",
+          "value": "\"found_jobs\".\"role_kind\" in ('internship', 'part_time', 'full_time', 'contract')"
+        },
+        "found_jobs_url_https": {
+          "name": "found_jobs_url_https",
+          "value": "\"found_jobs\".\"url\" like 'https://%' and length(\"found_jobs\".\"url\") <= 2000"
+        },
+        "found_jobs_description_length": {
+          "name": "found_jobs_description_length",
+          "value": "length(trim(\"found_jobs\".\"description\")) > 0 and length(\"found_jobs\".\"description\") <= 20000"
+        },
+        "found_jobs_code_score_range": {
+          "name": "found_jobs_code_score_range",
+          "value": "\"found_jobs\".\"code_score\" between 0 and 100"
+        },
+        "found_jobs_fit_range": {
+          "name": "found_jobs_fit_range",
+          "value": "\"found_jobs\".\"fit\" between 1 and 8"
+        },
+        "found_jobs_match_level_range": {
+          "name": "found_jobs_match_level_range",
+          "value": "\"found_jobs\".\"match_level\" between 0 and 100"
+        },
+        "found_jobs_matches_array": {
+          "name": "found_jobs_matches_array",
+          "value": "jsonb_typeof(\"found_jobs\".\"matches\") = 'array'"
+        },
+        "found_jobs_gaps_array": {
+          "name": "found_jobs_gaps_array",
+          "value": "jsonb_typeof(\"found_jobs\".\"gaps\") = 'array' and jsonb_array_length(\"found_jobs\".\"gaps\") <= 4"
+        },
+        "found_jobs_reason_length": {
+          "name": "found_jobs_reason_length",
+          "value": "length(\"found_jobs\".\"reason\") <= 300"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.generation_events": {
+      "name": "generation_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "duration_ms": {
+          "name": "duration_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "counts_toward_limit": {
+          "name": "counts_toward_limit",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rejected_count": {
+          "name": "rejected_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "reason_counts": {
+          "name": "reason_counts",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "retried": {
+          "name": "retried",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "prompt_version": {
+          "name": "prompt_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "generation_events_user_started_idx": {
+          "name": "generation_events_user_started_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "started_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "generation_events_user_id_users_id_fk": {
+          "name": "generation_events_user_id_users_id_fk",
+          "tableFrom": "generation_events",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "generation_events_select_own": {
+          "name": "generation_events_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"generation_events\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "generation_events_outcome_valid": {
+          "name": "generation_events_outcome_valid",
+          "value": "\"generation_events\".\"outcome\" in ('started', 'success', 'rejected', 'invalid_output', 'unavailable', 'timeout', 'quota', 'daily_limit')"
+        },
+        "generation_events_rejected_count_valid": {
+          "name": "generation_events_rejected_count_valid",
+          "value": "\"generation_events\".\"rejected_count\" >= 0"
+        },
+        "generation_events_reason_counts_object": {
+          "name": "generation_events_reason_counts_object",
+          "value": "jsonb_typeof(\"generation_events\".\"reason_counts\") = 'object'"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.job_postings": {
+      "name": "job_postings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "board": {
+          "name": "board",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dedupe_key": {
+          "name": "dedupe_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "company": {
+          "name": "company",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "remote": {
+          "name": "remote",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role_kind": {
+          "name": "role_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "posted_at": {
+          "name": "posted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fetched_at": {
+          "name": "fetched_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "job_postings_posted_idx": {
+          "name": "job_postings_posted_idx",
+          "columns": [
+            {
+              "expression": "posted_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "job_postings_source_external_id_key": {
+          "name": "job_postings_source_external_id_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "source",
+            "external_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "job_postings_source_valid": {
+          "name": "job_postings_source_valid",
+          "value": "\"job_postings\".\"source\" in ('greenhouse', 'lever', 'remoteok', 'arbeitnow')"
+        },
+        "job_postings_title_length": {
+          "name": "job_postings_title_length",
+          "value": "length(trim(\"job_postings\".\"title\")) > 0 and length(\"job_postings\".\"title\") <= 300"
+        },
+        "job_postings_company_length": {
+          "name": "job_postings_company_length",
+          "value": "length(trim(\"job_postings\".\"company\")) > 0 and length(\"job_postings\".\"company\") <= 200"
+        },
+        "job_postings_location_length": {
+          "name": "job_postings_location_length",
+          "value": "length(\"job_postings\".\"location\") <= 200"
+        },
+        "job_postings_role_kind_valid": {
+          "name": "job_postings_role_kind_valid",
+          "value": "\"job_postings\".\"role_kind\" in ('internship', 'part_time', 'full_time', 'contract')"
+        },
+        "job_postings_url_https": {
+          "name": "job_postings_url_https",
+          "value": "\"job_postings\".\"url\" like 'https://%' and length(\"job_postings\".\"url\") <= 2000"
+        },
+        "job_postings_description_length": {
+          "name": "job_postings_description_length",
+          "value": "length(trim(\"job_postings\".\"description\")) > 0 and length(\"job_postings\".\"description\") <= 20000"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.job_preferences": {
+      "name": "job_preferences",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "include_remote": {
+          "name": "include_remote",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "remote_only": {
+          "name": "remote_only",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "role_kinds": {
+          "name": "role_kinds",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "job_preferences_user_id_users_id_fk": {
+          "name": "job_preferences_user_id_users_id_fk",
+          "tableFrom": "job_preferences",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "job_preferences_select_own": {
+          "name": "job_preferences_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"job_preferences\".\"user_id\" = (select auth.uid())"
+        },
+        "job_preferences_insert_own": {
+          "name": "job_preferences_insert_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"job_preferences\".\"user_id\" = (select auth.uid())"
+        },
+        "job_preferences_update_own": {
+          "name": "job_preferences_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"job_preferences\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"job_preferences\".\"user_id\" = (select auth.uid())"
+        },
+        "job_preferences_delete_own": {
+          "name": "job_preferences_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"job_preferences\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "job_preferences_location_valid": {
+          "name": "job_preferences_location_valid",
+          "value": "\"job_preferences\".\"location\" = trim(\"job_preferences\".\"location\") and length(\"job_preferences\".\"location\") between 2 and 100"
+        },
+        "job_preferences_role_kinds_valid": {
+          "name": "job_preferences_role_kinds_valid",
+          "value": "\"job_preferences\".\"role_kinds\" <@ array['internship', 'part_time', 'full_time', 'contract']::text[]"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.job_searches": {
+      "name": "job_searches",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "counts_toward_limit": {
+          "name": "counts_toward_limit",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "preferences": {
+          "name": "preferences",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "terms": {
+          "name": "terms",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "source_status": {
+          "name": "source_status",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "candidates_found": {
+          "name": "candidates_found",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "reviewed": {
+          "name": "reviewed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "kept": {
+          "name": "kept",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "rejected": {
+          "name": "rejected",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "rounds": {
+          "name": "rounds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "ai_review": {
+          "name": "ai_review",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'complete'"
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "job_searches_user_started_idx": {
+          "name": "job_searches_user_started_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "started_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "job_searches_user_id_users_id_fk": {
+          "name": "job_searches_user_id_users_id_fk",
+          "tableFrom": "job_searches",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "job_searches_id_user_id_key": {
+          "name": "job_searches_id_user_id_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "job_searches_select_own": {
+          "name": "job_searches_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"job_searches\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "job_searches_status_valid": {
+          "name": "job_searches_status_valid",
+          "value": "\"job_searches\".\"status\" in ('running', 'success', 'partial', 'no_results', 'failed', 'daily_limit')"
+        },
+        "job_searches_ai_review_valid": {
+          "name": "job_searches_ai_review_valid",
+          "value": "\"job_searches\".\"ai_review\" in ('complete', 'partial', 'unavailable')"
+        },
+        "job_searches_counts_valid": {
+          "name": "job_searches_counts_valid",
+          "value": "\"job_searches\".\"candidates_found\" >= 0 and \"job_searches\".\"reviewed\" >= 0 and \"job_searches\".\"kept\" >= 0 and \"job_searches\".\"rejected\" >= 0 and \"job_searches\".\"rounds\" >= 0"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.job_source_state": {
+      "name": "job_source_state",
+      "schema": "",
+      "columns": {
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "board": {
+          "name": "board",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "last_success_at": {
+          "name": "last_success_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_attempt_at": {
+          "name": "last_attempt_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_status": {
+          "name": "last_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "robots_host": {
+          "name": "robots_host",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "robots_body": {
+          "name": "robots_body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "robots_status": {
+          "name": "robots_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "robots_fetched_at": {
+          "name": "robots_fetched_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "job_source_state_pkey": {
+          "name": "job_source_state_pkey",
+          "columns": [
+            "source",
+            "board"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "job_source_state_source_valid": {
+          "name": "job_source_state_source_valid",
+          "value": "\"job_source_state\".\"source\" in ('greenhouse', 'lever', 'remoteok', 'arbeitnow')"
+        },
+        "job_source_state_robots_size": {
+          "name": "job_source_state_robots_size",
+          "value": "octet_length(\"job_source_state\".\"robots_body\") <= 512000"
+        },
+        "job_source_state_robots_status_valid": {
+          "name": "job_source_state_robots_status_valid",
+          "value": "\"job_source_state\".\"robots_status\" in ('ok', 'unavailable', 'unreachable')"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.profile_drafts": {
+      "name": "profile_drafts",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "form_key": {
+          "name": "form_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "profile_drafts_user_id_users_id_fk": {
+          "name": "profile_drafts_user_id_users_id_fk",
+          "tableFrom": "profile_drafts",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "profile_drafts_pkey": {
+          "name": "profile_drafts_pkey",
+          "columns": [
+            "user_id",
+            "form_key"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "profile_drafts_select_own": {
+          "name": "profile_drafts_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"profile_drafts\".\"user_id\" = (select auth.uid())"
+        },
+        "profile_drafts_insert_own": {
+          "name": "profile_drafts_insert_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"profile_drafts\".\"user_id\" = (select auth.uid())"
+        },
+        "profile_drafts_update_own": {
+          "name": "profile_drafts_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"profile_drafts\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"profile_drafts\".\"user_id\" = (select auth.uid())"
+        },
+        "profile_drafts_delete_own": {
+          "name": "profile_drafts_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"profile_drafts\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "profile_drafts_form_key_valid": {
+          "name": "profile_drafts_form_key_valid",
+          "value": "\"profile_drafts\".\"form_key\" ~ '^(contact|tailor|(experience|education|project|course):(new|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}))$'"
+        },
+        "profile_drafts_data_size": {
+          "name": "profile_drafts_data_size",
+          "value": "pg_column_size(\"profile_drafts\".\"data\") <= case when \"profile_drafts\".\"form_key\" = 'tailor' then 65536 else 32768 end"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.profiles": {
+      "name": "profiles",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "preferred_name": {
+          "name": "preferred_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contact_email": {
+          "name": "contact_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "linkedin_url": {
+          "name": "linkedin_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "github_url": {
+          "name": "github_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "website_url": {
+          "name": "website_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "setup_step": {
+          "name": "setup_step",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'contact'"
+        },
+        "skipped_steps": {
+          "name": "skipped_steps",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "profiles_user_id_users_id_fk": {
+          "name": "profiles_user_id_users_id_fk",
+          "tableFrom": "profiles",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "profiles_select_own": {
+          "name": "profiles_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"profiles\".\"user_id\" = (select auth.uid())"
+        },
+        "profiles_insert_own": {
+          "name": "profiles_insert_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"profiles\".\"user_id\" = (select auth.uid())"
+        },
+        "profiles_update_own": {
+          "name": "profiles_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"profiles\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"profiles\".\"user_id\" = (select auth.uid())"
+        },
+        "profiles_delete_own": {
+          "name": "profiles_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"profiles\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "profiles_full_name_length": {
+          "name": "profiles_full_name_length",
+          "value": "length(trim(\"profiles\".\"full_name\")) > 0 and length(\"profiles\".\"full_name\") <= 200"
+        },
+        "profiles_preferred_name_length": {
+          "name": "profiles_preferred_name_length",
+          "value": "length(\"profiles\".\"preferred_name\") <= 200"
+        },
+        "profiles_contact_email_length": {
+          "name": "profiles_contact_email_length",
+          "value": "length(trim(\"profiles\".\"contact_email\")) > 0 and length(\"profiles\".\"contact_email\") <= 254"
+        },
+        "profiles_phone_e164": {
+          "name": "profiles_phone_e164",
+          "value": "\"profiles\".\"phone\" ~ '^\\+[1-9][0-9]{7,14}$'"
+        },
+        "profiles_linkedin_url_length": {
+          "name": "profiles_linkedin_url_length",
+          "value": "length(\"profiles\".\"linkedin_url\") <= 2048"
+        },
+        "profiles_github_url_length": {
+          "name": "profiles_github_url_length",
+          "value": "length(\"profiles\".\"github_url\") <= 2048"
+        },
+        "profiles_website_url_length": {
+          "name": "profiles_website_url_length",
+          "value": "length(\"profiles\".\"website_url\") <= 2048"
+        },
+        "profiles_setup_step_valid": {
+          "name": "profiles_setup_step_valid",
+          "value": "\"profiles\".\"setup_step\" in ('contact', 'experience', 'education', 'projects', 'skills', 'transcript')"
+        },
+        "profiles_skipped_steps_valid": {
+          "name": "profiles_skipped_steps_valid",
+          "value": "\"profiles\".\"skipped_steps\" <@ array['experience', 'education', 'projects', 'skills', 'transcript']::text[]"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.project_entries": {
+      "name": "project_entries",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "start_month": {
+          "name": "start_month",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "end_month": {
+          "name": "end_month",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "project_entries_user_id_users_id_fk": {
+          "name": "project_entries_user_id_users_id_fk",
+          "tableFrom": "project_entries",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "project_entries_id_user_id_key": {
+          "name": "project_entries_id_user_id_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "project_entries_select_own": {
+          "name": "project_entries_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"project_entries\".\"user_id\" = (select auth.uid())"
+        },
+        "project_entries_insert_own": {
+          "name": "project_entries_insert_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"project_entries\".\"user_id\" = (select auth.uid())"
+        },
+        "project_entries_update_own": {
+          "name": "project_entries_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"project_entries\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"project_entries\".\"user_id\" = (select auth.uid())"
+        },
+        "project_entries_delete_own": {
+          "name": "project_entries_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"project_entries\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "project_entries_name_length": {
+          "name": "project_entries_name_length",
+          "value": "length(trim(\"project_entries\".\"name\")) > 0 and length(\"project_entries\".\"name\") <= 200"
+        },
+        "project_entries_role_length": {
+          "name": "project_entries_role_length",
+          "value": "length(\"project_entries\".\"role\") <= 200"
+        },
+        "project_entries_url_length": {
+          "name": "project_entries_url_length",
+          "value": "length(\"project_entries\".\"url\") <= 2048"
+        },
+        "project_entries_start_month_first": {
+          "name": "project_entries_start_month_first",
+          "value": "extract(day from \"project_entries\".\"start_month\") = 1"
+        },
+        "project_entries_end_month_first": {
+          "name": "project_entries_end_month_first",
+          "value": "extract(day from \"project_entries\".\"end_month\") = 1"
+        },
+        "project_entries_end_after_start": {
+          "name": "project_entries_end_after_start",
+          "value": "\"project_entries\".\"end_month\" >= \"project_entries\".\"start_month\""
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.project_skills": {
+      "name": "project_skills",
+      "schema": "",
+      "columns": {
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "skill_id": {
+          "name": "skill_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "project_skills_user_id_users_id_fk": {
+          "name": "project_skills_user_id_users_id_fk",
+          "tableFrom": "project_skills",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "project_skills_project_fk": {
+          "name": "project_skills_project_fk",
+          "tableFrom": "project_skills",
+          "tableTo": "project_entries",
+          "columnsFrom": [
+            "project_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "project_skills_skill_fk": {
+          "name": "project_skills_skill_fk",
+          "tableFrom": "project_skills",
+          "tableTo": "skills",
+          "columnsFrom": [
+            "skill_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "project_skills_pkey": {
+          "name": "project_skills_pkey",
+          "columns": [
+            "project_id",
+            "skill_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "project_skills_select_own": {
+          "name": "project_skills_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"project_skills\".\"user_id\" = (select auth.uid())"
+        },
+        "project_skills_insert_own": {
+          "name": "project_skills_insert_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"project_skills\".\"user_id\" = (select auth.uid())"
+        },
+        "project_skills_update_own": {
+          "name": "project_skills_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"project_skills\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"project_skills\".\"user_id\" = (select auth.uid())"
+        },
+        "project_skills_delete_own": {
+          "name": "project_skills_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"project_skills\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.skills": {
+      "name": "skills",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_key": {
+          "name": "name_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "skills_user_id_users_id_fk": {
+          "name": "skills_user_id_users_id_fk",
+          "tableFrom": "skills",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "skills_id_user_id_key": {
+          "name": "skills_id_user_id_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "user_id"
+          ]
+        },
+        "skills_user_id_name_key_key": {
+          "name": "skills_user_id_name_key_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "name_key"
+          ]
+        }
+      },
+      "policies": {
+        "skills_select_own": {
+          "name": "skills_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"skills\".\"user_id\" = (select auth.uid())"
+        },
+        "skills_insert_own": {
+          "name": "skills_insert_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"skills\".\"user_id\" = (select auth.uid())"
+        },
+        "skills_update_own": {
+          "name": "skills_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"skills\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"skills\".\"user_id\" = (select auth.uid())"
+        },
+        "skills_delete_own": {
+          "name": "skills_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"skills\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "skills_name_length": {
+          "name": "skills_name_length",
+          "value": "length(trim(\"skills\".\"name\")) > 0 and length(\"skills\".\"name\") <= 100"
+        },
+        "skills_name_key_length": {
+          "name": "skills_name_key_length",
+          "value": "length(trim(\"skills\".\"name_key\")) > 0 and length(\"skills\".\"name_key\") <= 100"
+        },
+        "skills_category_length": {
+          "name": "skills_category_length",
+          "value": "length(\"skills\".\"category\") <= 50"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.tailored_resumes": {
+      "name": "tailored_resumes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "company": {
+          "name": "company",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "job_title": {
+          "name": "job_title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "suggested_company": {
+          "name": "suggested_company",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "suggested_job_title": {
+          "name": "suggested_job_title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "job_description": {
+          "name": "job_description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "report": {
+          "name": "report",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fingerprints": {
+          "name": "fingerprints",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "regenerates_id": {
+          "name": "regenerates_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prompt_version": {
+          "name": "prompt_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "saved_at": {
+          "name": "saved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "source_job_title": {
+          "name": "source_job_title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_job_company": {
+          "name": "source_job_company",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_job_url": {
+          "name": "source_job_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_name": {
+          "name": "source_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "tailored_resumes_one_unsaved": {
+          "name": "tailored_resumes_one_unsaved",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "status = 'unsaved'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "tailored_resumes_user_created_idx": {
+          "name": "tailored_resumes_user_created_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "tailored_resumes_user_id_users_id_fk": {
+          "name": "tailored_resumes_user_id_users_id_fk",
+          "tableFrom": "tailored_resumes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tailored_resumes_regenerates_fk": {
+          "name": "tailored_resumes_regenerates_fk",
+          "tableFrom": "tailored_resumes",
+          "tableTo": "tailored_resumes",
+          "columnsFrom": [
+            "regenerates_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "tailored_resumes_id_user_id_key": {
+          "name": "tailored_resumes_id_user_id_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "tailored_resumes_select_own": {
+          "name": "tailored_resumes_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"tailored_resumes\".\"user_id\" = (select auth.uid())"
+        },
+        "tailored_resumes_delete_own": {
+          "name": "tailored_resumes_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"tailored_resumes\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "tailored_resumes_status_valid": {
+          "name": "tailored_resumes_status_valid",
+          "value": "\"tailored_resumes\".\"status\" in ('unsaved', 'saved')"
+        },
+        "tailored_resumes_saved_named": {
+          "name": "tailored_resumes_saved_named",
+          "value": "\"tailored_resumes\".\"status\" = 'unsaved' or (\"tailored_resumes\".\"company\" is not null and \"tailored_resumes\".\"job_title\" is not null)"
+        },
+        "tailored_resumes_company_length": {
+          "name": "tailored_resumes_company_length",
+          "value": "length(trim(\"tailored_resumes\".\"company\")) > 0 and length(\"tailored_resumes\".\"company\") <= 200"
+        },
+        "tailored_resumes_job_title_length": {
+          "name": "tailored_resumes_job_title_length",
+          "value": "length(trim(\"tailored_resumes\".\"job_title\")) > 0 and length(\"tailored_resumes\".\"job_title\") <= 200"
+        },
+        "tailored_resumes_suggested_company_length": {
+          "name": "tailored_resumes_suggested_company_length",
+          "value": "length(\"tailored_resumes\".\"suggested_company\") <= 200"
+        },
+        "tailored_resumes_suggested_job_title_length": {
+          "name": "tailored_resumes_suggested_job_title_length",
+          "value": "length(\"tailored_resumes\".\"suggested_job_title\") <= 200"
+        },
+        "tailored_resumes_job_description_length": {
+          "name": "tailored_resumes_job_description_length",
+          "value": "length(trim(\"tailored_resumes\".\"job_description\")) >= 200 and length(\"tailored_resumes\".\"job_description\") <= 15000"
+        },
+        "tailored_resumes_content_size": {
+          "name": "tailored_resumes_content_size",
+          "value": "pg_column_size(\"tailored_resumes\".\"content\") <= 65536"
+        },
+        "tailored_resumes_report_size": {
+          "name": "tailored_resumes_report_size",
+          "value": "pg_column_size(\"tailored_resumes\".\"report\") <= 32768"
+        },
+        "tailored_resumes_source_job_all_or_none": {
+          "name": "tailored_resumes_source_job_all_or_none",
+          "value": "num_nulls(\"tailored_resumes\".\"source_job_title\", \"tailored_resumes\".\"source_job_company\", \"tailored_resumes\".\"source_job_url\", \"tailored_resumes\".\"source_name\") in (0, 4)"
+        },
+        "tailored_resumes_source_job_title_length": {
+          "name": "tailored_resumes_source_job_title_length",
+          "value": "length(\"tailored_resumes\".\"source_job_title\") <= 300"
+        },
+        "tailored_resumes_source_job_company_length": {
+          "name": "tailored_resumes_source_job_company_length",
+          "value": "length(\"tailored_resumes\".\"source_job_company\") <= 200"
+        },
+        "tailored_resumes_source_job_url_https": {
+          "name": "tailored_resumes_source_job_url_https",
+          "value": "\"tailored_resumes\".\"source_job_url\" like 'https://%' and length(\"tailored_resumes\".\"source_job_url\") <= 2000"
+        },
+        "tailored_resumes_source_name_valid": {
+          "name": "tailored_resumes_source_name_valid",
+          "value": "\"tailored_resumes\".\"source_name\" in ('greenhouse', 'lever', 'remoteok', 'arbeitnow')"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.transcript_courses": {
+      "name": "transcript_courses",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "auth.uid()"
+        },
+        "education_id": {
+          "name": "education_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "term": {
+          "name": "term",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "grade": {
+          "name": "grade",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "credits": {
+          "name": "credits",
+          "type": "numeric(4, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "transcript_courses_user_id_users_id_fk": {
+          "name": "transcript_courses_user_id_users_id_fk",
+          "tableFrom": "transcript_courses",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "transcript_courses_education_fk": {
+          "name": "transcript_courses_education_fk",
+          "tableFrom": "transcript_courses",
+          "tableTo": "education_entries",
+          "columnsFrom": [
+            "education_id",
+            "user_id"
+          ],
+          "columnsTo": [
+            "id",
+            "user_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "transcript_courses_select_own": {
+          "name": "transcript_courses_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"transcript_courses\".\"user_id\" = (select auth.uid())"
+        },
+        "transcript_courses_insert_own": {
+          "name": "transcript_courses_insert_own",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"transcript_courses\".\"user_id\" = (select auth.uid())"
+        },
+        "transcript_courses_update_own": {
+          "name": "transcript_courses_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"transcript_courses\".\"user_id\" = (select auth.uid())",
+          "withCheck": "\"transcript_courses\".\"user_id\" = (select auth.uid())"
+        },
+        "transcript_courses_delete_own": {
+          "name": "transcript_courses_delete_own",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"transcript_courses\".\"user_id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {
+        "transcript_courses_code_length": {
+          "name": "transcript_courses_code_length",
+          "value": "length(\"transcript_courses\".\"code\") <= 20"
+        },
+        "transcript_courses_title_length": {
+          "name": "transcript_courses_title_length",
+          "value": "length(trim(\"transcript_courses\".\"title\")) > 0 and length(\"transcript_courses\".\"title\") <= 200"
+        },
+        "transcript_courses_term_length": {
+          "name": "transcript_courses_term_length",
+          "value": "length(trim(\"transcript_courses\".\"term\")) > 0 and length(\"transcript_courses\".\"term\") <= 50"
+        },
+        "transcript_courses_grade_valid": {
+          "name": "transcript_courses_grade_valid",
+          "value": "\"transcript_courses\".\"grade\" in ('A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F', 'Pass', 'Fail', 'Withdrawn')"
+        },
+        "transcript_courses_credits_range": {
+          "name": "transcript_courses_credits_range",
+          "value": "\"transcript_courses\".\"credits\" >= 0 and \"transcript_courses\".\"credits\" <= 99.99"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "profile_setup_complete": {
+          "name": "profile_setup_complete",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "first_signed_in_at": {
+          "name": "first_signed_in_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "password_set": {
+          "name": "password_set",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "email_verified": {
+          "name": "email_verified",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "password_reset_until": {
+          "name": "password_reset_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "users_id_users_id_fk": {
+          "name": "users_id_users_id_fk",
+          "tableFrom": "users",
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsFrom": [
+            "id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "users_select_own": {
+          "name": "users_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"users\".\"id\" = (select auth.uid())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
