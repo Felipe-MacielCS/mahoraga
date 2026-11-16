@@ -89,6 +89,49 @@ export async function getResume(tx: Tx, id: string): Promise<ResumeRow | null> {
   return raw ? toRow(raw) : null;
 }
 
+export type SavedResumeCard = { id: string; company: string; jobTitle: string; createdAt: Date; fingerprints: Fingerprints };
+
+/**
+ * One page of saved resumes, newest first, with only what the grid shows
+ * (no resume text or job description), plus the total for the page links.
+ * Uses tailored_resumes_user_created_idx.
+ */
+export async function listSavedPage(
+  tx: Tx,
+  requestedPage: number,
+  pageSize: number,
+): Promise<{ items: SavedResumeCard[]; total: number; page: number; pages: number }> {
+  const [{ total }] = await tx.select({ total: count() }).from(tailoredResumes).where(eq(tailoredResumes.status, "saved"));
+  // A page past the end (e.g. after deleting the last resume on it) shows the last page.
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(Math.max(1, Math.floor(requestedPage) || 1), pages);
+  const rows = await tx
+    .select({
+      id: tailoredResumes.id,
+      company: tailoredResumes.company,
+      jobTitle: tailoredResumes.jobTitle,
+      createdAt: tailoredResumes.createdAt,
+      fingerprints: tailoredResumes.fingerprints,
+    })
+    .from(tailoredResumes)
+    .where(eq(tailoredResumes.status, "saved"))
+    .orderBy(desc(tailoredResumes.createdAt), desc(tailoredResumes.id))
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+  return {
+    total,
+    page,
+    pages,
+    items: rows.map((row) => ({
+      id: row.id,
+      company: row.company ?? "",
+      jobTitle: row.jobTitle ?? "",
+      createdAt: row.createdAt,
+      fingerprints: fingerprintsSchema.parse(row.fingerprints),
+    })),
+  };
+}
+
 /** Saved resumes, newest first (FR-030). */
 export async function listSaved(tx: Tx): Promise<ResumeRow[]> {
   const rows = await tx

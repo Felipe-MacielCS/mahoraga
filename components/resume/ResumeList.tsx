@@ -1,14 +1,17 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
+import { ResumeCard, type ResumeCardItem } from "./ResumeCard";
 
-// Saved resumes, newest first (FR-030, US4-2): company, job title, date,
-// and whether the profile changed since (FR-031a).
+// Saved resumes, newest first (FR-030, US4-2), as a grid of up to 12 per page
+// (4 columns by 3 rows on wide screens), with page links below.
 
-export type ResumeListItem = { id: string; company: string; jobTitle: string; createdAt: Date; outOfDate: boolean };
+export type ResumeListItem = ResumeCardItem;
 
-const dateLabel = (date: Date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+export const RESUMES_PER_PAGE = 12;
 
-export function ResumeList({ items }: { items: ResumeListItem[] }) {
+export function ResumeList({ items, page, pages }: { items: ResumeListItem[]; page: number; pages: number }) {
   if (items.length === 0) {
     return (
       <div className="flex max-w-form flex-col gap-3 rounded-md bg-surface-1 p-5">
@@ -22,21 +25,45 @@ export function ResumeList({ items }: { items: ResumeListItem[] }) {
     );
   }
   return (
-    <ul className="m-0 flex max-w-reading list-none flex-col gap-3 p-0">
-      {items.map((item) => (
-        <li key={item.id} className="flex flex-col gap-1 rounded-md bg-surface-1 p-4">
-          <Link
-            href={`/resumes/${item.id}`}
-            className="rounded-sm text-label text-fg-1 underline focus-visible:shadow-focus focus-visible:outline-none"
-          >
-            {item.jobTitle} at {item.company}
-          </Link>
-          <span className="flex flex-wrap items-center gap-3 text-small text-fg-2">
-            <span>Created {dateLabel(item.createdAt)}</span>
-            {item.outOfDate ? <span className="rounded-pill bg-surface-2 px-2 text-fg-1">Out of date</span> : null}
-          </span>
-        </li>
+    <div className="flex flex-col gap-6">
+      <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {items.map((item) => (
+          <ResumeCard key={item.id} item={item} />
+        ))}
+      </ul>
+      {pages > 1 ? <Pagination page={page} pages={pages} /> : null}
+    </div>
+  );
+}
+
+const pageHref = (page: number) => (page === 1 ? "/resumes" : `/resumes?page=${page}`);
+
+function Pagination({ page, pages }: { page: number; pages: number }) {
+  return (
+    <nav aria-label="Resume pages" className="flex flex-wrap items-center justify-center gap-2">
+      {page > 1 ? (
+        <Link href={pageHref(page - 1)} className={buttonClasses("ghost", "sm")}>
+          <ChevronLeft strokeWidth={1.75} aria-hidden="true" />
+          Previous
+        </Link>
+      ) : null}
+      {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+        <Link
+          key={n}
+          href={pageHref(n)}
+          aria-current={n === page ? "page" : undefined}
+          aria-label={`Page ${n}`}
+          className={cn(buttonClasses(n === page ? "primary" : "ghost", "sm"), "w-control-sm px-0")}
+        >
+          {n}
+        </Link>
       ))}
-    </ul>
+      {page < pages ? (
+        <Link href={pageHref(page + 1)} className={buttonClasses("ghost", "sm")}>
+          Next
+          <ChevronRight strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+      ) : null}
+    </nav>
   );
 }
