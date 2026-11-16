@@ -83,7 +83,11 @@ type ReviewParams = {
   timeLeft: () => number;
   /** More candidates when the pool runs out (Arbeitnow's next page); asked once. */
   moreCandidates?: (seenIds: Set<string>) => Promise<Candidate[]>;
+  /** Waits before retrying a round the provider rate-limited (injectable for tests). */
+  sleep?: (ms: number) => Promise<void>;
 };
+
+const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 const unreviewed = (candidate: Candidate): ReviewedJob => ({
   ...candidate,
@@ -122,13 +126,28 @@ export async function reviewCandidates(params: ReviewParams): Promise<ReviewOutc
     const round = pool.slice(next, next + JOB_LIMITS.roundSize);
     rounds += 1;
     const { user, index } = buildReviewInput(params.profile, params.preferences, round, params.now);
-    const answer = await params.client.generateJson({
-      name: "job_review",
-      system: REVIEW_PROMPT,
-      user,
-      schema: reviewSchema,
-      timeoutMs: Math.min(JOB_TIMING.reviewTimeoutMs, Math.max(1_000, params.timeLeft())),
-    });
+    const ask = () =>
+      params.client.generateJson({
+        name: "job_review",
+        system: REVIEW_PROMPT,
+        user,
+        schema: reviewSchema,
+        timeoutMs: Math.min(JOB_TIMING.reviewTimeoutMs, Math.max(1_000, params.timeLeft())),
+      });
+    let answer = await ask();
+    // A per-minute limit (Groq's free tier: 8,000 tokens a minute) says how long
+    // to wait: wait once and retry the round if the budget still allows a round
+    // after the wait. A daily limit asks for far longer and falls through.
+    if (
+      !answer.ok &&
+      answer.code === "QUOTA" &&
+      answer.retryAfterMs !== undefined &&
+      answer.retryAfterMs <= JOB_TIMING.quotaWaitMaxMs &&
+      params.timeLeft() - answer.retryAfterMs >= JOB_TIMING.roundNeedsMs
+    ) {
+      await (params.sleep ?? realSleep)(answer.retryAfterMs);
+      answer = await ask();
+    }
 
     if (!answer.ok) {
       if (answer.code === "INVALID_OUTPUT") {

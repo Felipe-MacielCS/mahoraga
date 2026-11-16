@@ -98,6 +98,42 @@ export function matchesPreferences(posting: Pick<CachedPosting, "location" | "re
   return true;
 }
 
+/** Titles that ask for years of experience: "Senior", "Staff", "Principal", "Lead", "Manager"... */
+const SENIOR_TITLE = /\b(senior|sr\.?|staff|principal|lead|director|head of|vp|vice president|manager|architect|distinguished)\b/i;
+/** Roles that don't count as professional experience for seniority. */
+const NOT_PROFESSIONAL = /intern|co-?op|apprentice|volunteer|student|part[- ]?time|research assistant|teaching assistant/i;
+/** Three years of professional experience: below that, senior titles go to the end. */
+const EXPERIENCED_MONTHS = 36;
+
+const monthIndex = (month: string) => {
+  const [year, m] = month.split("-").map(Number);
+  return year * 12 + (m - 1);
+};
+
+/** Months of professional (not internship, part-time or volunteer) experience in the profile. */
+export function professionalMonths(profile: Pick<ResumeProfile, "experience">, now: Date): number {
+  const current = now.getUTCFullYear() * 12 + now.getUTCMonth();
+  let months = 0;
+  for (const entry of profile.experience) {
+    if (NOT_PROFESSIONAL.test(`${entry.title} ${entry.roleType ?? ""}`)) continue;
+    const end = entry.endMonth ? monthIndex(entry.endMonth) : current;
+    months += Math.max(0, end - monthIndex(entry.startMonth));
+  }
+  return months;
+}
+
+export const isSeniorTitle = (title: string) => SENIOR_TITLE.test(title);
+
+/** Titles open to people starting out: "Intern", "Junior", "New Grad", "Working Student", "Engineer I"... */
+const ENTRY_TITLE =
+  /\b(intern|internship|junior|jr\.?|new grad|graduate|entry[- ]level|early career|working student|werkstudent|trainee|apprentice|apprenticeship|co-?op|campus|university grad)\b/i;
+/** "Software Engineer I" or "Engineer 1": level one, case-sensitive so the pronoun "I" in a title isn't read as a level. */
+const LEVEL_ONE = /\s(?:I|1)(?=$|[\s,\-–(/])/;
+/** An entry-level title only moves ahead when the posting also matches the profile this well. */
+const ENTRY_MIN_SCORE = 50;
+
+export const isEntryTitle = (title: string) => ENTRY_TITLE.test(title) || LEVEL_ONE.test(title);
+
 export function findCandidates(
   postings: readonly CachedPosting[],
   profile: Pick<ResumeProfile, "skills" | "experience" | "education">,
@@ -106,9 +142,19 @@ export function findCandidates(
 ): Candidate[] {
   const terms = buildTerms(profile);
   const oldest = now.getTime() - JOB_LIMITS.maxAgeDays * DAY_MS;
+  // Without three years of professional experience, entry-level titles that
+  // match well come first and senior titles last, so the AI's limited rounds
+  // (about two per search on the free tier) go to jobs the person could get.
+  // The AI still judges each one; code scores are unchanged.
+  const juniorProfile = professionalMonths(profile, now) < EXPERIENCED_MONTHS;
+  const tier = (candidate: Candidate) => {
+    if (!juniorProfile) return 1;
+    if (isSeniorTitle(candidate.title)) return 2;
+    return isEntryTitle(candidate.title) && candidate.codeScore >= ENTRY_MIN_SCORE ? 0 : 1;
+  };
   return dedupe(postings)
     .filter((posting) => posting.postedAt.getTime() >= oldest && matchesPreferences(posting, prefs))
     .map((posting) => ({ ...posting, codeScore: codeScore(posting, terms) }))
     .filter((candidate) => candidate.codeScore > 0)
-    .sort((a, b) => b.codeScore - a.codeScore || b.postedAt.getTime() - a.postedAt.getTime());
+    .sort((a, b) => tier(a) - tier(b) || b.codeScore - a.codeScore || b.postedAt.getTime() - a.postedAt.getTime());
 }

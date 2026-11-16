@@ -41,7 +41,7 @@ export const JOB_LIMITS = {
   maxRounds: 3,
   maxAgeDays: 30,
   descriptionMax: 20_000,
-  reviewExcerpt: 1_500,
+  reviewExcerpt: 900,
   gapsMax: 4,
   gapMax: 120,
   reasonMax: 300,
@@ -59,6 +59,8 @@ export const JOB_TIMING = {
   requestTimeoutMs: 10_000,
   reviewTimeoutMs: 20_000,
   roundNeedsMs: 15_000,
+  /** The longest wait for a per-minute AI limit before retrying a round (only within the budget). */
+  quotaWaitMaxMs: 30_000,
   staleAfterMs: 12 * 3600_000,
   robotsTtlMs: 24 * 3600_000,
   runningStaleMs: 120_000,

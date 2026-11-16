@@ -82,6 +82,12 @@ describe("openai-compatible adapter", () => {
     expect(await client.generateJson(request)).toEqual({ ok: false, code });
   });
 
+  it("passes on how long a 429 asks to wait (retry-after, in seconds)", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 429, headers: { "retry-after": "6.5" } })));
+    expect(await client.generateJson(request)).toEqual({ ok: false, code: "QUOTA", retryAfterMs: 6_500 });
+  });
+
   it("maps a network error to UNAVAILABLE", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
     expect(await client.generateJson(request)).toEqual({ ok: false, code: "UNAVAILABLE" });

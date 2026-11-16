@@ -65,7 +65,7 @@ export function buildReviewInput(
       location: candidate.location,
       remote: candidate.remote,
       roleKind: candidate.roleKind,
-      description: candidate.description.slice(0, JOB_LIMITS.reviewExcerpt),
+      description: reviewExcerpt(candidate.description),
     };
   });
 
@@ -83,4 +83,22 @@ export function buildReviewInput(
   });
   const user = `<profile>\n${profileJson}\n</profile>\n<candidates>\n${JSON.stringify(list)}\n</candidates>`;
   return { user, index };
+}
+
+/** Where a posting's requirements usually start: "Requirements", "What you'll bring", "Qualifications"... */
+const REQUIREMENTS_HEADING =
+  /^.{0,60}\b(requirements|qualifications|what you(?:'|’)?ll (?:need|bring)|what you bring|what we(?:'|’)?re looking for|you (?:have|bring|should have)|about you|who you are|skills|must[- ]haves?|your profile|ihr profil|dein profil)\b.{0,40}$/im;
+
+/**
+ * The part of a posting the AI reads, at most JOB_LIMITS.reviewExcerpt
+ * characters: from the requirements heading when there is one (the opening is
+ * usually about the company), otherwise from the start. Short excerpts keep a
+ * round of 10 within the provider's per-minute token limit.
+ */
+export function reviewExcerpt(description: string): string {
+  const max = JOB_LIMITS.reviewExcerpt;
+  if (description.length <= max) return description;
+  const heading = REQUIREMENTS_HEADING.exec(description);
+  const start = heading && heading.index > 0 ? heading.index : 0;
+  return description.slice(start, start + max).trim();
 }

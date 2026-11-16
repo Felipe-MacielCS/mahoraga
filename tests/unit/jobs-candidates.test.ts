@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTerms, codeScore, findCandidates, type MatchPreferences } from "@/lib/jobs/candidates";
+import { buildTerms, codeScore, findCandidates, isEntryTitle, isSeniorTitle, type MatchPreferences, professionalMonths } from "@/lib/jobs/candidates";
 import type { CachedPosting } from "@/lib/jobs/types";
 import { dedupeKey } from "@/lib/jobs/dedupe";
 import { profileFromFixture } from "../helpers/resume-profile";
@@ -135,5 +135,57 @@ describe("findCandidates", () => {
       expect(ids(["full_time"])).toEqual([full.id, unknown.id].sort());
       expect(ids(["internship", "part_time"])).toEqual([intern.id, unknown.id].sort());
     });
+  });
+});
+
+describe("seniority (ordering only)", () => {
+  const experienced = profileFromFixture("experienced");
+
+  it("counts only professional experience, not internships or part-time work", () => {
+    expect(professionalMonths(student, NOW)).toBeLessThan(36);
+    expect(professionalMonths(experienced, NOW)).toBeGreaterThanOrEqual(36);
+    const internOnly = { experience: [{ ...experienced.experience[0], title: "Software Intern", roleType: "Internship", startMonth: "2015-01", endMonth: null }] };
+    expect(professionalMonths(internOnly, NOW)).toBe(0);
+  });
+
+  it("recognises senior titles", () => {
+    for (const title of ["Senior Software Engineer", "Staff Engineer", "Sr. Developer", "Engineering Manager", "Lead Data Analyst", "Principal Architect"]) {
+      expect(isSeniorTitle(title), title).toBe(true);
+    }
+    for (const title of ["Software Engineering Intern", "Junior Developer", "Data Analyst", "Leadership Program Intern"]) {
+      expect(isSeniorTitle(title), title).toBe(false);
+    }
+  });
+
+  it("recognises entry-level titles, including level one, but not the pronoun I", () => {
+    for (const title of ["Software Engineering Intern", "Junior Developer", "Jr. AI Engineer", "Software Engineer I, Commerce", "Engineer 1", "Working Student – Data", "Analyst, Early Career", "New Grad Software Engineer"]) {
+      expect(isEntryTitle(title), title).toBe(true);
+    }
+    for (const title of ["Software Engineer", "Software Engineer II", "Senior Engineer", "Data Scientist", "Information Security Engineer"]) {
+      expect(isEntryTitle(title), title).toBe(false);
+    }
+  });
+
+  it("puts well-matching entry-level titles first for a junior profile, and weak ones don't jump ahead", () => {
+    const strong = posting({ title: "Full Stack Engineer", description: "TypeScript, React, SQL, Node.js, PostgreSQL, Python and Git." });
+    const intern = posting({ title: "Software Engineering Intern", description: "TypeScript, React and SQL." });
+    const weakIntern = posting({ title: "Marketing Intern", description: "Some Git." });
+    const order = findCandidates([strong, weakIntern, intern], student, anyPrefs, NOW).map((c) => c.id);
+    expect(order[0]).toBe(intern.id);
+    expect(order.indexOf(strong.id)).toBeLessThan(order.indexOf(weakIntern.id));
+  });
+
+  it("ranks senior titles last for a profile without three years of professional experience, without changing their score", () => {
+    const senior = posting({ title: "Senior TypeScript Engineer", description: "TypeScript, React, SQL and Node.js every day." });
+    const junior = posting({ title: "Software Engineer", description: "Build things with TypeScript." });
+    const forStudent = findCandidates([senior, junior], student, anyPrefs, NOW);
+    expect(forStudent.map((c) => c.id)).toEqual([junior.id, senior.id]);
+    expect(forStudent[1].codeScore).toBe(codeScore(senior, buildTerms(student)));
+    // The same skills with over three years of professional work: ranked by score alone.
+    const seasoned = { ...student, experience: experienced.experience };
+    expect(professionalMonths(seasoned, NOW)).toBeGreaterThanOrEqual(36);
+    const forSeasoned = findCandidates([senior, junior], seasoned, anyPrefs, NOW);
+    expect(forSeasoned).toHaveLength(2);
+    expect(forSeasoned.map((c) => c.codeScore)).toEqual([...forSeasoned.map((c) => c.codeScore)].sort((a, b) => b - a));
   });
 });
