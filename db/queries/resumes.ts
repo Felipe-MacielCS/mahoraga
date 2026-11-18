@@ -33,7 +33,24 @@ export type ResumeRow = {
   promptVersion: string;
   model: string;
   createdAt: Date;
+  /** Feature 004: the found job this resume was made for (a snapshot), or null. */
+  sourceJob: SourceJob | null;
 };
+
+/** Feature 004 (research.md §R8): title, company, posting link and source of a found job. */
+export type SourceJob = { title: string; company: string; url: string; source: string };
+
+function sourceJobOf(raw: { sourceJobTitle: string | null; sourceJobCompany: string | null; sourceJobUrl: string | null; sourceName: string | null }): SourceJob | null {
+  if (!raw.sourceJobTitle || !raw.sourceJobCompany || !raw.sourceJobUrl || !raw.sourceName) return null;
+  return { title: raw.sourceJobTitle, company: raw.sourceJobCompany, url: raw.sourceJobUrl, source: raw.sourceName };
+}
+
+const sourceJobColumns = (job: SourceJob | null) => ({
+  sourceJobTitle: job?.title ?? null,
+  sourceJobCompany: job?.company ?? null,
+  sourceJobUrl: job?.url ?? null,
+  sourceName: job?.source ?? null,
+});
 
 type RawRow = typeof tailoredResumes.$inferSelect;
 
@@ -54,6 +71,7 @@ function toRow(raw: RawRow): ResumeRow {
     promptVersion: raw.promptVersion,
     model: raw.model,
     createdAt: raw.createdAt,
+    sourceJob: sourceJobOf(raw),
   };
 }
 
@@ -69,6 +87,49 @@ export async function getResume(tx: Tx, id: string): Promise<ResumeRow | null> {
   if (!isUuid(id)) return null;
   const [raw] = await tx.select().from(tailoredResumes).where(eq(tailoredResumes.id, id)).limit(1);
   return raw ? toRow(raw) : null;
+}
+
+export type SavedResumeCard = { id: string; company: string; jobTitle: string; createdAt: Date; fingerprints: Fingerprints };
+
+/**
+ * One page of saved resumes, newest first, with only what the grid shows
+ * (no resume text or job description), plus the total for the page links.
+ * Uses tailored_resumes_user_created_idx.
+ */
+export async function listSavedPage(
+  tx: Tx,
+  requestedPage: number,
+  pageSize: number,
+): Promise<{ items: SavedResumeCard[]; total: number; page: number; pages: number }> {
+  const [{ total }] = await tx.select({ total: count() }).from(tailoredResumes).where(eq(tailoredResumes.status, "saved"));
+  // A page past the end (e.g. after deleting the last resume on it) shows the last page.
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(Math.max(1, Math.floor(requestedPage) || 1), pages);
+  const rows = await tx
+    .select({
+      id: tailoredResumes.id,
+      company: tailoredResumes.company,
+      jobTitle: tailoredResumes.jobTitle,
+      createdAt: tailoredResumes.createdAt,
+      fingerprints: tailoredResumes.fingerprints,
+    })
+    .from(tailoredResumes)
+    .where(eq(tailoredResumes.status, "saved"))
+    .orderBy(desc(tailoredResumes.createdAt), desc(tailoredResumes.id))
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+  return {
+    total,
+    page,
+    pages,
+    items: rows.map((row) => ({
+      id: row.id,
+      company: row.company ?? "",
+      jobTitle: row.jobTitle ?? "",
+      createdAt: row.createdAt,
+      fingerprints: fingerprintsSchema.parse(row.fingerprints),
+    })),
+  };
 }
 
 /** Saved resumes, newest first (FR-030). */
@@ -98,15 +159,17 @@ export type NewResume = {
   regeneratesId: string | null;
   promptVersion: string;
   model: string;
+  sourceJob?: SourceJob | null;
 };
 
 /** Replaces the user's unsaved resume with a new one (FR-004a). Returns its id. */
 export async function upsertUnsaved(userId: string, resume: NewResume): Promise<string> {
+  const { sourceJob, ...rest } = resume;
   return adminDb.transaction(async (tx) => {
     await tx.delete(tailoredResumes).where(and(eq(tailoredResumes.userId, userId), eq(tailoredResumes.status, "unsaved")));
     const [row] = await tx
       .insert(tailoredResumes)
-      .values({ userId, status: "unsaved", ...resume })
+      .values({ userId, status: "unsaved", ...rest, ...sourceJobColumns(sourceJob ?? null) })
       .returning({ id: tailoredResumes.id });
     return row.id;
   });
@@ -147,6 +210,8 @@ export async function saveUnsaved(
           promptVersion: row.promptVersion,
           model: row.model,
           createdAt: row.createdAt,
+          // Feature 004: the regeneration's found job (kept from the resume it regenerates).
+          ...sourceJobColumns(sourceJobOf(row)),
           updatedAt: now,
         })
         .where(

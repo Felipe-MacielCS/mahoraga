@@ -81,6 +81,10 @@
   --spacing-field: 44px;
   --spacing-control-lg: 48px;
   --spacing-header: 72px;
+  /* What a page that fills the window gets below TopNav: the viewport minus TopNav, main's
+     pt-6 and a 32px bottom gap (the page pulls in main's pb-8 with -mb-6). The jobs page
+     fills it with a fixed search panel and a scrolling list (feature 004). */
+  --spacing-main-fill: calc(100dvh - var(--spacing-header) - var(--spacing-6) - var(--spacing-6));
   --spacing-btn-x: 18px;
   --spacing-field-x: 14px;
   --spacing-watermark: 760px; /* the wheel beside the auth form */

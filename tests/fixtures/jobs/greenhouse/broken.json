@@ -1,0 +1,53 @@
+{
+  "jobs": [
+    {
+      "id": 1101,
+      "absolute_url": "https://job-boards.greenhouse.io/examplerobotics/jobs/1101",
+      "location": {
+        "name": "Example City"
+      },
+      "first_published": "{{iso:-1}}",
+      "content": "x"
+    },
+    {
+      "id": 1102,
+      "title": "No URL",
+      "location": {
+        "name": "Example City"
+      },
+      "first_published": "{{iso:-1}}",
+      "content": "x"
+    },
+    {
+      "id": 1103,
+      "title": "Bad date",
+      "absolute_url": "https://job-boards.greenhouse.io/examplerobotics/jobs/1103",
+      "location": {
+        "name": "Example City"
+      },
+      "first_published": "not a date",
+      "updated_at": "also not",
+      "content": "x"
+    },
+    {
+      "id": 1104,
+      "title": "Plain http",
+      "absolute_url": "http://job-boards.greenhouse.io/examplerobotics/jobs/1104",
+      "location": {
+        "name": "Example City"
+      },
+      "first_published": "{{iso:-1}}",
+      "content": "x"
+    },
+    {
+      "id": 1105,
+      "title": "Empty description",
+      "absolute_url": "https://job-boards.greenhouse.io/examplerobotics/jobs/1105",
+      "location": {
+        "name": "Example City"
+      },
+      "first_published": "{{iso:-1}}",
+      "content": "&lt;script&gt;only()&lt;/script&gt;"
+    }
+  ]
+}

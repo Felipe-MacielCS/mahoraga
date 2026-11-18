@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildAiInput } from "@/lib/resume/ai-input";
-import { verifyEntries, verifySummary } from "@/lib/resume/verify";
+import { cleanOutput, stripRefMarkers, verifyEntries, verifySummary } from "@/lib/resume/verify";
 import { profileFromFixture } from "../helpers/resume-profile";
 
 // research.md §R4, Principle I, FR-007 to FR-009, FR-014, FR-015: one case per reason code.
@@ -136,5 +136,39 @@ describe("verifySummary", () => {
     expect(verifySummary([{ text: "No sources here", sources: [] }], index).rejected[0].reasons).toContain("NO_SOURCE");
     expect(verifySummary([{ text: "I build tools", sources: ["a4"] }], index).rejected[0].reasons).toContain("PRONOUN");
     expect(verifySummary([{ text: "Built tools", sources: ["a99"] }], index).rejected[0].reasons).toContain("UNKNOWN_SOURCE");
+  });
+});
+
+// The real provider wrote "(a6)" at the end of every bullet, and the number and
+// tool-name checks rejected them all. Markers are stripped before checking.
+describe("stripRefMarkers and cleanOutput", () => {
+  it("removes citation markers in any of the shapes the model writes", () => {
+    expect(stripRefMarkers("Fixed 15 bugs reported by the operations team (a6).")).toBe("Fixed 15 bugs reported by the operations team.");
+    expect(stripRefMarkers("Fixed 15 bugs (a6, a7)")).toBe("Fixed 15 bugs");
+    expect(stripRefMarkers("Fixed 15 bugs [a6]")).toBe("Fixed 15 bugs");
+    expect(stripRefMarkers("Fixed 15 bugs (sources: a6; a7).")).toBe("Fixed 15 bugs.");
+  });
+
+  it("leaves ordinary parentheses and numbers alone", () => {
+    expect(stripRefMarkers("Built a check-in form (React) used at 2 clinics")).toBe("Built a check-in form (React) used at 2 clinics");
+    expect(stripRefMarkers("Raised coverage to 80% (from 40%)")).toBe("Raised coverage to 80% (from 40%)");
+  });
+
+  it("a bullet with a marker passes once cleaned, and the marker is gone", () => {
+    const output = {
+      analysis: { company: null, jobTitle: null, asksForGpa: false, requirements: [] },
+      summary: [{ text: "Student developer (a6).", sources: ["a6"] }],
+      entries: [{ ref: "x2", rank: 1, bullets: [{ text: "Fixed 15 bugs reported by the operations team (a6).", sources: ["a6"] }] }],
+      skills: [],
+      courses: [],
+      suggestions: ["Add the tools you used (p1)."],
+    };
+    expect(verifyEntries(output.entries, index).rejected[0]?.reasons).toContain("NUMBER_NOT_IN_SOURCE");
+    const cleaned = cleanOutput(output);
+    const result = verifyEntries(cleaned.entries, index);
+    expect(result.rejected).toEqual([]);
+    expect(result.entries[0].bullets[0].text).toBe("Fixed 15 bugs reported by the operations team.");
+    expect(cleaned.summary[0].text).toBe("Student developer.");
+    expect(cleaned.suggestions[0]).toBe("Add the tools you used.");
   });
 });

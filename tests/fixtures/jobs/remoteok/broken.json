@@ -1,0 +1,42 @@
+[
+  {
+    "legal": "notice"
+  },
+  {
+    "id": "2101",
+    "epoch": "{{s:-1}}",
+    "company": "Example Cloud",
+    "description": "x",
+    "url": "https://remoteok.com/remote-jobs/2101"
+  },
+  {
+    "id": "2102",
+    "epoch": "{{s:-1}}",
+    "position": "No company",
+    "description": "x",
+    "url": "https://remoteok.com/remote-jobs/2102"
+  },
+  {
+    "id": "2103",
+    "epoch": "{{s:-1}}",
+    "position": "No URL",
+    "company": "Example Cloud",
+    "description": "x"
+  },
+  {
+    "id": "2104",
+    "epoch": "soon",
+    "position": "Bad date",
+    "company": "Example Cloud",
+    "description": "x",
+    "url": "https://remoteok.com/remote-jobs/2104"
+  },
+  {
+    "id": "2105",
+    "epoch": "{{s:-1}}",
+    "position": "Plain http",
+    "company": "Example Cloud",
+    "description": "x",
+    "url": "http://remoteok.com/remote-jobs/2105"
+  }
+]

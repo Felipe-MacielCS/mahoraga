@@ -58,7 +58,8 @@ test("US4-2 to US4-5: list, open, rename and delete saved resumes", async ({ pag
   await expect(items.nth(0)).toContainText(/Created \w{3} \d{1,2}, \d{4}/);
 
   // US4-3: the resume, its report and its job description.
-  await items.nth(1).getByRole("link").click();
+  // Each card has the title link (it opens the resume) and Download (feature 004 grid).
+  await items.nth(1).getByRole("link", { name: /Security/ }).first().click();
   await expect(resumePreview(page)).toBeVisible();
   await expect(page.getByRole("region", { name: "Match report" })).toContainText("CompTIA Security+");
   // Earlier routes can stay in the DOM, hidden, so look only at what is visible.

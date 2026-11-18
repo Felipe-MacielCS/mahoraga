@@ -29,6 +29,12 @@ One row per resume. A user has at most one `unsaved` row (their latest generatio
 | `created_at` | timestamptz, not null | when this content was generated |
 | `saved_at` | timestamptz | set when saved; the list sorts by `created_at` desc |
 | `updated_at` | timestamptz, not null | |
+| `source_job_title` | text | *added by feature 004*: the found job this resume was made for, ≤ 300 |
+| `source_job_company` | text | *004*: ≤ 200 |
+| `source_job_url` | text | *004*: the original posting, `https://` only |
+| `source_name` | text | *004*: `greenhouse`, `lever`, `remoteok` or `arbeitnow` |
+
+The four `source_*` columns are all null or all set. They are a snapshot of the found job, not a foreign key, because a user's found jobs are replaced by their next search and the resume must keep its "Made for" link (004 research.md §R8). Saving and regenerating keep them.
 
 **Constraints**
 
@@ -36,6 +42,7 @@ One row per resume. A user has at most one `unsaved` row (their latest generatio
 - `check (status = 'unsaved' or (company is not null and job_title is not null))`, plus length checks
 - unique partial index `tailored_resumes_one_unsaved` on `(user_id) where status = 'unsaved'`
 - unique `(id, user_id)`
+- *004*: `check` that the four `source_*` columns are all null or all set, and `source_job_url like 'https://%'`
 
 **RLS**: `tailored_resumes_select_own` (select) and `tailored_resumes_delete_own` (delete), both `user_id = (select auth.uid())`. **No insert or update policy.**
 

@@ -52,3 +52,6 @@ next-env.d.ts
 
 # design source archive
 /design/*.zip
+
+# Per-scenario fake job source overrides written by e2e tests (feature 004)
+tests/fixtures/jobs/fake-sources.local.json

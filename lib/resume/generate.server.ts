@@ -2,7 +2,7 @@ import "server-only";
 import { withRls } from "@/db/client";
 import { finishGeneration, startGeneration, type FinishDetails } from "@/db/queries/generation-events";
 import { loadProfileForResume } from "@/db/queries/resume-profile";
-import { upsertUnsaved } from "@/db/queries/resumes";
+import { type SourceJob, upsertUnsaved } from "@/db/queries/resumes";
 import { type AiFailureCode, configuredModel, getAiClient } from "@/lib/ai";
 import { buildAiInput, buildRetryInput, type RefIndex } from "./ai-input";
 import { assembleResume } from "./assemble";
@@ -15,7 +15,16 @@ import { hasAccomplishments } from "./profile";
 import { PROMPT_VERSION, SYSTEM_PROMPT } from "./prompt";
 import { buildReport } from "./report";
 import { fail, type ResumeResult } from "./result";
-import { countReasons, type DraftBullet, type DraftEntry, type Rejection, verifyEntries, verifySummary } from "./verify";
+import {
+  cleanOutput,
+  countReasons,
+  type DraftBullet,
+  type DraftEntry,
+  type Rejection,
+  stripRefMarkers,
+  verifyEntries,
+  verifySummary,
+} from "./verify";
 
 // The whole generation (contracts/resume-actions.md "Generation pipeline"):
 // profile check, daily limit, one AI call, the truthfulness check, one retry
@@ -56,7 +65,7 @@ async function retryRejected(
   for (const entry of entries) {
     const bullets = result.data.replacements
       .filter((r) => r.entry === entry.ref)
-      .map(({ text, sources }) => ({ text, sources }));
+      .map(({ text, sources }) => ({ text: stripRefMarkers(text), sources }));
     if (bullets.length === 0) continue;
     const checked = verifyEntries([{ ref: entry.ref, rank: entry.rank, bullets }], context.index, verbCounts);
     verbCounts = checked.verbCounts;
@@ -64,7 +73,7 @@ async function retryRejected(
     rejected.push(...checked.rejected);
   }
   const summaryRetry = verifySummary(
-    result.data.replacements.filter((r) => r.entry === "summary").map(({ text, sources }) => ({ text, sources })),
+    result.data.replacements.filter((r) => r.entry === "summary").map(({ text, sources }) => ({ text: stripRefMarkers(text), sources })),
     context.index,
   );
   rejected.push(...summaryRetry.rejected);
@@ -92,7 +101,7 @@ export async function generateResumeFor(
   user: { id: string },
   accessToken: string,
   jobDescription: string,
-  options: { regeneratesId?: string } = {},
+  options: { regeneratesId?: string; sourceJob?: SourceJob | null } = {},
 ): Promise<ResumeResult<{ id: string }>> {
   const profile = await withRls(accessToken, loadProfileForResume);
   if (!profile.setupComplete || !profile.contact || !hasAccomplishments(profile)) return fail("PROFILE_INCOMPLETE");
@@ -122,28 +131,31 @@ export async function generateResumeFor(
       await finish({ outcome: OUTCOME_FOR[answer.code], rejectedCount: 0, reasonCounts: {}, retried: false });
       return fail(answer.code === "INVALID_OUTPUT" ? "AI_INCOMPLETE" : "AI_UNAVAILABLE");
     }
+    const output = cleanOutput(answer.data);
 
-    const verified = await verifyWithRetry(answer.data, message, index, timeLeft);
+    const verified = await verifyWithRetry(output, message, index, timeLeft);
     const counts = { rejectedCount: verified.rejected.length, reasonCounts: countReasons(verified.rejected), retried: verified.retried };
     if (!verified.entries.some((entry) => entry.bullets.length > 0)) {
       await finish({ outcome: "rejected", ...counts });
       return fail("GENERATION_REJECTED");
     }
 
-    const assembled = assembleResume({ output: answer.data, entries: verified.entries, summary: verified.summary, index, profile, now });
+    const assembled = assembleResume({ output, entries: verified.entries, summary: verified.summary, index, profile, now });
     // Trim to one page, then fill the page with more of the user's own content (FR-016, FR-016a).
     const measure = (content: typeof assembled.content) => measureFill(content, contact);
     const fitted = await fitToOnePage(assembled.content, assembled.meta, async (content) => (await measure(content)).pages);
     const filled = await fillPage({ content: fitted.content, meta: assembled.meta, profile, index, now, measure });
-    const report = { ...buildReport(answer.data), ...(filled.pageNotFull ? { pageNotFull: true } : {}) };
+    const report = { ...buildReport(output),...(filled.pageNotFull ? { pageNotFull: true } : {}) };
     const id = await upsertUnsaved(user.id, {
       jobDescription,
-      suggestedCompany: answer.data.analysis.company?.trim().slice(0, 200) || null,
-      suggestedJobTitle: answer.data.analysis.jobTitle?.trim().slice(0, 200) || null,
+      // Feature 004: a resume made from a found job takes the job's own company and title.
+      suggestedCompany: (options.sourceJob?.company ?? answer.data.analysis.company)?.trim().slice(0, 200) || null,
+      suggestedJobTitle: (options.sourceJob?.title ?? answer.data.analysis.jobTitle)?.trim().slice(0, 200) || null,
       content: filled.content,
       report,
       fingerprints: fingerprintsFor(filled.content, profile),
       regeneratesId: options.regeneratesId ?? null,
+      sourceJob: options.sourceJob ?? null,
       promptVersion: PROMPT_VERSION,
       model: answer.model,
     });

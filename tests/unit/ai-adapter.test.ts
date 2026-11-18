@@ -82,6 +82,12 @@ describe("openai-compatible adapter", () => {
     expect(await client.generateJson(request)).toEqual({ ok: false, code });
   });
 
+  it("passes on how long a 429 asks to wait (retry-after, in seconds)", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 429, headers: { "retry-after": "6.5" } })));
+    expect(await client.generateJson(request)).toEqual({ ok: false, code: "QUOTA", retryAfterMs: 6_500 });
+  });
+
   it("maps a network error to UNAVAILABLE", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
     expect(await client.generateJson(request)).toEqual({ ok: false, code: "UNAVAILABLE" });
@@ -148,5 +154,56 @@ describe("strict-mode JSON schema", () => {
   it("makes optional properties nullable", () => {
     const json = toStrictJsonSchema(schema) as { properties: { note: { anyOf?: unknown[]; type?: unknown } } };
     expect(JSON.stringify(json.properties.note)).toContain("null");
+  });
+});
+
+// Feature 004 (contracts/job-review.md): the model override and the fake
+// adapter's job_review answers.
+describe("getAiClient model override", () => {
+  it("uses the given model instead of AI_MODEL, with the same provider", async () => {
+    vi.stubEnv("AI_PROVIDER", "fake");
+    vi.stubEnv("AI_MODEL", "tailor-model");
+    const { getAiClient } = await import("@/lib/ai");
+    expect((await getAiClient()).model).toBe("tailor-model");
+    expect((await getAiClient({ model: "review-model" })).model).toBe("review-model");
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("fake adapter job_review", () => {
+  const reviewRequest = (candidates: { ref: string; description: string }[], extra = "") => ({
+    name: "job_review",
+    system: "x",
+    user: `<profile>\n{"skills":[{"ref":"s1","name":"TypeScript"}]}${extra}\n</profile>\n<candidates>\n${JSON.stringify(candidates)}\n</candidates>`,
+    schema: z.strictObject({
+      reviews: z.array(
+        z.strictObject({ ref: z.string(), keep: z.boolean(), fit: z.number(), matches: z.array(z.string()), gaps: z.array(z.string()), reason: z.string() }),
+      ),
+    }),
+    timeoutMs: 1_000,
+  });
+
+  it("keeps every candidate except FAKE_REVIEW: reject, with FAKE_FIT or 6 and match s1", async () => {
+    const { createFakeClient } = await import("@/lib/ai/fake");
+    const result = await createFakeClient("fake-model").generateJson(
+      reviewRequest([
+        { ref: "j1", description: "FAKE_FIT: 8\nGood job." },
+        { ref: "j2", description: "FAKE_REVIEW: reject\nBad job." },
+        { ref: "j3", description: "Plain job." },
+      ]),
+    );
+    if (!result.ok) throw new Error(result.code);
+    expect(result.data.reviews.map((r) => [r.ref, r.keep, r.fit])).toEqual([
+      ["j1", true, 8],
+      ["j2", false, 6],
+      ["j3", true, 6],
+    ]);
+    expect(result.data.reviews[0].matches).toEqual(["s1"]);
+  });
+
+  it("keeps the FAKE_SCENARIO meaning anywhere in the request", async () => {
+    const { createFakeClient } = await import("@/lib/ai/fake");
+    const result = await createFakeClient("fake-model").generateJson(reviewRequest([{ ref: "j1", description: "FAKE_SCENARIO: quota" }]));
+    expect(result).toEqual({ ok: false, code: "QUOTA" });
   });
 });

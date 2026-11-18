@@ -40,3 +40,24 @@ export function aiEnv(): AiEnv {
   });
   return cachedAiEnv;
 }
+
+// Job matching (feature 004, research.md §R2, §R6). Parsed only when a search
+// runs. `fake` serves saved fixtures (tests/fixtures/jobs) instead of the
+// network; every test suite uses it. The review has its own model so its
+// per-minute quota is separate from tailoring's.
+const jobsSchema = z.object({
+  JOB_SOURCES: z.enum(["live", "fake"]).default("live"),
+  JOBS_AI_MODEL: z.string().min(1).default("openai/gpt-oss-20b"),
+});
+
+export type JobsEnv = z.infer<typeof jobsSchema>;
+
+let cachedJobsEnv: JobsEnv | undefined;
+
+export function jobsEnv(): JobsEnv {
+  cachedJobsEnv ??= parseEnv(jobsSchema, {
+    JOB_SOURCES: process.env.JOB_SOURCES || undefined,
+    JOBS_AI_MODEL: process.env.JOBS_AI_MODEL || undefined,
+  });
+  return cachedJobsEnv;
+}

@@ -2,7 +2,7 @@
 // Copied verbatim from the contract. Any change to the text bumps
 // PROMPT_VERSION, updates the contract, and is checked with npm run eval:tailor.
 
-export const PROMPT_VERSION = "tailor-3";
+export const PROMPT_VERSION = "tailor-4";
 
 export const SYSTEM_PROMPT = `You are Mahoraga's resume-tailoring engine. You receive:
 
@@ -50,6 +50,8 @@ summary and suggestions.
 - Each bullet rewrites one or more accomplishments of the SAME entry and
   lists their refs in "sources". Never combine accomplishments from two
   entries.
+- Refs go only in "sources". Never write a ref (a1, x1, ...) or any
+  citation inside a bullet, summary sentence or suggestion.
 - Pattern: action verb + what was done + how (tools, methods) + outcome or
   scope. One idea, at most about 2 lines.
 - Past tense for ended entries, present tense for current ones. No "I",

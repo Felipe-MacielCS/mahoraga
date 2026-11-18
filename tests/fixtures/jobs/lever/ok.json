@@ -1,0 +1,71 @@
+[
+  {
+    "id": "aaaaaaaa-0000-4000-8000-000000000001",
+    "text": "Software Engineering Intern",
+    "hostedUrl": "https://jobs.lever.co/examplehealth/aaaaaaaa-0000-4000-8000-000000000001",
+    "applyUrl": "https://jobs.lever.co/examplehealth/aaaaaaaa-0000-4000-8000-000000000001/apply",
+    "createdAt": "{{ms:-2}}",
+    "workplaceType": "onsite",
+    "categories": {
+      "commitment": "Internship",
+      "location": "Example City, EX",
+      "team": "Engineering"
+    },
+    "descriptionPlain": "Example Health Labs builds scheduling software for clinics.\nYou will work with TypeScript and SQL.",
+    "lists": [
+      {
+        "text": "What you'll do",
+        "content": "<li>Build features in React</li><li>Write tests</li>"
+      },
+      {
+        "text": "Nice to have",
+        "content": "<li>PostgreSQL</li>"
+      }
+    ],
+    "additionalPlain": "This is a 12-week paid internship."
+  },
+  {
+    "id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "text": "Data Analyst",
+    "hostedUrl": "https://jobs.lever.co/examplehealth/aaaaaaaa-0000-4000-8000-000000000002",
+    "createdAt": "{{ms:-4}}",
+    "workplaceType": "remote",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "Anywhere"
+    },
+    "descriptionPlain": "Analyze clinic usage data with SQL and Python.",
+    "lists": [],
+    "additionalPlain": ""
+  },
+  {
+    "id": "aaaaaaaa-0000-4000-8000-000000000003",
+    "text": "Office Manager",
+    "hostedUrl": "https://jobs.lever.co/examplehealth/aaaaaaaa-0000-4000-8000-000000000003",
+    "createdAt": "{{ms:-60}}",
+    "workplaceType": "onsite",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "Example City, EX"
+    },
+    "descriptionPlain": "Old posting.",
+    "lists": []
+  },
+  {
+    "id": "aaaaaaaa-0000-4000-8000-000000000004",
+    "text": "Contract Web Developer",
+    "hostedUrl": "https://jobs.lever.co/examplehealth/aaaaaaaa-0000-4000-8000-000000000004",
+    "createdAt": "{{ms:-1}}",
+    "workplaceType": "hybrid",
+    "categories": {
+      "location": "Example City, EX"
+    },
+    "descriptionPlain": "Short contract building our marketing site.",
+    "lists": [
+      {
+        "text": "Stack",
+        "content": "<p>Join our &quot;Platform&quot; team &amp; build tools.</p><script>alert(\"x\")</script><ul><li>Write TypeScript &#8211; daily</li><li>Query SQL databases</li></ul><style>p{color:red}</style><p>Caf&eacute; on site.</p>"
+      }
+    ]
+  }
+]

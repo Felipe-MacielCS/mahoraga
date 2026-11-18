@@ -23,6 +23,9 @@ jobs:
       # Scripted AI answers (lib/ai/fake.ts); CI never calls a real provider.
       AI_PROVIDER: fake
       AI_MODEL: fake-model
+      # Saved job-board fixtures (feature 004); CI never fetches a live job source.
+      JOB_SOURCES: fake
+      JOBS_AI_MODEL: fake-model
     steps:
       - uses: actions/checkout@v4
 

@@ -15,9 +15,17 @@ const responseSchema = z.object({
 });
 
 /** Logs a failure as plain text: our code, the HTTP status and the provider's error code, never any content. */
-function failure(code: AiFailureCode, status?: number, providerCode?: string): { ok: false; code: AiFailureCode } {
-  console.warn(`ai request failed: ${code}${status ? ` (HTTP ${status})` : ""}${providerCode ? ` [${providerCode}]` : ""}`);
-  return { ok: false, code };
+function failure(code: AiFailureCode, status?: number, providerCode?: string, retryAfterMs?: number): { ok: false; code: AiFailureCode; retryAfterMs?: number } {
+  console.warn(
+    `ai request failed: ${code}${status ? ` (HTTP ${status})` : ""}${providerCode ? ` [${providerCode}]` : ""}${retryAfterMs !== undefined ? ` retry after ${retryAfterMs} ms` : ""}`,
+  );
+  return retryAfterMs === undefined ? { ok: false, code } : { ok: false, code, retryAfterMs };
+}
+
+/** The wait a 429 asks for: `retry-after` in seconds (Groq sends it for per-minute limits). */
+export function retryAfterMs(headers: Headers): number | undefined {
+  const seconds = Number(headers.get("retry-after"));
+  return Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds * 1000) : undefined;
 }
 
 const errorSchema = z.object({ error: z.object({ code: z.string().optional() }).optional() });
@@ -79,7 +87,7 @@ export function createOpenAiCompatibleClient(config: { baseUrl: string; apiKey: 
       }
 
       try {
-        if (response.status === 429) return failure("QUOTA", 429, await providerCode(response));
+        if (response.status === 429) return failure("QUOTA", 429, await providerCode(response), retryAfterMs(response.headers));
         if (!response.ok) {
           return failure(response.status === 400 ? "INVALID_OUTPUT" : "UNAVAILABLE", response.status, await providerCode(response));
         }
