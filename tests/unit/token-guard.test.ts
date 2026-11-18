@@ -24,7 +24,7 @@ export function findTokenViolations(source: string, scope: Scope): string[] {
 }
 
 const scopes: Array<[Scope, string[]]> = [
-  ["screen", ["app/**/*.tsx", "components/auth/**/*.tsx", "components/profile/**/*.tsx"]],
+  ["screen", ["app/**/*.tsx", "components/auth/**/*.tsx", "components/profile/**/*.tsx", "components/resume/**/*.tsx"]],
   ["ui", ["components/ui/**/*.tsx"]],
 ];
 

@@ -1,0 +1,92 @@
+{
+  "contact": {
+    "fullName": "Jordan Sample",
+    "preferredName": null,
+    "contactEmail": "jordan.sample@example.test",
+    "phone": "+15550100199",
+    "linkedinUrl": "https://linkedin.com/in/jordan-sample-example",
+    "githubUrl": "https://github.com/jordan-sample-example",
+    "websiteUrl": "https://jordan-sample.example.test"
+  },
+  "experience": [
+    {
+      "title": "IT Support Assistant",
+      "organization": "Example State University Help Desk",
+      "roleType": "Part-time",
+      "startMonth": "2025-09-01",
+      "endMonth": null,
+      "isCurrent": true,
+      "accomplishments": [
+        "Resolved hardware and software tickets for 40 students and staff each week using a ticketing system",
+        "Wrote 12 how-to guides for the help desk knowledge base",
+        "Set up and imaged laptops for new staff using Windows deployment tools"
+      ]
+    },
+    {
+      "title": "Software Engineering Intern",
+      "organization": "Sample Logistics Co",
+      "roleType": "Internship",
+      "startMonth": "2025-06-01",
+      "endMonth": "2025-08-01",
+      "isCurrent": false,
+      "accomplishments": [
+        "Built an internal dashboard in React and TypeScript that cut weekly report preparation from 3 hours to 30 minutes",
+        "Wrote unit tests with Jest for the shipment tracking service",
+        "Fixed 15 bugs reported by the operations team"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Campus Events Finder",
+      "role": "Team lead",
+      "startMonth": "2025-01-01",
+      "endMonth": "2025-05-01",
+      "url": "https://github.com/jordan-sample-example/events",
+      "accomplishments": [
+        "Led a team of 4 students to build a web app that lists campus events",
+        "Designed the PostgreSQL schema and REST API in Node.js"
+      ],
+      "skills": ["TypeScript", "PostgreSQL", "Node.js"]
+    },
+    {
+      "name": "Budget Tracker",
+      "role": null,
+      "startMonth": "2024-09-01",
+      "endMonth": "2024-12-01",
+      "url": null,
+      "accomplishments": ["Built a personal budgeting app in Python with charts of monthly spending"],
+      "skills": ["Python"]
+    }
+  ],
+  "education": [
+    {
+      "school": "Example State University",
+      "credential": "Bachelor of Science",
+      "fieldOfStudy": "Computer Science",
+      "startMonth": "2023-08-01",
+      "endMonth": "2027-05-01",
+      "gpa": 3.6,
+      "gpaScale": 4.0,
+      "honors": "Dean's List",
+      "courses": [
+        { "code": "CS 2100", "title": "Data Structures", "term": "Fall 2024", "grade": "A", "credits": 3 },
+        { "code": "MATH 2200", "title": "Discrete Mathematics", "term": "Fall 2024", "grade": "B+", "credits": 3 },
+        { "code": "CS 3400", "title": "Computer Networks", "term": "Fall 2025", "grade": null, "credits": 3 },
+        { "code": "CS 3500", "title": "Operating Systems", "term": "Fall 2025", "grade": null, "credits": 3 },
+        { "code": "CS 3200", "title": "Database Systems", "term": "Spring 2025", "grade": "A-", "credits": 3 },
+        { "code": "CS 3300", "title": "Software Engineering", "term": "Spring 2025", "grade": "A", "credits": 3 }
+      ]
+    }
+  ],
+  "skills": [
+    { "name": "TypeScript", "category": "Languages" },
+    { "name": "Python", "category": "Languages" },
+    { "name": "JavaScript", "category": "Languages" },
+    { "name": "SQL", "category": "Languages" },
+    { "name": "React", "category": "Frameworks & Tools" },
+    { "name": "Node.js", "category": "Frameworks & Tools" },
+    { "name": "PostgreSQL", "category": "Frameworks & Tools" },
+    { "name": "Git", "category": "Frameworks & Tools" }
+  ]
+}

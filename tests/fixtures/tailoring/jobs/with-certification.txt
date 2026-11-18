@@ -1,0 +1,13 @@
+Example Security Partners - Junior Security Analyst
+
+Join our security operations center as a Junior Security Analyst. You will monitor alerts, investigate incidents, and help harden our clients' networks.
+
+Requirements
+- CompTIA Security+ certification required
+- Must be authorized to work in the US without sponsorship
+- Experience with network troubleshooting
+- Familiarity with SIEM tools such as Splunk
+
+Preferred
+- Python scripting for automation
+- Experience writing documentation

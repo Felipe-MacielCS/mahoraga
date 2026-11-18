@@ -1,0 +1,160 @@
+{
+  "analysis": {
+    "company": "Acme Robotics",
+    "jobTitle": "Software Engineering Intern",
+    "asksForGpa": false,
+    "requirements": [
+      {
+        "text": "Currently pursuing a degree in Computer Science or a related field",
+        "kind": "hard",
+        "category": "education",
+        "evidence": "strong",
+        "refs": [
+          "d1"
+        ]
+      },
+      {
+        "text": "Experience with TypeScript or JavaScript",
+        "kind": "required",
+        "category": "skill",
+        "evidence": "strong",
+        "refs": [
+          "a4",
+          "s1"
+        ]
+      },
+      {
+        "text": "Must be able to work on-site in Example City",
+        "kind": "hard",
+        "category": "location",
+        "evidence": "none",
+        "refs": []
+      },
+      {
+        "text": "Familiarity with SQL databases",
+        "kind": "preferred",
+        "category": "skill",
+        "evidence": "strong",
+        "refs": [
+          "a8",
+          "s4"
+        ]
+      },
+      {
+        "text": "Experience with Docker",
+        "kind": "preferred",
+        "category": "skill",
+        "evidence": "none",
+        "refs": []
+      }
+    ]
+  },
+  "summary": [
+    {
+      "text": "Computer Science student with internship experience building React and TypeScript tools and leading a 4-person student project",
+      "sources": [
+        "a4",
+        "a7"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "ref": "x2",
+      "rank": 1,
+      "bullets": [
+        {
+          "text": "Built an internal React and TypeScript dashboard that cut weekly report preparation from 3 hours to 30 minutes",
+          "sources": [
+            "a4"
+          ]
+        },
+        {
+          "text": "Wrote Jest unit tests for the shipment tracking service",
+          "sources": [
+            "a5"
+          ]
+        },
+        {
+          "text": "Fixed 15 bugs reported by the operations team",
+          "sources": [
+            "a6"
+          ]
+        },
+        {
+          "text": "Shipped a reporting feature used across the company",
+          "sources": [
+            "a99"
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p1",
+      "rank": 2,
+      "bullets": [
+        {
+          "text": "Led a team of 4 students building a web app that lists campus events",
+          "sources": [
+            "a7"
+          ]
+        },
+        {
+          "text": "Designed the PostgreSQL schema and REST API in Node.js",
+          "sources": [
+            "a8"
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "x1",
+      "rank": 3,
+      "bullets": [
+        {
+          "text": "Resolve hardware and software tickets for 40 students and staff each week",
+          "sources": [
+            "a1"
+          ]
+        },
+        {
+          "text": "Wrote 12 how-to guides for the help desk knowledge base",
+          "sources": [
+            "a2"
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "p2",
+      "rank": 4,
+      "bullets": [
+        {
+          "text": "Created a Python budgeting app with charts of monthly spending",
+          "sources": [
+            "a9"
+          ]
+        }
+      ]
+    }
+  ],
+  "skills": [
+    "s1",
+    "s3",
+    "s5",
+    "s6",
+    "s4",
+    "s7",
+    "s2",
+    "s8"
+  ],
+  "courses": [
+    "c1",
+    "c6",
+    "c5",
+    "c3"
+  ],
+  "suggestions": [
+    "If you have used Docker in a project, add it to that project's skills"
+  ]
+}

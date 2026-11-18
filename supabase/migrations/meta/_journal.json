@@ -29,6 +29,13 @@
       "when": 1793664997252,
       "tag": "20261103001637_profile_deferrable_positions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794167235616,
+      "tag": "20261108194715_resume_tables",
+      "breakpoints": true
     }
   ]
 }

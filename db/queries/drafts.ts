@@ -1,7 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { fail, fromZodError, ok, type ProfileResult } from "@/lib/profile/result";
-import { type DraftValues, draftValuesSchema, type EntryKind, parseFormKey } from "@/lib/profile/schemas";
+import { type DraftValues, draftValuesSchema, type EntryKind, parseFormKey, tailorDraftSchema } from "@/lib/profile/schemas";
 import type { Tx } from "../client";
 import { profileDrafts } from "../schema";
 import { entryTables } from "./entry-tables";
@@ -17,11 +17,14 @@ async function ownsEntry(tx: Tx, kind: EntryKind, id: string): Promise<boolean> 
   return rows.length > 0;
 }
 
+/** The job description draft (feature 003) is one long field; every other form uses the lenient record. */
+const schemaFor = (formKey: string) => (formKey === "tailor" ? tailorDraftSchema : draftValuesSchema);
+
 /** The saved draft for a form, or null. */
 export async function getDraft(tx: Tx, formKey: string): Promise<DraftValues | null> {
   const [row] = await tx.select({ data: profileDrafts.data }).from(profileDrafts).where(eq(profileDrafts.formKey, formKey));
   if (!row) return null;
-  const parsed = draftValuesSchema.safeParse(row.data);
+  const parsed = schemaFor(formKey).safeParse(row.data);
   return parsed.success ? parsed.data : null;
 }
 
@@ -32,9 +35,9 @@ export async function getDraft(tx: Tx, formKey: string): Promise<DraftValues | n
 export async function saveDraft(tx: Tx, formKey: string, values: unknown): Promise<ProfileResult> {
   const key = parseFormKey(formKey);
   if (!key) return fail("NOT_FOUND");
-  if (key.kind !== "contact" && key.id !== null && !(await ownsEntry(tx, key.kind, key.id))) return fail("NOT_FOUND");
+  if ("id" in key && key.id !== null && !(await ownsEntry(tx, key.kind, key.id))) return fail("NOT_FOUND");
 
-  const parsed = draftValuesSchema.safeParse(values);
+  const parsed = schemaFor(formKey).safeParse(values);
   if (!parsed.success) return fromZodError(parsed.error);
 
   const now = new Date();

@@ -13,9 +13,12 @@
     "test:int": "vitest run --project integration",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:reset": "supabase db reset"
+    "db:reset": "supabase db reset",
+    "eval:tailor": "vitest run --config vitest.eval.config.ts",
+    "seed:demo": "node scripts/seed-demo.mts"
   },
   "dependencies": {
+    "@react-pdf/renderer": "4.9.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
     "drizzle-orm": "^0.45.4",
