@@ -39,6 +39,14 @@ test("the list and a description page fit 360 px, with one h1 and 44 px buttons"
   await openJob(page, "Software Engineering Intern");
   expect(await overflowing(page)).toEqual([]);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+
+  // The top bar keeps room to spare: it also fits 320 px. Text widths differ a
+  // little between Windows and Linux, and 360 px alone once passed on Windows
+  // but overflowed on CI.
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await overflowing(page)).toEqual([]);
+  await expect(page.getByRole("link", { name: "Jobs", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 });
 
 test("on a wide screen the page fits the window: the list scrolls on its own beside a search panel that stays put", async ({ page }) => {

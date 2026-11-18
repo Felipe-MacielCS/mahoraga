@@ -10,7 +10,7 @@ import { Logo } from "@/components/ui/Logo";
 export function TopNav({ email }: { email: string }) {
   return (
     <header className="flex h-header shrink-0 items-center gap-4 bg-surface-2 px-5 md:gap-7 md:px-8 lg:px-9">
-      <Logo />
+      <Logo compact />
       <div className="ml-auto flex items-center gap-3">
         {/* Job matching (feature 004, contracts/routes.md "Navigation"), before Resumes. */}
         <Link href="/jobs" className="rounded-sm text-label text-fg-1 focus-visible:shadow-focus focus-visible:outline-none">
