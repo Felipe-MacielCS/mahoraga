@@ -61,3 +61,12 @@ export function jobsEnv(): JobsEnv {
   });
   return cachedJobsEnv;
 }
+
+/**
+ * The per-day caps on job searches and resume generations, or no cap at all
+ * when NO_DAILY_LIMITS=true (set on the hosted app for demos; tests and local
+ * runs leave it unset, so they keep the real limits).
+ */
+export function dailyLimit(limit: number): number {
+  return process.env.NO_DAILY_LIMITS === "true" ? Number.POSITIVE_INFINITY : limit;
+}

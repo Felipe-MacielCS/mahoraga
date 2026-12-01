@@ -1,4 +1,5 @@
 import "server-only";
+import { dailyLimit } from "@/lib/env.server";
 import { and, asc, count, desc, eq, gte, lt, ne, notExists, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
@@ -54,7 +55,7 @@ export type StartResult = { ok: true; searchId: string } | { ok: false; code: "S
  * is still running, or when 5 counted searches ran today (recording a
  * `daily_limit` row that doesn't count); otherwise records a `running` search.
  */
-export async function startSearch(userId: string, preferences: Preferences, limit: number = JOB_LIMITS.searchesPerDay): Promise<StartResult> {
+export async function startSearch(userId: string, preferences: Preferences, limit: number = dailyLimit(JOB_LIMITS.searchesPerDay)): Promise<StartResult> {
   return adminDb.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${userId}::text, 4))`);
     const runningSince = new Date(Date.now() - JOB_TIMING.runningStaleMs);
@@ -336,7 +337,7 @@ export async function getFoundJob(tx: Tx, id: string): Promise<FoundJob | null> 
 }
 
 /** For "Searches left today" (read under RLS). */
-export async function searchesLeftToday(tx: Tx, limit: number = JOB_LIMITS.searchesPerDay): Promise<number> {
+export async function searchesLeftToday(tx: Tx, limit: number = dailyLimit(JOB_LIMITS.searchesPerDay)): Promise<number> {
   const [{ used }] = await tx
     .select({ used: count() })
     .from(jobSearches)

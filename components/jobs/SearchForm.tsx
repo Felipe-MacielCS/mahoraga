@@ -84,7 +84,9 @@ export function SearchForm({ preferences, searchesLeft, disabled }: Props) {
         <Button type="submit" variant="secondary" size="lg" formAction={save} disabled={searching || saving}>
           Save preferences
         </Button>
-        <span className="text-small text-fg-2">{searchesLeft === 1 ? "1 search left today" : `${searchesLeft} searches left today`}</span>
+        {Number.isFinite(searchesLeft) ? (
+          <span className="text-small text-fg-2">{searchesLeft === 1 ? "1 search left today" : `${searchesLeft} searches left today`}</span>
+        ) : null}
       </div>
       {searching ? (
         <div className="flex items-center gap-3">

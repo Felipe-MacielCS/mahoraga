@@ -6,7 +6,7 @@ import { adminClient } from "./supabase.ts";
 // test user through the service role, and marks setup complete. Used by the
 // resume integration and e2e suites. All content is invented (Constitution V).
 
-type Fixture = {
+export type ProfileFixture = {
   contact: Record<string, string | null>;
   experience: { title: string; organization: string; roleType: string | null; startMonth: string; endMonth: string | null; isCurrent: boolean; accomplishments: string[] }[];
   projects: { name: string; role: string | null; startMonth: string | null; endMonth: string | null; url: string | null; accomplishments: string[]; skills: string[] }[];
@@ -33,7 +33,12 @@ async function insert<T>(table: string, rows: Record<string, unknown> | Record<s
 }
 
 export async function seedProfile(userId: string, name: "student" | "experienced" | "full"): Promise<void> {
-  const fixture: Fixture = JSON.parse(readFileSync(path.join("tests", "fixtures", "tailoring", "profiles", `${name}.json`), "utf8"));
+  const fixture: ProfileFixture = JSON.parse(readFileSync(path.join("tests", "fixtures", "tailoring", "profiles", `${name}.json`), "utf8"));
+  await seedProfileData(userId, fixture);
+}
+
+/** Inserts the given profile for a user and marks setup complete. */
+export async function seedProfileData(userId: string, fixture: ProfileFixture): Promise<void> {
   const admin = adminClient();
   const c = fixture.contact;
 

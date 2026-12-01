@@ -63,9 +63,11 @@ export function JobDescriptionForm({ initial, hasResume, generationsLeft }: Prop
         <Button type="submit" disabled={pending || generationsLeft === 0}>
           {hasResume ? "Generate again" : "Generate resume"}
         </Button>
-        <span className="text-small text-fg-2">
-          {generationsLeft === 1 ? "1 generation left today" : `${generationsLeft} generations left today`}
-        </span>
+        {Number.isFinite(generationsLeft) ? (
+          <span className="text-small text-fg-2">
+            {generationsLeft === 1 ? "1 generation left today" : `${generationsLeft} generations left today`}
+          </span>
+        ) : null}
         <DraftStatus status={draft.status} />
       </div>
       {pending ? (

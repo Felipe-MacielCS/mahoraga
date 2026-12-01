@@ -5,7 +5,8 @@ import { publicEnv } from "@/lib/env";
 /**
  * Refreshes the Supabase session cookies for this request and returns the
  * verified JWT claims (null when signed out). This is the optimistic check;
- * the signed-in layout re-checks with getUser().
+ * the signed-in layout re-checks with getUser(). `response()` returns the
+ * latest response, since signing out on the client rewrites its cookies.
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -25,5 +26,5 @@ export async function updateSession(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getClaims();
-  return { response, claims: data?.claims ?? null };
+  return { supabase, response: () => response, claims: data?.claims ?? null };
 }
