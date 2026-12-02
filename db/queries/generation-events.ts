@@ -1,4 +1,5 @@
 import "server-only";
+import { dailyLimit } from "@/lib/env.server";
 import { and, count, eq, gte, sql } from "drizzle-orm";
 import {
   COUNTED_OUTCOMES,
@@ -31,7 +32,7 @@ type StartResult = { ok: true; eventId: string; remaining: number } | { ok: fals
 export async function startGeneration(
   userId: string,
   meta: { promptVersion: string; model: string },
-  limit: number = TAILOR_LIMITS.generationsPerDay,
+  limit: number = dailyLimit(TAILOR_LIMITS.generationsPerDay),
 ): Promise<StartResult> {
   return adminDb.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${userId}::text, 0))`);
@@ -86,7 +87,7 @@ export async function finishGeneration(eventId: string, userId: string, details:
 }
 
 /** How many generations the signed-in user has left today (read under RLS). */
-export async function generationsLeftToday(accessToken: string, limit: number = TAILOR_LIMITS.generationsPerDay): Promise<number> {
+export async function generationsLeftToday(accessToken: string, limit: number = dailyLimit(TAILOR_LIMITS.generationsPerDay)): Promise<number> {
   const [{ used }] = await withRls(accessToken, (tx) =>
     tx
       .select({ used: count() })

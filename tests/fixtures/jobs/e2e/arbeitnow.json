@@ -1,0 +1,57 @@
+{
+  "data": [
+    {
+      "slug": "werkstudent-software-example-gmbh-7001",
+      "company_name": "Example GmbH",
+      "title": "Werkstudent Software Development",
+      "description": "<p>Support our team with Python, SQL and Git.</p><p>\n\nAbout the team: we are a small, friendly group that values clear writing, careful reviews and steady delivery. You will pair with a mentor, join planning, and ship work to real users every week. We offer flexible hours, a learning budget and a calm, respectful workplace for everyone who joins us.</p>",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/example-gmbh/werkstudent-software-example-gmbh-7001",
+      "tags": [
+        "Software"
+      ],
+      "job_types": [
+        "Werkstudent"
+      ],
+      "location": "Example Town",
+      "created_at": "{{s:-2}}"
+    },
+    {
+      "slug": "pflegefachkraft-example-klinik-7002",
+      "company_name": "Example Klinik",
+      "title": "Pflegefachkraft (Nurse)",
+      "description": "<p>Patient care in our ward. Nursing credential required.</p><p>\n\nAbout the team: we are a small, friendly group that values clear writing, careful reviews and steady delivery. You will pair with a mentor, join planning, and ship work to real users every week. We offer flexible hours, a learning budget and a calm, respectful workplace for everyone who joins us.</p>",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/example-klinik/pflegefachkraft-example-klinik-7002",
+      "tags": [
+        "Healthcare"
+      ],
+      "job_types": [
+        "Full Time"
+      ],
+      "location": "Example Town",
+      "created_at": "{{s:-2}}"
+    },
+    {
+      "slug": "part-time-web-developer-example-gmbh-7003",
+      "company_name": "Example GmbH",
+      "title": "Part-time Web Developer",
+      "description": "<p>Maintain our JavaScript site, 20 hours a week.</p><p>\n\nAbout the team: we are a small, friendly group that values clear writing, careful reviews and steady delivery. You will pair with a mentor, join planning, and ship work to real users every week. We offer flexible hours, a learning budget and a calm, respectful workplace for everyone who joins us.</p>",
+      "remote": true,
+      "url": "https://www.arbeitnow.com/jobs/companies/example-gmbh/part-time-web-developer-example-gmbh-7003",
+      "tags": [],
+      "job_types": [
+        "Teilzeitbeschäftigung"
+      ],
+      "location": "Example Town",
+      "created_at": "{{s:-3}}"
+    }
+  ],
+  "links": {
+    "next": "https://www.arbeitnow.com/api/job-board-api?page=2"
+  },
+  "meta": {
+    "current_page": 1,
+    "per_page": 100
+  }
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "last_updated": "{{s:0}}",
+    "legal": "API Terms of Service: Please link back (with follow, and without nofollow!) to the URL on Remote OK and mention Remote OK as a source."
+  },
+  {
+    "slug": "remote-software-engineering-intern-example-cloud-2001",
+    "id": "2001",
+    "epoch": "{{s:-1}}",
+    "date": "{{iso:-1}}",
+    "company": "Example Cloud",
+    "position": "Software Engineering Intern",
+    "tags": [
+      "dev",
+      "typescript",
+      "internship"
+    ],
+    "description": "<p>Remote internship working on our TypeScript API.</p>",
+    "location": "Worldwide",
+    "url": "https://remoteok.com/remote-jobs/remote-software-engineering-intern-example-cloud-2001"
+  },
+  {
+    "slug": "remote-backend-engineer-example-cloud-2002",
+    "id": "2002",
+    "epoch": "{{s:-3}}",
+    "date": "{{iso:-3}}",
+    "company": "Example Cloud",
+    "position": "Backend Engineer",
+    "tags": [
+      "dev",
+      "node",
+      "full time"
+    ],
+    "description": "<p>Build services in Node.js.</p>",
+    "location": "",
+    "url": "https://remoteok.com/remote-jobs/remote-backend-engineer-example-cloud-2002"
+  },
+  {
+    "slug": "remote-designer-example-cloud-2003",
+    "id": "2003",
+    "epoch": "{{s:-50}}",
+    "date": "{{iso:-50}}",
+    "company": "Example Cloud",
+    "position": "Designer",
+    "tags": [
+      "design"
+    ],
+    "description": "<p>Old.</p>",
+    "location": "Worldwide",
+    "url": "https://remoteok.com/remote-jobs/remote-designer-example-cloud-2003"
+  },
+  {
+    "slug": "remote-platform-engineer-example-cloud-2004",
+    "id": "2004",
+    "epoch": "{{s:-2}}",
+    "date": "{{iso:-2}}",
+    "company": "Example Cloud",
+    "position": "Platform Engineer",
+    "tags": [
+      "dev"
+    ],
+    "description": "<p>Join our &quot;Platform&quot; team &amp; build tools.</p><script>alert(\"x\")</script><ul><li>Write TypeScript &#8211; daily</li><li>Query SQL databases</li></ul><style>p{color:red}</style><p>Caf&eacute; on site.</p>",
+    "location": "Worldwide",
+    "url": "https://remoteok.com/remote-jobs/remote-platform-engineer-example-cloud-2004"
+  }
+]

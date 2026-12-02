@@ -136,7 +136,8 @@ export async function regenerateResume(_prev: ResumeFormState, formData: FormDat
   try {
     const saved = await withRls(accessToken, (tx) => resumes.getResume(tx, id));
     if (!saved || saved.status !== "saved") return fail("NOT_FOUND");
-    const result = await generateResumeFor(user, accessToken, saved.jobDescription, { regeneratesId: saved.id });
+    // Feature 004: a resume made from a found job keeps that job through regeneration.
+    const result = await generateResumeFor(user, accessToken, saved.jobDescription, { regeneratesId: saved.id, sourceJob: saved.sourceJob });
     if (result.ok) refresh();
     return result.ok ? { ok: true, data: result.data } : result;
   } catch (cause) {

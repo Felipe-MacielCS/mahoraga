@@ -15,6 +15,8 @@
     "db:generate": "drizzle-kit generate",
     "db:reset": "supabase db reset",
     "eval:tailor": "vitest run --config vitest.eval.config.ts",
+    "eval:jobs": "vitest run --config vitest.jobs.config.ts --disableConsoleIntercept scripts/eval-jobs.eval.ts",
+    "check:job-sources": "vitest run --config vitest.jobs.config.ts --disableConsoleIntercept scripts/check-job-sources.eval.ts",
     "seed:demo": "node scripts/seed-demo.mts"
   },
   "dependencies": {
@@ -23,10 +25,11 @@
     "@supabase/supabase-js": "^2.118.0",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.61.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "postgres": "^3.4.9",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "robots-parser": "3.0.1",
     "server-only": "^0.0.1",
     "unpdf": "1.9.1",
     "zod": "^4.6.7"
@@ -40,7 +43,7 @@
     "dotenv": "^18.0.9",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.4.6",
     "supabase": "^2.122.0",
     "tailwindcss": "^4",
     "typescript": "^5",

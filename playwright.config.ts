@@ -24,7 +24,8 @@ export default defineConfig({
     // before running the e2e suite.
     reuseExistingServer: false,
     timeout: 240_000,
-    // Scripted AI answers only, even when .env.local has a real key.
-    env: { AI_PROVIDER: "fake", AI_MODEL: "fake-model" },
+    // Scripted AI answers and saved job-board fixtures only, even when
+    // .env.local has a real key or JOB_SOURCES=live.
+    env: { AI_PROVIDER: "fake", AI_MODEL: "fake-model", JOB_SOURCES: "fake", JOBS_AI_MODEL: "fake-model" },
   },
 });

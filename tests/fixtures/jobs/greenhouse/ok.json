@@ -1,0 +1,54 @@
+{
+  "jobs": [
+    {
+      "id": 1001,
+      "title": "Software Engineering Intern",
+      "absolute_url": "https://job-boards.greenhouse.io/examplerobotics/jobs/1001",
+      "location": {
+        "name": "Example City, EX"
+      },
+      "first_published": "{{iso:-2}}",
+      "updated_at": "{{iso:-1}}",
+      "content": "&lt;h2&gt;About the role&lt;/h2&gt;&lt;p&gt;Example Robotics is hiring a Software Engineering Intern for summer.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Build features in TypeScript and React&lt;/li&gt;&lt;li&gt;Write SQL queries against PostgreSQL&lt;/li&gt;&lt;/ul&gt;",
+      "company_name": "Example Robotics",
+      "departments": []
+    },
+    {
+      "id": 1002,
+      "title": "Customer Support Engineer",
+      "absolute_url": "https://job-boards.greenhouse.io/examplerobotics/jobs/1002",
+      "location": {
+        "name": "Remote - US"
+      },
+      "first_published": "{{iso:-5}}",
+      "updated_at": "{{iso:-5}}",
+      "content": "&lt;p&gt;Help customers configure Example Robotics devices remotely.&lt;/p&gt;&lt;p&gt;Python scripting is a plus.&lt;/p&gt;",
+      "company_name": "Example Robotics"
+    },
+    {
+      "id": 1003,
+      "title": "Mechanical Engineer",
+      "absolute_url": "https://job-boards.greenhouse.io/examplerobotics/jobs/1003",
+      "location": {
+        "name": "Example City, EX"
+      },
+      "first_published": "{{iso:-45}}",
+      "updated_at": "{{iso:-40}}",
+      "content": "&lt;p&gt;This posting is old and must be dropped.&lt;/p&gt;"
+    },
+    {
+      "id": 1004,
+      "title": "Platform Engineer",
+      "absolute_url": "https://job-boards.greenhouse.io/examplerobotics/jobs/1004",
+      "location": {
+        "name": "Example City, EX"
+      },
+      "first_published": "{{iso:-3}}",
+      "updated_at": "{{iso:-3}}",
+      "content": "&lt;p&gt;Join our &amp;quot;Platform&amp;quot; team &amp;amp; build tools.&lt;/p&gt;&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;&lt;ul&gt;&lt;li&gt;Write TypeScript &amp;#8211; daily&lt;/li&gt;&lt;li&gt;Query SQL databases&lt;/li&gt;&lt;/ul&gt;&lt;style&gt;p{color:red}&lt;/style&gt;&lt;p&gt;Caf&amp;eacute; on site.&lt;/p&gt;"
+    }
+  ],
+  "meta": {
+    "total": 4
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$comment": "JOB_SOURCES=fake (contracts/job-sources.md §Fixtures): which robots file each host gets, the fake company boards, and the feed file served for each source. All content is invented. Tests may write fake-sources.local.json (gitignored) with the same keys to override hosts for one scenario.",
+  "hosts": {
+    "boards-api.greenhouse.io": "robots-allow.txt",
+    "api.lever.co": "robots-allow.txt",
+    "remoteok.com": "robots-allow.txt",
+    "www.arbeitnow.com": "robots-allow.txt"
+  },
+  "boards": {
+    "greenhouse": [{ "token": "examplerobotics", "name": "Example Robotics" }],
+    "lever": [{ "token": "examplehealth", "name": "Example Health Labs" }]
+  },
+  "feeds": {
+    "greenhouse": "e2e/greenhouse.json",
+    "lever": "e2e/lever.json",
+    "remoteok": "e2e/remoteok.json",
+    "arbeitnow": "e2e/arbeitnow.json"
+  }
+}

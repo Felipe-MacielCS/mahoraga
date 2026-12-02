@@ -1,0 +1,40 @@
+[
+  {
+    "id": "bbbbbbbb-0000-4000-8000-000000000001",
+    "hostedUrl": "https://jobs.lever.co/examplehealth/b1",
+    "createdAt": "{{ms:-1}}",
+    "categories": {},
+    "descriptionPlain": "x"
+  },
+  {
+    "id": "bbbbbbbb-0000-4000-8000-000000000002",
+    "text": "No URL",
+    "createdAt": "{{ms:-1}}",
+    "categories": {},
+    "descriptionPlain": "x"
+  },
+  {
+    "id": "bbbbbbbb-0000-4000-8000-000000000003",
+    "text": "Bad date",
+    "hostedUrl": "https://jobs.lever.co/examplehealth/b3",
+    "createdAt": "yesterday",
+    "categories": {},
+    "descriptionPlain": "x"
+  },
+  {
+    "id": "bbbbbbbb-0000-4000-8000-000000000004",
+    "text": "Plain http",
+    "hostedUrl": "http://jobs.lever.co/examplehealth/b4",
+    "createdAt": "{{ms:-1}}",
+    "categories": {},
+    "descriptionPlain": "x"
+  },
+  {
+    "id": "bbbbbbbb-0000-4000-8000-000000000005",
+    "text": "Future",
+    "hostedUrl": "https://jobs.lever.co/examplehealth/b5",
+    "createdAt": "{{ms:5}}",
+    "categories": {},
+    "descriptionPlain": "x"
+  }
+]

@@ -1,0 +1,3 @@
+# Fake robots.txt for tests (disallows everything).
+User-agent: *
+Disallow: /

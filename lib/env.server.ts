@@ -40,3 +40,33 @@ export function aiEnv(): AiEnv {
   });
   return cachedAiEnv;
 }
+
+// Job matching (feature 004, research.md §R2, §R6). Parsed only when a search
+// runs. `fake` serves saved fixtures (tests/fixtures/jobs) instead of the
+// network; every test suite uses it. The review has its own model so its
+// per-minute quota is separate from tailoring's.
+const jobsSchema = z.object({
+  JOB_SOURCES: z.enum(["live", "fake"]).default("live"),
+  JOBS_AI_MODEL: z.string().min(1).default("openai/gpt-oss-20b"),
+});
+
+export type JobsEnv = z.infer<typeof jobsSchema>;
+
+let cachedJobsEnv: JobsEnv | undefined;
+
+export function jobsEnv(): JobsEnv {
+  cachedJobsEnv ??= parseEnv(jobsSchema, {
+    JOB_SOURCES: process.env.JOB_SOURCES || undefined,
+    JOBS_AI_MODEL: process.env.JOBS_AI_MODEL || undefined,
+  });
+  return cachedJobsEnv;
+}
+
+/**
+ * The per-day caps on job searches and resume generations, or no cap at all
+ * when NO_DAILY_LIMITS=true (set on the hosted app for demos; tests and local
+ * runs leave it unset, so they keep the real limits).
+ */
+export function dailyLimit(limit: number): number {
+  return process.env.NO_DAILY_LIMITS === "true" ? Number.POSITIVE_INFINITY : limit;
+}

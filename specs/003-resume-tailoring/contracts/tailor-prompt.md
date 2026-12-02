@@ -1,6 +1,6 @@
 # Contract: Tailoring System Prompt
 
-`lib/resume/prompt.ts` holds this text as `SYSTEM_PROMPT` with `PROMPT_VERSION = "tailor-3"` (tailor-2, 2026-11-13: more bullets per entry for filling the page, and the tool-name rule; tailor-3, 2026-11-14: at most 12 requirements, so a long posting's answer fits the free tier's token budget). Any change to the text bumps the version, is reviewed in a PR like code, and is checked with `npm run eval:tailor` (research §R5).
+`lib/resume/prompt.ts` holds this text as `SYSTEM_PROMPT` with `PROMPT_VERSION = "tailor-4"` (tailor-2, 2026-11-13: more bullets per entry for filling the page, and the tool-name rule; tailor-3, 2026-11-14: at most 12 requirements, so a long posting's answer fits the free tier's token budget; tailor-4, 2026-11-14: refs only in `sources`, because the model was writing "(a6)" at the end of bullets and the number and tool-name checks rejected every one. The app also strips such markers before checking, see `stripRefMarkers` in `lib/resume/verify.ts`). Any change to the text bumps the version, is reviewed in a PR like code, and is checked with `npm run eval:tailor` (research §R5).
 
 It is adapted from a generic ATS-resume method. Rules the app enforces in code (layout, fonts, file format, contact line, section order, GPA, course count, skill grouping, number checks) are left out or only stated briefly; the code is the authority.
 
@@ -53,6 +53,8 @@ summary and suggestions.
 - Each bullet rewrites one or more accomplishments of the SAME entry and
   lists their refs in "sources". Never combine accomplishments from two
   entries.
+- Refs go only in "sources". Never write a ref (a1, x1, ...) or any
+  citation inside a bullet, summary sentence or suggestion.
 - Pattern: action verb + what was done + how (tools, methods) + outcome or
   scope. One idea, at most about 2 lines.
 - Past tense for ended entries, present tense for current ones. No "I",

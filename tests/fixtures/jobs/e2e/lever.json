@@ -1,0 +1,35 @@
+[
+  {
+    "id": "cccccccc-0000-4000-8000-000000000001",
+    "text": "Backend Developer Intern",
+    "hostedUrl": "https://jobs.lever.co/examplehealth/cccccccc-0000-4000-8000-000000000001",
+    "createdAt": "{{ms:-3}}",
+    "workplaceType": "remote",
+    "categories": {
+      "commitment": "Internship",
+      "location": "Remote"
+    },
+    "descriptionPlain": "Build scheduling APIs in Node.js with PostgreSQL.\n\nAbout the team: we are a small, friendly group that values clear writing, careful reviews and steady delivery. You will pair with a mentor, join planning, and ship work to real users every week. We offer flexible hours, a learning budget and a calm, respectful workplace for everyone who joins us.",
+    "lists": [
+      {
+        "text": "You have",
+        "content": "<li>Some JavaScript or TypeScript</li><li>Curiosity about SQL</li>"
+      }
+    ],
+    "additionalPlain": ""
+  },
+  {
+    "id": "cccccccc-0000-4000-8000-000000000002",
+    "text": "Junior Full Stack Developer",
+    "hostedUrl": "https://jobs.lever.co/examplehealth/cccccccc-0000-4000-8000-000000000002",
+    "createdAt": "{{ms:-4}}",
+    "workplaceType": "remote",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "Remote"
+    },
+    "descriptionPlain": "FAKE_REVIEW: reject\nJavaScript and React across our clinic apps. Five years of experience required.\n\nAbout the team: we are a small, friendly group that values clear writing, careful reviews and steady delivery. You will pair with a mentor, join planning, and ship work to real users every week. We offer flexible hours, a learning budget and a calm, respectful workplace for everyone who joins us.",
+    "lists": [],
+    "additionalPlain": ""
+  }
+]

@@ -1,0 +1,4 @@
+# Fake robots.txt for tests (allows everything).
+User-agent: *
+Allow: /
+Crawl-delay: 1
